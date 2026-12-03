@@ -129,3 +129,43 @@ test('SMTP failure cannot publish a real link and admin SMTP test sends only to 
   assert.match(messages.at(-1).recipient, /<test-inbox@example\.com>/);
   assert.match(messages.at(-1).text, /EduNex SMTP delivery test/);
 });
+
+
+test('Vercel API routing delegates health and signup to Express with the production origin', async () => {
+  const { default: handler } = await import('../api/index.js');
+  const { createServer: createHttpServer } = await import('node:http');
+  const previous = process.env.APP_URL;
+  const productionOrigin = 'https://my-lms-alpha.vercel.app';
+  const gateway = createHttpServer(handler).listen(0, '127.0.0.1');
+  await once(gateway, 'listening');
+  const functionUrl = 'http://127.0.0.1:' + gateway.address().port;
+  const rewrite = path => functionUrl + '/api/index?__edunex_path=' + encodeURIComponent(path);
+  try {
+    delete process.env.APP_URL;
+    const unconfigured = await fetch(rewrite('health'));
+    assert.equal(unconfigured.status, 503);
+    assert.match((await unconfigured.json()).error, /not configured/);
+
+    process.env.APP_URL = productionOrigin;
+    const [original, rewritten] = await Promise.all([fetch(functionUrl + '/api/health'), fetch(rewrite('health'))]);
+    for (const response of [original, rewritten]) {
+      assert.equal(response.status, 200);
+      assert.deepEqual(await response.json(), { status: 'ok' });
+    }
+
+    const email = 'vercel-student@example.com';
+    const signup = await fetch(rewrite('auth/register'), {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Origin: productionOrigin },
+      body: JSON.stringify({ name: 'Vercel Signup Test', email, password: 'TestEmailLogin2026!' }),
+    });
+    assert.equal(signup.status, 201);
+    const mail = messages.findLast(item => item.recipient.includes('<' + email + '>'));
+    assert.ok(mail?.text.includes(productionOrigin + '/account/verify?'));
+    const invalid = await fetch(rewrite('nonexistent'));
+    assert.equal(invalid.status, 404);
+    assert.match((await invalid.json()).error, /endpoint does not exist/);
+  } finally {
+    process.env.APP_URL = previous;
+    await new Promise(resolve => gateway.close(resolve));
+  }
+});
