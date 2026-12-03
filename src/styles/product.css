@@ -117,6 +117,8 @@ label{color:var(--subtle-text)}
 .searchbox .button.primary{width:auto;height:auto;min-height:35px;padding:6px 13px}
 .landing-stats{display:flex;align-items:center;gap:22px;flex-wrap:wrap;color:var(--muted);font-size:.86rem}
 .landing-stats strong{display:block;color:var(--base);font-size:1.13rem}
+.landing-stat-groups{display:grid;gap:8px}
+.landing-demo-stats{display:flex;flex-wrap:wrap;gap:4px 8px;margin:0;color:var(--muted);font-size:.86rem}
 .landing-section{display:grid;gap:15px;padding-top:9px}
 .landing-heading{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:end}
 .landing-heading h2,.landing-section>h2,.landing-band h2{font-size:clamp(1.62rem,3.3vw,2.25rem);font-weight:750}

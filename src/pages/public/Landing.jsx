@@ -105,6 +105,9 @@ function Hero({ directory, catalog }) {
 }
 
 
+// Snapshot from the local demo catalog. Live totals come from the catalog statistics endpoint.
+const demoActivity = { learners: 8, certificates: 2 };
+
 export function Landing() {
   const courses = useLoad('/catalog');
   const stats = useLoad('/catalog-stats');
@@ -115,7 +118,10 @@ export function Landing() {
     <Hero directory={directory.data} catalog={courses.data}/>
     <div className="landing-strip">
       <form className="searchbox landing-search" role="search" onSubmit={e => { e.preventDefault(); navigate('/explore' + (search.trim() ? '?q=' + encodeURIComponent(search.trim()) : '')); }}><Search size={20}/><input aria-label="Search courses and skills" value={search} onChange={e => setSearch(e.target.value)} placeholder="Search React, Node.js, MongoDB…" maxLength={100}/><button className="button primary" type="submit">Search</button></form>
-      {stats.data && <div className="landing-stats"><span><strong>{stats.data.courses}</strong> Published courses</span><span><strong>{stats.data.learners}</strong> Enrolled learners</span><span><strong>{stats.data.certificates}</strong> Certificates earned</span></div>}
+      {stats.data && <div className="landing-stat-groups">
+        <div className="landing-stats"><span><strong>{stats.data.courses}</strong> Published courses</span><span><strong>{stats.data.learners}</strong> Live enrolled learners</span><span><strong>{stats.data.certificates}</strong> Live certificates earned</span></div>
+        <p className="landing-demo-stats"><strong>Demo snapshot</strong> <span>{demoActivity.learners} enrolled learners · {demoActivity.certificates} certificates earned</span></p>
+      </div>}
     </div>
     <section className="landing-section" id="instructors"><Heading title="Explore Our Instructors"/>
       <InstructorCards preview/>

@@ -17,12 +17,20 @@ const starterCards = new Map([
  ['6516c993-fffb-4814-aa5b-f6e25800d98a', { portrait: 'hamza', experience: '4 years teaching PHP and web development' }],
  ['866a5067-bba4-4d20-ba3a-287401696c40', { portrait: 'saim', experience: '3 years teaching project-based programming' }],
 ]);
+const catalogPortraits = new Map([
+ ['catalog-edunex-faculty', 'faculty'],
+ ['catalog-furqan', 'furqan'],
+ ['catalog-hamza', 'hamza'],
+ ['catalog-saim', 'saim'],
+]);
 const publicFields={_id:1,publicTeachingProfile:1,courseIds:1};
 const photoPattern = /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})$/;
 const photoUrl = user => user.publicTeachingProfile?.hasPhoto ? '/api/instructors/'+encodeURIComponent(user._id)+'/photo' : '';
 const publicCard = user => {
  const {displayName,headline,bio,experience,expertise,subjects}=user.publicTeachingProfile;
- return {id:user._id,name:displayName,headline,bio,experience,expertise,subjects,photo:photoUrl(user),courseCount:user.courseIds.length};
+ const portrait = catalogPortraits.get(user._id);
+ return {id:user._id,name:displayName,headline,bio,experience,expertise,subjects,photo:photoUrl(user),courseCount:user.courseIds.length,
+  ...(portrait && {portrait})};
 };
 
 function pageNumber(value){
@@ -119,7 +127,7 @@ instructorDirectory.get('/catalog/instructors', async (req, res) => {
   const id = instructor._id;
   const profile = qualified.get(id);
   const portrait = instructor.faculty ? 'faculty' : featured.has(id) ? starterCards.get(id).portrait : undefined;
-  if (profile) return { ...publicCard(profile), publicProfile: true, portrait };
+  if (profile) return { ...publicCard(profile), publicProfile: true, ...(portrait && { portrait }) };
   return { id, name: instructor.name, courseCount: counts.get(id) || 0, portrait, ...instructor.cardCopy,
    ...(featured.has(id) && { sample: starterCards.get(id) }) };
  });

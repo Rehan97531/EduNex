@@ -101,7 +101,7 @@ function InstructorDetails({ id }) {
     <Link className="text-link breadcrumb" to="/instructors">Back to instructors</Link>
     {!instructor ? <><Loading error={error}/>{error && <Link className="button subtle fit" to={catalogPath(id)}>Browse published courses</Link>}</> : <>
       <section className="surface panel stack">
-        <Avatar name={instructor.name} src={instructor.photo} size="large"/>
+        <Avatar name={instructor.name} src={instructor.photo || portraits[instructor.portrait]} size="large"/>
         <PageTitle title={instructor.name} text={instructor.headline}/>
         <p className="preserve">{instructor.bio}</p>
         {instructor.experience && <><h2>Teaching experience</h2><p className="preserve">{instructor.experience}</p></>}
