@@ -44,7 +44,15 @@ export default async function handler(req, res) {
   try {
     await connectForRequest();
   } catch (error) {
-    console.error('EduNex database initialization failed:', error.name);
+    const message = typeof error.message === 'string' ? error.message : '';
+    const category = /bad auth|authentication failed|auth failed/i.test(message) || error.code === 18
+      ? 'authentication'
+      : /not authorized|requires authentication|unauthorized/i.test(message) || error.code === 13
+        ? 'permissions'
+        : error.name === 'MongooseServerSelectionError' ? 'server-selection'
+          : error.name === 'MongoParseError' ? 'connection-string' : 'other';
+    const code = Number.isInteger(error.code) ? error.code : null;
+    console.error('EduNex database initialization failed:', JSON.stringify({ category, code }));
     return sendJson(res, 503, { error: 'The EduNex database is temporarily unavailable.' });
   }
   return app(req, res);
