@@ -81,7 +81,7 @@ test('students and instructor applicants receive real SMTP links while .test acc
   assert.equal(registration.status, 201);
   assert.equal(registration.body.codeAvailable, undefined);
   assert.equal(registration.body.activationEmailSent, true);
-  assert.equal(registration.cookie, undefined);
+  assert.match(registration.cookie, /^edunex_onboarding=/);
   const unverified = await post('/auth/login', { email: student, password });
   assert.equal(unverified.status, 403);
   assert.equal(unverified.body.code, 'email_verification_required');
@@ -91,17 +91,20 @@ test('students and instructor applicants receive real SMTP links while .test acc
   assert.equal(invalidLogin.body.code, undefined);
   const verification = inbox(student, 'verify');
   assert.match(messages.at(-1).text, /text\/html/i);
-  assert.match(messages.at(-1).text, />Accept student account<\/a>/);
+  assert.match(messages.at(-1).text, />Verify email<\/a>/);
   assert.doesNotMatch(messages.at(-1).text, /Verification code:/);
   const token = verification.searchParams.get('token');
   const details = await post('/auth/verification-account', { token });
-  assert.deepEqual(details.body, { email: student, acceptAtSignIn: true });
+  assert.deepEqual(details.body, { email: student, activationRole: 'student', passwordRequired: true });
+  const originalBrowser = await post('/auth/verification-account', { token }, registration.cookie);
+  assert.deepEqual(originalBrowser.body, { email: student, activationRole: 'student', passwordRequired: false });
+  assert.equal(originalBrowser.cookie, undefined);
   assert.equal(details.cookie, undefined);
   assert.equal((await post('/auth/login', { email: student, password })).status, 403);
   assert.equal((await post('/auth/verify', { token, confirmEmail: student })).status, 400);
   assert.equal((await post('/auth/verify', { token, email: 'not-the-student@example.com', password })).status, 401);
   assert.equal((await post('/auth/verify', { token, email: student, password: 'IncorrectEmailLogin2026!' })).status, 401);
-  const verified = await post('/auth/verify', { token, email: student, password });
+  const verified = await post('/auth/verify', { token, email: student }, registration.cookie);
   assert.equal(verified.status, 200);
   assert.equal(verified.body.user.email, student);
   assert.match(verified.cookie, /^edunex=/);
@@ -241,7 +244,7 @@ test('Vercel API routing delegates health and signup to Express with the product
     assert.equal(signup.status, 201);
     const mail = messages.findLast(item => item.recipient.includes('<' + email + '>'));
     assert.ok(mail?.text.includes(productionOrigin + '/account/verify?'));
-    assert.match(mail.text, />Accept student account<\/a>/);
+    assert.match(mail.text, />Verify email<\/a>/);
     assert.doesNotMatch(mail.text, /Verification code:/);
     const token = new URL(mail.text.match(/https:\/\/[^\s]+/)[0]).searchParams.get('token');
     const verified = await post('/auth/verify', { token, email, password: 'TestEmailLogin2026!' });
@@ -329,7 +332,7 @@ test('Gmail switches to the alternate TLS port only before submitting a message'
 });
 
 
-test('an approved instructor verifies with the emailed code and account password to open an instructor session', async () => {
+test('an approved instructor verifies with the emailed link and account password to open Instructor Studio', async () => {
   const admin = await post('/auth/login', { email: 'admin@edunex.test', password: 'EduNexDemo2026!' });
   const email = 'approved-instructor@example.com';
   const password = 'InstructorAccount2026!';
@@ -338,12 +341,13 @@ test('an approved instructor verifies with the emailed code and account password
   assert.equal(created.body.emailSent, true);
   const token = inbox(email, 'verify').searchParams.get('token');
   const details = await post('/auth/verification-account', { token });
-  assert.deepEqual(details.body, { email, passwordRequired: true });
-  const code = messages.at(-1).text.match(/Verification code: (\d{6})\b/)[1];
-  const rejected = await post('/auth/verify', { email, code, password: 'WrongAccountPassword!' });
+  assert.deepEqual(details.body, { email, activationRole: 'instructor', passwordRequired: true });
+  assert.match(messages.at(-1).text, /Subject: Verify your EduNex instructor account/);
+  assert.doesNotMatch(messages.at(-1).text, /Verification code:/);
+  const rejected = await post('/auth/verify', { email, token, password: 'WrongAccountPassword!' });
   assert.equal(rejected.status, 401);
   assert.equal(rejected.cookie, undefined);
-  const verified = await post('/auth/verify', { email, code, password });
+  const verified = await post('/auth/verify', { email, token, password });
   assert.equal(verified.status, 200);
   assert.equal(verified.body.user.role, 'instructor');
   assert.match(verified.cookie, /^edunex=/);
