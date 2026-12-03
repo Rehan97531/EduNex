@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { optional, throttle } from './db.js';
 import { legacyDb as db } from './tenancy/legacy-boundary.js';
-import { searchVideoCatalog } from './youtube-catalog.js';
+import { canonicalVideoChannel, searchVideoCatalog } from './youtube-catalog.js';
 import { enrolledCourseIds } from './skill-activity.js';
 
 export const discovery = Router();
@@ -62,7 +62,9 @@ discovery.get('/discovery', async (req, res) => {
     return [{ id: course._id + ':' + topic._id, title: topic.title, course: course.title,
       path: path + course._id + (path === '/courses/' ? '' : '/' + topic._id) }];
   });
-  const videos = query ? searchVideoCatalog(query, '').slice(0, 8) : [];
-  const channels = query ? [...new Set(searchVideoCatalog('', query).map(video => video.channel))] : [];
+  const topicVideos = query ? searchVideoCatalog(query, '') : [];
+  const videos = topicVideos.slice(0, 8);
+  const namedChannelVideos = query ? searchVideoCatalog('', canonicalVideoChannel(query)) : [];
+  const channels = [...new Set([...namedChannelVideos, ...topicVideos].map(video => video.channel))].slice(0, 20);
   res.json({ rows: ['Courses','Lessons','Resources','Challenges'].flatMap(kind => rows.filter(row => row.kind === kind).slice(0, 8)), videos, channels, popularTopics });
 });

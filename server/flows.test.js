@@ -627,6 +627,10 @@ test('GPT Tutor chats isolate owners and courses, preserve earlier turns, and su
 test('YouTube finder searches public embeddable videos by topic and exact channel', async () => {
   const cookie = await login('student');
   assert.equal((await client('/youtube/status')).data.configured, false);
+  const topicChannels = await client('/discovery?q=Node.ja');
+  assert.ok(topicChannels.data.channels.includes('Programming with Mosh'));
+  assert.ok(topicChannels.data.channels.includes('CodeWithHarry'));
+  assert.deepEqual((await client('/discovery?q=apna%20collage')).data.channels, ['Apna College']);
   const localPath = '/youtube/search?' + new URLSearchParams({ q: 'The Node.js runtime', channel: 'Programming with Mosh' });
   for (const session of [undefined, cookie]) {
     const local = await client(localPath, { cookie: session });

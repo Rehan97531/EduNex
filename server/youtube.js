@@ -184,7 +184,9 @@ export async function findChannels(query, userId) {
 }
 
 youtube.get('/youtube/channels', role(), async (req, res) => {
-  res.json({ items: await findChannels(string(req.query.q, 200, 2), req.user._id) });
+  const query = string(req.query.q, 200, 2);
+  await throttle('youtube:channels:' + req.user._id, 10, 60000);
+  res.json({ items: await findChannels(query, req.user._id) });
 });
 
 function videoMetadata(id, snippet, contentDetails, statistics) {

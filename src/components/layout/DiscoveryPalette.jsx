@@ -49,6 +49,7 @@ function Palette({ onClose }) {
   const [kind,setKind] = useState('All');
   const [recent,setRecent] = useState(loadRecent);
   const [external,setExternal] = useState('');
+  const [channelQuery,setChannelQuery] = useState('');
   const [video,setVideo] = useState(null);
   const [online,setOnline] = useState(navigator.onLine);
   useEffect(() => {
@@ -62,6 +63,11 @@ function Palette({ onClose }) {
     return ()=>{window.removeEventListener('online',update);window.removeEventListener('offline',update);};
   },[]);
   const response = useLoad(online ? '/discovery?' + new URLSearchParams({q:query}) : null);
+  const channelTab = kind==='Channels' && query.length >= 2;
+  const youtube = useLoad(online && user && channelTab ? '/youtube/status' : null);
+  const canSearchYouTube = youtube.data?.configured === true;
+  const liveChannels = useLoad(online && channelTab && canSearchYouTube && channelQuery === query
+    ? '/youtube/channels?' + new URLSearchParams({q:channelQuery}) : null);
   const learning = useLoad(user?.role==='student' ? '/me/learning' : null);
   const course = response.data?.rows.find(row=>row.learnId)?.learnId || learning.data?.items[0]?._id;
   const rows=(response.data?.rows || []).filter(row=>kind==='All' || row.kind===kind);
@@ -75,15 +81,26 @@ function Palette({ onClose }) {
     try { localStorage.setItem(storageKey,JSON.stringify(next)); } catch { /* Optional storage. */ }
   }
   function leave(){remember();onClose();}
+  function searchChannels(term) {
+    setExternal('');
+    if (channelQuery === term) liveChannels.reload();
+    else setChannelQuery(term);
+  }
   if(video) return <VideoWatch video={video} related={videos} onSelect={setVideo} onBack={()=>setVideo(null)}/>;
   return <div className="stack">
-    <form className="ux-search-box" role="search" onSubmit={event=>{event.preventDefault();setQuery(input.trim());remember(input.trim());}}>
+    <form className="ux-search-box" role="search" onSubmit={event=>{
+      event.preventDefault();
+      const term = input.trim();
+      setQuery(term);
+      remember(term);
+      if (kind === 'Channels' && term.length >= 2) searchChannels(term);
+    }}>
       <input value={input} aria-label="Search courses, lessons, and videos" placeholder="Search courses, topics, videos…" autoFocus maxLength={100}
-        onChange={event=>{setInput(event.target.value);setExternal('');}}/>
+        onChange={event=>{setInput(event.target.value);setExternal('');setChannelQuery('');}}/>
       <button className="button primary" type="submit">Search</button>
     </form>
     <div className="pills" aria-label="Search filters">{kinds.map(item=><button type="button" key={item} className={kind===item?'selected':''}
-      aria-pressed={kind===item} onClick={()=>{setKind(item);setExternal('');}}>{item}</button>)}</div>
+      aria-pressed={kind===item} onClick={()=>{setKind(item);setExternal('');setChannelQuery('');}}>{item}</button>)}</div>
     {!input.trim() && recent.length>0 && <div className="row-actions" aria-label="Recent searches">{recent.map(term=><button type="button" className="button subtle" key={term} onClick={()=>setInput(term)}>{term}</button>)}</div>}
     {links.length>0 && kind==='All' && <div className="ux-command-grid" aria-label="Quick navigation">{links.map(([label,path])=><Link key={path} to={path} onClick={leave}>{label}</Link>)}</div>}
     {!online ? <Empty>You’re offline. Reconnect to search the catalog.</Empty> : input.trim()!==query ? <p role="status">Finding matches…</p> : !response.data ? <Loading error={response.error}/> : <>
@@ -92,10 +109,33 @@ function Palette({ onClose }) {
       {rows.length>0 && <div className="ux-command-grid" aria-label="Learning results">{rows.map((row,index)=><Link key={row.kind+':'+row.title+':'+index} to={row.path} onClick={leave}>
         <strong>{row.title}</strong><small>{row.kind} · {row.detail}</small></Link>)}</div>}
       {videos.length>0 && <VideoOptions items={videos} title="Catalog video matches" onSelect={item=>{remember();setVideo(item);}}/>}
-      {channels.length>0 && <div className="row-actions">{channels.map(channel=><button className="button subtle" type="button" key={channel} onClick={()=>{setKind('Channels');setExternal(channel);}}>{channel}</button>)}</div>}
-      {query && !rows.length && !videos.length && !channels.length && !external && <Empty>{kind==='Videos'||kind==='Channels' ? 'Search YouTube for more results.' : 'No matches in EduNex. Use Videos or Channels to search YouTube.'}</Empty>}
-      {query && (kind==='Videos' || kind==='Channels') && !external && <button className="button subtle fit" type="button" onClick={()=>{remember();setExternal(query);}}>Search YouTube {kind.toLowerCase()}</button>}
-      {external && <LessonVideoSearch live={Boolean(user)} inline key={kind+external} lessonTitle={kind==='Channels'?'':external} initialChannel={kind==='Channels'?external:''}/>}
+      {channels.length>0 && <section className="stack" aria-label="EduNex catalog channels">
+        {kind==='Channels' && <h3>Channels in the EduNex catalog</h3>}
+        <div className="row-actions">{channels.map(channel=><button className="button subtle" type="button" key={channel}
+          onClick={()=>{setKind('Channels');setExternal(channel);}}>{channel}</button>)}</div>
+      </section>}
+      {query && !rows.length && !videos.length && !channels.length && !external && <Empty>
+        {kind==='Channels' ? 'No catalog channels match. Try a topic like Node.js or a channel name like CodeWithHarry.' :
+          kind==='Videos' ? 'Search YouTube for more results.' : 'No matches in EduNex. Use Videos or Channels to search YouTube.'}
+      </Empty>}
+      {channelTab && <>
+        <div className="row-actions">
+          {canSearchYouTube && <button className="button subtle" type="button" disabled={liveChannels.pending}
+            onClick={()=>{remember();searchChannels(query);}}>Search YouTube channels</button>}
+          <a className="text-link" href={'https://www.youtube.com/results?' + new URLSearchParams({search_query:query+' channel'})} target="_blank" rel="noopener noreferrer">Search on YouTube ↗</a>
+        </div>
+        {liveChannels.pending && <p role="status">Searching YouTube channels…</p>}
+        {liveChannels.error && <p role="status">{liveChannels.error} You can search on YouTube directly.</p>}
+        {liveChannels.data && (liveChannels.data.items.length ? <section className="stack">
+          <h3>YouTube channels</h3>
+          <div className="ux-command-grid">{liveChannels.data.items.map(channel=><a key={channel.id}
+            href={'https://www.youtube.com/channel/' + encodeURIComponent(channel.id)} target="_blank" rel="noopener noreferrer">
+            <strong>{channel.title}</strong><small>{channel.handle || 'Open on YouTube'}</small>
+          </a>)}</div>
+        </section> : <p role="status">No YouTube channels found. Try the full name or @handle.</p>)}
+      </>}
+      {query && kind==='Videos' && !external && <button className="button subtle fit" type="button" onClick={()=>{remember();setExternal(query);}}>Search YouTube videos</button>}
+      {external && <LessonVideoSearch live={Boolean(user) && kind!=='Channels'} catalog={kind==='Channels'} inline key={kind+external} lessonTitle={kind==='Channels'?'':external} initialChannel={kind==='Channels'?external:''}/>}
       {course && query && <Link className="text-link" to={'/tutor/'+course+'?'+new URLSearchParams({ask:'Suggest learning topics related to '+query})} onClick={leave}>Ask AI Tutor for topic suggestions</Link>}
     </>}
   </div>;

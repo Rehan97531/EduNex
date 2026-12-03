@@ -11,7 +11,7 @@ function courseContext(title) {
   return title?.replace(/\s+(complete course|course|tutorial)$/i, '').slice(0, 100) || '';
 }
 
-export function LessonVideoSearch({ lessonTitle = '', initialChannel = '', courseTitle, inline = false, showLabel = false, onSelectOfficial, live = false, onWatch, independent = false, courseId, selectedLessonId, initialTopic, onSearch }) {
+export function LessonVideoSearch({ lessonTitle = '', initialChannel = '', courseTitle, inline = false, showLabel = false, onSelectOfficial, live = false, catalog = false, onWatch, independent = false, courseId, selectedLessonId, initialTopic, onSearch }) {
   const [open, setOpen] = useState(false);
   if (inline) return <VideoFinder {...{ lessonTitle, initialChannel, courseTitle, inline, onSelectOfficial, live, onWatch, independent, courseId, selectedLessonId, initialTopic, onSearch }}/>;
 
@@ -130,7 +130,7 @@ function VideoFinder({ lessonTitle, initialChannel = '', courseTitle, inline, on
   const [order,setOrder]=useState('relevance');
   const [touched,setTouched]=useState(false);
   const filters=discovery.data;
-  const catalogOnly=live && !independent && filters?.configured===false;
+  const catalogOnly=Boolean(user) && (catalog || (live && !independent && filters?.configured===false));
   useEffect(()=>{
     if (!live || touched || !filters?.defaults) return;
     setLanguage(filters.defaults.language || '');

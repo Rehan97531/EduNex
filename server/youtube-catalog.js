@@ -55,6 +55,7 @@ const videos = [
 ];
 const ignore = new Set(['a', 'an', 'and', 'as', 'by', 'complete', 'course', 'for', 'from', 'full', 'how', 'in', 'learn', 'of', 'the', 'to', 'tutorial', 'with']);
 const normalize = value => value.normalize('NFKC').toLowerCase()
+  .replace(/\bnode\s*\.ja\b/g, 'node')
   .replace(/\b(node|react|express)(?:\s*\.?\s*js)\b/g, '$1')
   .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 const channelKey = value => normalize(value).replaceAll(' ', '');
