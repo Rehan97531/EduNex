@@ -228,3 +228,29 @@ test('signup throttling shows when to retry and leaves verification resend avail
   const resend = await post('/auth/request-verify', { email: 'signup-limit-test@example.com' });
   assert.equal(resend.status, 200);
 });
+
+test('Gmail switches to the alternate TLS port only before submitting a message', async t => {
+  const { default: nodemailer } = await import('nodemailer');
+  const { sendAccountEmail } = await import('./account-mail.js');
+  const previous = process.env.SMTP_URL;
+  process.env.SMTP_URL = 'smtp://fixture:abc%20def@smtp.gmail.com:587';
+  t.after(() => { process.env.SMTP_URL = previous; });
+  const configs = [];
+  let stage = 'CONN';
+  t.mock.method(nodemailer, 'createTransport', config => {
+    configs.push(config);
+    return { close(){}, sendMail() {
+      if (config.port === 587) throw Object.assign(new Error('Fixture socket failure'), { code: 'ETIMEDOUT', command: stage });
+      return { accepted: ['fixture@example.test'] };
+    } };
+  });
+  const message = { to: 'fixture@example.test', subject: 'Fixture', text: 'Fixture' };
+  await sendAccountEmail(message);
+  assert.deepEqual(configs.map(config => config.port), [587, 465]);
+  assert.equal(configs[1].secure, true);
+  assert.equal(configs[0].auth.pass, 'abcdef');
+  configs.length = 0;
+  stage = 'DATA';
+  await assert.rejects(sendAccountEmail(message), { status: 503 });
+  assert.deepEqual(configs.map(config => config.port), [587]);
+});

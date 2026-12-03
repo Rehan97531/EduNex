@@ -111,7 +111,8 @@ export async function deliver(user, purpose, appOrigin = origin(), onboardingHas
 export const auth = Router();
 auth.get('/email-status', async (req, res) => {
   await throttle('account-mail-status:' + req.ip, 3, 60000);
-  res.json({ ready: await smtpReady() });
+  const ready = await smtpReady();
+  res.status(ready ? 200 : 503).json({ ready });
 });
 auth.get('/me', (req, res) => res.json({ user: req.user ? userView(req.user) : null, demo: demo() }));
 auth.post('/demo-instructor-subscription', async (req, res) => {
