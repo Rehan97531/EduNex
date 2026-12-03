@@ -8,7 +8,10 @@ import { courseDetail, summary } from './courses.js';
 import { subscriptionDates } from './demo-subscriptions.js';
 
 export const instructorDirectory = Router();
-const accountScope = () => ({role:'instructor',status:'active',...(!demo()&&{demoAccount:{$ne:true}})});
+const accountScope = () => ({
+ role:'instructor',status:'active',
+ ...(!demo() && {$and:[{$or:[{demoAccount:{$ne:true}}, {demoAccount:true,catalogProfile:true}]}]}),
+});
 const starterCards = new Map([
  ['demo-d29737f96e40294c706eeea9b5862ce3', { portrait: 'furqan', experience: '5 years teaching Python fundamentals' }],
  ['6516c993-fffb-4814-aa5b-f6e25800d98a', { portrait: 'hamza', experience: '4 years teaching PHP and web development' }],
