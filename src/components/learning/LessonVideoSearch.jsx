@@ -13,7 +13,7 @@ function courseContext(title) {
 
 export function LessonVideoSearch({ lessonTitle = '', initialChannel = '', courseTitle, inline = false, showLabel = false, onSelectOfficial, live = false, catalog = false, onWatch, independent = false, courseId, selectedLessonId, initialTopic, onSearch }) {
   const [open, setOpen] = useState(false);
-  if (inline) return <VideoFinder {...{ lessonTitle, initialChannel, courseTitle, inline, onSelectOfficial, live, onWatch, independent, courseId, selectedLessonId, initialTopic, onSearch }}/>;
+  if (inline) return <VideoFinder {...{ lessonTitle, initialChannel, courseTitle, inline, onSelectOfficial, live, catalog, onWatch, independent, courseId, selectedLessonId, initialTopic, onSearch }}/>;
 
   return <>
     <div className={showLabel ? undefined : 'lesson-video-tools'}>
@@ -23,7 +23,7 @@ export function LessonVideoSearch({ lessonTitle = '', initialChannel = '', cours
       </button>
     </div>
     {open && <Dialog title="Search lesson videos" onClose={() => setOpen(false)}>
-      <VideoFinder lessonTitle={lessonTitle} initialChannel={initialChannel} courseTitle={courseTitle} live={live} onWatch={onWatch}
+      <VideoFinder lessonTitle={lessonTitle} initialChannel={initialChannel} courseTitle={courseTitle} live={live} catalog={catalog} onWatch={onWatch}
         onSelectOfficial={onSelectOfficial && (video => { onSelectOfficial(video); setOpen(false); })}/>
     </Dialog>}
   </>;
@@ -107,7 +107,7 @@ export function VideoWatch({ video, related, onSelect, onBack, onSelectOfficial,
   </div>;
 }
 
-function VideoFinder({ lessonTitle, initialChannel = '', courseTitle, inline, onSelectOfficial, live, onWatch, independent, courseId, selectedLessonId, initialTopic, onSearch }) {
+function VideoFinder({ lessonTitle, initialChannel = '', courseTitle, inline, onSelectOfficial, live, catalog, onWatch, independent, courseId, selectedLessonId, initialTopic, onSearch }) {
   const [topic, setTopic] = useState(initialTopic ?? lessonTitle);
   const [validation,setValidation]=useState('');
   const [recordError,setRecordError]=useState('');
