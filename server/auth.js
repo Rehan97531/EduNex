@@ -271,10 +271,12 @@ auth.post('/verification-account', async (req, res) => {
   await throttle('verification-account:' + req.ip, 40, 900000);
   if (req.user) return res.json({});
   const key = hash(string(req.body.token, 100));
-  const record = await db('tokens').findOne({ _id: key, purpose: 'verify', studentSignIn: true, expiresAt: { $gt: now() } });
+  const record = await db('tokens').findOne({ _id: key, purpose: 'verify', expiresAt: { $gt: now() } });
   if (!record) return res.json({});
-  const account = await db('users').findOne({ _id: record.userId, role: 'student', status: 'active', verified: false }, { projection: { _id: 0, email: 1 } });
-  res.json(account ? { email: account.email } : {});
+  const roles = record.studentSignIn ? ['student', 'instructor'] : ['instructor'];
+  const account = await db('users').findOne({ _id: record.userId, role: { $in: roles }, status: 'active', verified: false },
+    { projection: { _id: 0, email: 1, role: 1 } });
+  res.json(account ? { email: account.email, ...(account.role === 'instructor' && { passwordRequired: true }) } : {});
 });
 
 for (const purpose of ['verify', 'reset']) {
@@ -320,18 +322,34 @@ for (const purpose of ['verify', 'reset']) {
       credential = { _id: hash(string(req.body.token, 100)) };
     }
     const password = purpose === 'reset' ? await passwordHash(req.body.password) : undefined;
-    const record = await db('tokens').findOneAndDelete({ ...credential, purpose, expiresAt: { $gt: now() } });
-    assert(record, 400, usingCode ? 'This code is incorrect, expired, or already used. Check the latest email or request a new code.' : 'This link has expired or has already been used.');
+    const tokenFilter = { ...credential, purpose, expiresAt: { $gt: now() } };
+    const invalidToken = usingCode ? 'This code is incorrect, expired, or already used. Check the latest email or request a new code.' : 'This link has expired or has already been used.';
+    let signInAccount;
+    if (purpose === 'verify' && !req.user && req.body.password) {
+      assert(typeof req.body.password === 'string' && req.body.password.length <= 128, 400, 'Enter a valid password.');
+      const pending = await db('tokens').findOne(tokenFilter, { projection: { userId: 1 } });
+      assert(pending, 400, invalidToken);
+      await throttle('verify-password:' + pending.userId, 8, 900000, 'Too many attempts. Wait before trying again.');
+      signInAccount = await db('users').findOne(
+        { _id: pending.userId, status: 'active', verified: false, role: { $in: ['student', 'instructor'] },
+          ...(!demo() && { demoAccount: { $ne: true } }), ...(codeEmail && { email: codeEmail }) },
+        { projection: CREDENTIAL_PROJECTION });
+      assert(signInAccount && await matches(req.body.password, signInAccount.password), 401, 'The account password is incorrect.');
+      tokenFilter._id = pending._id;
+    }
+    const record = await db('tokens').findOneAndDelete({ ...tokenFilter, expiresAt: { $gt: now() } });
+    assert(record, 400, invalidToken);
     const proof = onboardingToken(req);
     const sameBrowser = purpose === 'verify' && demo() && !req.user && proof && record.onboardingHash === hash(proof);
     const confirmedEmail = codeEmail || (typeof req.body.confirmEmail === 'string' ? req.body.confirmEmail : '');
     const confirmedStudent = purpose === 'verify' && !req.user && record.studentSignIn === true && confirmedEmail;
     let verifiedSessionUser;
-    if (sameBrowser || confirmedStudent) {
+    if (signInAccount || sameBrowser || confirmedStudent) {
       verifiedSessionUser = await db('users').findOneAndUpdate(
-        { _id: record.userId, status: 'active', role: 'student', verified: false,
-          ...(!sameBrowser && { email: confirmedEmail }) },
+        { _id: record.userId, status: 'active', role: signInAccount?.role ?? 'student', verified: false,
+          ...(signInAccount ? { password: signInAccount.password, email: signInAccount.email } : !sameBrowser && { email: confirmedEmail }) },
         { $set: { verified: true } }, { returnDocument: 'after', projection: DIRECTORY_PROJECTION });
+      if (signInAccount) assert(verifiedSessionUser, 409, 'The account changed. Request a new verification code.');
     }
     if (!verifiedSessionUser) await db('users').updateOne(
       { _id: record.userId, status: 'active' }, { $set: purpose === 'verify' ? { verified: true } : { password } });
@@ -346,7 +364,7 @@ for (const purpose of ['verify', 'reset']) {
       const session = random();
       await db('sessions').insertOne({ _id: hash(session), userId: verifiedSessionUser._id, expiresAt: new Date(Date.now() + sessionAge) });
       return res.cookie('edunex', session, { ...cookie(), maxAge: sessionAge }).clearCookie(onboardingCookie, cookie())
-        .json({ message: sameBrowser ? 'Email verified. Continue to your instructor plan.' : 'Email verified. You are signed in.', user: userView(verifiedSessionUser) });
+        .json({ message: sameBrowser && verifiedSessionUser.role === 'student' ? 'Email verified. Continue to your instructor plan.' : 'Email verified. You are signed in.', user: userView(verifiedSessionUser) });
     }
     res.json({ message: purpose === 'verify' ? 'Email verified. You can now sign in.' : 'Password updated. You can now sign in.' });
   });

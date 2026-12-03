@@ -264,3 +264,25 @@ test('Gmail switches to the alternate TLS port only before submitting a message'
   await assert.rejects(sendAccountEmail(message), { status: 503 });
   assert.deepEqual(configs.map(config => config.port), [587]);
 });
+
+
+test('an approved instructor verifies with the emailed code and account password to open an instructor session', async () => {
+  const admin = await post('/auth/login', { email: 'admin@edunex.test', password: 'EduNexDemo2026!' });
+  const email = 'approved-instructor@example.com';
+  const password = 'InstructorAccount2026!';
+  const created = await post('/admin/users', { name: 'Approved Instructor', email, password, role: 'instructor' }, admin.cookie);
+  assert.equal(created.status, 201);
+  assert.equal(created.body.emailSent, true);
+  const token = inbox(email, 'verify').searchParams.get('token');
+  const details = await post('/auth/verification-account', { token });
+  assert.deepEqual(details.body, { email, passwordRequired: true });
+  const code = messages.at(-1).text.match(/Verification code: (\d{6})\b/)[1];
+  const rejected = await post('/auth/verify', { email, code, password: 'WrongAccountPassword!' });
+  assert.equal(rejected.status, 401);
+  assert.equal(rejected.cookie, undefined);
+  const verified = await post('/auth/verify', { email, code, password });
+  assert.equal(verified.status, 200);
+  assert.equal(verified.body.user.role, 'instructor');
+  assert.match(verified.cookie, /^edunex=/);
+  assert.equal((await post('/auth/verify', { token, password })).status, 400);
+});

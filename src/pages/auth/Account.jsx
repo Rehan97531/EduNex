@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { GraduationCap } from 'lucide-react';
 import { api, ErrorLine, useAction } from '../../common';
+import { dashboardFor } from '../../utils/routes';
 
 const workspaces = [
   ['student', 'Student', 'Student workspace'],
@@ -35,7 +36,7 @@ export function Account({ mode, onUser, demo }) {
     return () => controller.abort();
   }, [verification, token]);
   const instructor = params.get('intent') === 'instructor';
-  const [workspace, setWorkspace] = useState(() => instructor ? 'student' : '');
+  const [workspace, setWorkspace] = useState(() => instructor ? 'student' : 'auto');
   const requestedPlan = params.get('next');
   const destination = /^\/pricing(?:\?plan=(?:1|3|6|12))?$/.test(requestedPlan || '') ? requestedPlan : '/pricing';
   const intentQuery = instructor ? '?' + new URLSearchParams({ intent: 'instructor', next: destination }) : '';
@@ -57,6 +58,7 @@ export function Account({ mode, onUser, demo }) {
     }
     throw error;
   });
+  const verificationPassword = mode === 'verify' && (verifyingCode || verificationAccount?.passwordRequired);
   const instructorContext = instructor ? { intent: 'instructor', next: destination } : {};
   const submit = e => {
     e.preventDefault();
@@ -75,9 +77,12 @@ export function Account({ mode, onUser, demo }) {
       }
       if (response.user) {
         onUser(response.user);
-        if (path === 'verify') navigate(instructor ? destination : '/dashboard', { replace: true });
-      } else if (signupCode) {
-        navigate('/login' + intentQuery, { replace: true, state: { ...accountState, notice: response.message } });
+        if (path === 'verify') {
+          const next = instructor && response.user.role === 'student' ? destination : dashboardFor(response.user.role);
+          navigate(next, { replace: true });
+        }
+      } else if (path === 'verify') {
+        navigate('/login' + intentQuery, { replace: true, state: { email: verificationAccount?.email || accountState.email, notice: response.message } });
       }
     });
   };
@@ -93,13 +98,14 @@ export function Account({ mode, onUser, demo }) {
     <form className="stack" onSubmit={submit} onChange={() => { if (info?.alreadyVerified) setInfo(null); }}>
       {verificationAccount?.email && <p className="auth-lead">Verify and sign in as <strong style={{overflowWrap:'anywhere'}}>{verificationAccount.email}</strong>.</p>}
       {mode === 'login' && <label>Workspace<select name="workspace" value={workspace} onChange={event => setWorkspace(event.target.value)} required>
-        <option value="" disabled>Select your workspace</option>
+        <option value="auto">Use my assigned workspace</option>
         {workspaces.map(([role, , label]) => <option key={role} value={role}>{label}</option>)}
       </select></label>}
       {mode === 'register' && !signupCode && <label>Full name<input name="name" autoComplete="name" required maxLength={80}/></label>}
       {signupCode && <input type="hidden" name="email" value={email.trim()}/>}
       {!token && !signupCode && <label>Email address<input name="email" type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)}/></label>}
       {verifyingCode && <label>{mode === 'reset' ? 'Password reset code' : 'Verification code'}<input ref={codeInput} name="code" inputMode="numeric" autoComplete="one-time-code" autoCapitalize="characters" spellCheck={false} required maxLength={80} /></label>}
+      {verificationPassword && <label>{verificationAccount?.passwordRequired ? 'Account password' : 'Account password (optional, to sign in after verifying)'}<input name="password" type="password" autoComplete="current-password" maxLength={128} required={verificationAccount?.passwordRequired === true}/></label>}
       {(mode === 'login' || (mode === 'register' && !signupCode) || (mode === 'reset' && (token || verifyingCode))) && <label>{mode === 'reset' ? 'New password' : 'Password'}<input name="password" type="password" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} minLength={mode === 'login' ? undefined : 12} maxLength={128} required value={password} onChange={e => setPassword(e.target.value)}/></label>}
       {demo && !token && !signupCode && mode !== 'login' && <p className="auth-lead">Use a .test email for a local demo link or your real inbox when SMTP is configured.</p>}
       {info?.alreadyVerified ? <Link className="button primary full" to={"/login" + intentQuery} state={accountState}>Sign in</Link> :
