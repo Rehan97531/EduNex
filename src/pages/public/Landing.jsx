@@ -2,6 +2,8 @@ import { useId, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowDown, ArrowRight, ArrowUpRight, Award, BookOpen, Code2, Database, GraduationCap, Layers3, MonitorPlay, Search, Sparkles, Terminal, UsersRound } from 'lucide-react';
 import { AnimatedButton, FloatingElement } from '../../components/motion/Motion';
+import { Empty, Loading } from '../../common';
+import { previewCategories } from '../../data/catalogPreviews';
 import { InstructorCards } from './InstructorProfile';
 import { InfiniteMarquee } from './saas/InfiniteMarquee';
 import { useLoad } from '../../hooks/useRequest';
@@ -39,13 +41,15 @@ const questions = [
 function Heading({ eyebrow, title, children }) {
   return <div className="landing-heading"><div>{eyebrow && <div className="eyebrow">{eyebrow}</div>}<h2>{title}</h2></div>{children}</div>;
 }
-function CategoryRail({ names }) {
-  const {data} = useLoad('/catalog/categories', {retainOnNetworkError:true});
+function CategoryRail({ catalog }) {
+  const { data, error, pending } = useLoad('/catalog/categories', { retainOnNetworkError: true });
   const id = useId();
-  const cards = data || (names || []).map(name=>({name}));
-  const card = ({name, description, image}, index, copy = false) => {
+  const fallback = (catalog?.categories || []).map(name => ({ name }));
+  const showingPreviews = !data?.length && !fallback.length && catalog?.total === 0;
+  const cards = data?.length ? data : fallback.length ? fallback : showingPreviews ? previewCategories : [];
+  const card = ({ name, description, image, artKey }, index, copy = false) => {
     const Icon = categories[name] || Layers3;
-    const defaults = categoryDetails.get(name.trim().toLowerCase());
+    const defaults = categoryDetails.get(artKey || name.trim().toLowerCase());
     const cover = image || defaults?.cover;
     const summary = description || defaults?.description || 'Explore the published courses in ' + name + ' and find one that fits your learning goals.';
     const titleId = copy ? undefined : id + '-title-' + index;
@@ -62,13 +66,14 @@ function CategoryRail({ names }) {
       <span className="category-rail-copy"><strong id={titleId}>{name}</strong><span>Browse courses</span></span>
     </Link></li>;
   };
-  if (!cards.length) return null;
   return <section className="landing-section" id="course-categories">
     <Heading title="Explore by category"/>
-    <InfiniteMarquee label="Course categories" direction="left" seconds={28} className="learning-category-marquee"
+    {showingPreviews && <p>Sample categories. Courses will appear as they are published.</p>}
+    {cards.length > 0 ? <InfiniteMarquee label="Course categories" direction="left" seconds={28} className="learning-category-marquee"
       showControls={false} copyChildren={cards.map((item, index) => card(item, index, true))}>
       {cards.map((item, index) => card(item, index))}
-    </InfiniteMarquee>
+    </InfiniteMarquee> : pending ? <Loading /> :
+      error ? <Loading error={error} /> : <Empty>Course categories will appear as courses are published.</Empty>}
   </section>;
 }
 
@@ -115,7 +120,7 @@ export function Landing() {
     <section className="landing-section" id="instructors"><Heading title="Explore Our Instructors"/>
       <InstructorCards preview/>
     </section>
-    <CategoryRail names={courses.data?.categories}/>
+    <CategoryRail catalog={courses.data}/>
     <section className="landing-section"><Heading title="Why choose EduNex?"/><div className="category-grid">{benefits.map(([Icon, title, text]) => <article className="surface category-tile" key={title}><span className="mini-icon"><Icon size={21}/></span><h3>{title}</h3><p>{text}</p></article>)}</div></section>
     <section className="landing-section landing-band"><div><h2>How it works</h2><ol><li>Choose a free or paid course from the catalog.</li><li>Work through the curriculum and practice what you learn.</li><li>Complete assessments and earn an eligible certificate.</li></ol></div><div><h2>Teach on EduNex</h2><Link className="button subtle" to="/teach"><UsersRound size={17}/> Become an instructor</Link></div></section>
     {stats.data?.certificates>0 && <section className="landing-section landing-band"><div><h2>Student achievements</h2><p>{stats.data.certificates} eligible course certificates earned.</p></div><Link className="button subtle fit" to="/certificates">Verify a certificate</Link></section>}

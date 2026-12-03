@@ -49,7 +49,7 @@ export function Explore() {
         {!data ? <Loading error={result.error}/> : data.items.length ? <>
           {featured.length > 0 && <section className="stack"><h2>Featured courses</h2><div className="course-grid explore-grid">{featured.map(course => <CourseCard key={course._id} course={course} showActions bookmarked={saved.has(course._id)} onBookmark={toggle}/>)}</div></section>}
           {displayed.length > 0 && <section className="stack">{featured.length > 0 && <h2>More courses</h2>}<div className="course-grid explore-grid">{displayed.map(course => <CourseCard key={course._id} course={course} showActions bookmarked={saved.has(course._id)} onBookmark={toggle}/>)}</div></section>}
-        </> : <Empty>No courses match these filters.</Empty>}
+        </> : <Empty>{directory.data?.total === 0 ? 'The live catalog has no published courses yet.' : 'No courses match these filters.'}</Empty>}
         {data?.total > 12 && <div className="pager"><button className="button subtle" disabled={data.page <= 1} onClick={() => set('page', data.page - 1)}>Previous</button><span>Page {data.page} of {Math.ceil(data.total / 12)}</span><button className="button subtle" disabled={data.page * 12 >= data.total} onClick={() => set('page', data.page + 1)}>Next</button></div>}
       </section>
     </div>
