@@ -80,15 +80,21 @@ test('students and instructor applicants receive real SMTP links while .test acc
   const registration = await signup(student);
   assert.equal(registration.status, 201);
   assert.equal(registration.body.codeAvailable, true);
-  assert.equal(registration.cookie, undefined);
+  assert.equal(registration.body.activationEmailSent, true);
+  assert.match(registration.cookie, /^edunex_onboarding=/);
+  const pendingSession = await fetch(base + '/api/auth/me', { headers: { Cookie: registration.cookie } });
+  assert.equal((await pendingSession.json()).user, null);
   assert.equal((await post('/auth/login', { email: student, password })).status, 403);
   const verification = inbox(student, 'verify');
   assert.match(messages.at(-1).text, /text\/html/i);
   assert.match(messages.at(-1).text, /Verification code: \d{6}\b/);
   const token = verification.searchParams.get('token');
   const details = await post('/auth/verification-account', { token });
-  assert.deepEqual(details.body, { email: student });
+  assert.deepEqual(details.body, { email: student, passwordRequired: true });
   assert.equal(details.cookie, undefined);
+  assert.equal((await post('/auth/verify', { token, confirmEmail: student })).status, 400);
+  assert.deepEqual((await post('/auth/verification-account', { token }, registration.cookie)).body,
+    { email: student, autoActivate: true });
   const signupCode = messages.at(-1).text.match(/Verification code: (\d{6})\b/)[1];
   assert.equal((await post('/auth/verify', { email: 'not-the-student@example.com', code: signupCode })).status, 400);
   const verified = await post('/auth/verify', { email: student, code: signupCode });
@@ -187,7 +193,9 @@ test('SMTP failure cannot publish a real link and admin SMTP test sends only to 
   assert.equal((await post('/auth/login', { email, password: newPassword })).status, 403);
   rejectDelivery = true;
   try {
-    assert.equal((await post('/auth/verify', { token: verification.searchParams.get('token') })).status, 200);
+    const activated = await post('/auth/verify', { token: verification.searchParams.get('token'), password: newPassword });
+    assert.equal(activated.status, 200);
+    assert.equal(activated.body.user.role, 'student');
   } finally { rejectDelivery = false; }
   const administrator = await post('/auth/login', { email: 'admin@edunex.test', password: 'EduNexDemo2026!' });
   const student = await post('/auth/login', { email, password: newPassword });
@@ -229,7 +237,7 @@ test('Vercel API routing delegates health and signup to Express with the product
     assert.equal(signup.status, 201);
     const mail = messages.findLast(item => item.recipient.includes('<' + email + '>'));
     assert.ok(mail?.text.includes(productionOrigin + '/account/verify?'));
-    assert.match(mail.text, />Verify email<\/a>/);
+    assert.match(mail.text, />Activate student account<\/a>/);
     const code = mail.text.match(/Verification code: (\d{6})\b/)[1];
     const verifiedWithCode = await post('/auth/verify', { email, code });
     assert.equal(verifiedWithCode.body.user.email, email);
@@ -265,9 +273,12 @@ test('a provisioned administrator verifies by email and public signup stays in t
   const publicEmail = 'public-registration@example.com';
   const signup = await post('/auth/register', { name: 'Public User', email: publicEmail, password, role: 'admin' });
   assert.equal(signup.status, 201);
-  const publicCode = messages.at(-1).text.match(/Verification code: (\d{6})\b/)[1];
-  const student = await post('/auth/verify', { email: publicEmail, code: publicCode });
+  const studentToken = inbox(publicEmail, 'verify').searchParams.get('token');
+  const student = await post('/auth/verify', { token: studentToken }, signup.cookie);
+  assert.equal(student.status, 200);
   assert.equal(student.body.user.role, 'student');
+  assert.match(student.cookie, /^edunex=/);
+  assert.equal((await post('/auth/verify', { token: studentToken }, signup.cookie)).status, 400);
 });
 
 test('signup throttling shows when to retry and leaves verification resend available', async () => {
