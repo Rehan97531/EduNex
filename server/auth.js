@@ -93,7 +93,8 @@ export async function deliver(user, purpose, appOrigin = origin(), onboardingHas
   const displayCode = secret ? code : code.match(/.{4}/g).join(' ');
   const expiry = 'Your code and link expire in 30 minutes and can be used once. If you did not request this, ignore this email.';
   const local = ['localhost', '127.0.0.1', '[::1]'].includes(new URL(appOrigin).hostname);
-  const instructions = 'Copy the code into the ' + (purpose === 'verify' ? 'verification' : 'password reset') + ' page you opened in EduNex.';
+  const instructions = purpose === 'verify' ? 'Enter this code on the EduNex verification screen.' :
+    'Paste this code into the Password reset code field in EduNex, then choose a new password.';
   const href = link.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
   const html = '<div style="font:16px Arial,sans-serif;line-height:1.5;color:#182542"><p>' + subject + '</p>' +
     '<p>' + instructions + '</p><p>' + codeLabel + '<br><strong style="font:700 20px monospace">' + displayCode + '</strong></p>' +
@@ -351,22 +352,50 @@ for (const purpose of ['verify', 'reset']) {
         { $set: { verified: true } }, { returnDocument: 'after', projection: DIRECTORY_PROJECTION });
       if (signInAccount) assert(verifiedSessionUser, 409, 'The account changed. Request a new verification code.');
     }
-    if (!verifiedSessionUser) await db('users').updateOne(
-      { _id: record.userId, status: 'active' }, { $set: purpose === 'verify' ? { verified: true } : { password } });
+    let verifiedUser = verifiedSessionUser;
+    let resetUser;
+    if (purpose === 'verify' && !verifiedUser) {
+      verifiedUser = await db('users').findOneAndUpdate(
+        { _id: record.userId, status: 'active', verified: { $ne: true } },
+        { $set: { verified: true } }, { returnDocument: 'after', projection: DIRECTORY_PROJECTION });
+    }
     if (purpose === 'reset') {
+      resetUser = await db('users').findOneAndUpdate(
+        { _id: record.userId, status: 'active' }, { $set: { password } },
+        { returnDocument: 'after', projection: { verified: 1 } });
+      assert(resetUser, 400, 'This account is unavailable.');
       const workspaces = await db('users').find(linkedDemoFilter(record.userId), { projection: { _id: 1 } }).toArray();
       await db('sessions').deleteMany({ userId: { $in: [record.userId, ...workspaces.map(workspace => workspace._id)] } });
       await db('tokens').deleteMany({ userId: record.userId, purpose: 'reset' });
     }
     await audit(record.userId, 'account.' + purpose, record.userId);
     await notify(record.userId, purpose + ':' + record._id, purpose === 'verify' ? 'Your email address is verified.' : 'Your password was updated.');
+    if (verifiedUser?.role === 'student' && accountEmailMode(verifiedUser.email) === 'smtp') {
+      try {
+        await sendAccountEmail({
+          to: verifiedUser.email,
+          subject: 'Your EduNex account is ready',
+          text: 'Your EduNex account was created successfully. Your email is verified.\n\nOpen EduNex: ' + origin(),
+        });
+      } catch (error) {
+        if (error.status !== 503) throw error;
+      }
+    }
     if (verifiedSessionUser) {
       const session = random();
       await db('sessions').insertOne({ _id: hash(session), userId: verifiedSessionUser._id, expiresAt: new Date(Date.now() + sessionAge) });
       return res.cookie('edunex', session, { ...cookie(), maxAge: sessionAge }).clearCookie(onboardingCookie, cookie())
         .json({ message: sameBrowser && verifiedSessionUser.role === 'student' ? 'Email verified. Continue to your instructor plan.' : 'Email verified. You are signed in.', user: userView(verifiedSessionUser) });
     }
-    res.json({ message: purpose === 'verify' ? 'Email verified. You can now sign in.' : 'Password updated. You can now sign in.' });
+    if (resetUser) {
+      const signedOut = req.user?._id === resetUser._id;
+      if (signedOut) res.clearCookie('edunex', cookie());
+      const needsVerification = !resetUser.verified;
+      return res.json({ signedOut, needsVerification, message: needsVerification
+        ? 'Password updated. Verify your email to finish setting up your account.'
+        : 'Password updated. Sign in with your new password.' });
+    }
+    res.json({ message: 'Email verified. You can now sign in.' });
   });
 }
 auth.patch('/profile', role(), async (req, res) => {

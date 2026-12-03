@@ -95,6 +95,10 @@ test('students and instructor applicants receive real SMTP links while .test acc
   assert.equal(verified.status, 200);
   assert.equal(verified.body.user.email, student);
   assert.match(verified.cookie, /^edunex=/);
+  const welcome = messages.at(-1);
+  assert.ok(welcome.recipient.includes('<' + student + '>'));
+  assert.match(welcome.text, /Subject: Your EduNex account is ready/);
+  assert.match(welcome.text, /Your EduNex account was created successfully/);
   const session = await fetch(base + '/api/auth/me', { headers: { Cookie: verified.cookie } });
   const profile = await session.json();
   assert.equal(profile.user.role, 'student');
@@ -128,7 +132,11 @@ test('students and instructor applicants receive real SMTP links while .test acc
     const token = inbox(email, 'reset').searchParams.get('token');
     const code = messages.at(-1).text.match(/Password reset code: (\d{6})\b/)[1];
     assert.equal((await post('/auth/reset', { email: 'wrong-email@example.com', code, password: 'UpdatedEmailLogin2026!' })).status, 400);
-    assert.equal((await post('/auth/reset', { email, code, password: 'UpdatedEmailLogin2026!' })).status, 200);
+    const updated = await post('/auth/reset', { email, code, password: 'UpdatedEmailLogin2026!' });
+    assert.equal(updated.status, 200);
+    assert.equal(updated.body.needsVerification, false);
+    assert.equal((await post('/auth/login', { email, password })).status, 401);
+    assert.equal((await post('/auth/login', { email, password: 'UpdatedEmailLogin2026!' })).status, 200);
     assert.equal((await post('/auth/reset', { token, password: 'AnotherPassword2026!' })).status, 400);
   }
   const inboxCount = messages.length;
@@ -169,9 +177,21 @@ test('SMTP failure cannot publish a real link and admin SMTP test sends only to 
   const resend = await post('/auth/request-verify', { email });
   assert.equal(resend.status, 200);
   assert.equal(resend.body.link, undefined);
-  assert.equal((await post('/auth/verify', { token: inbox(email, 'verify').searchParams.get('token') })).status, 200);
+  const verification = inbox(email, 'verify');
+  assert.equal((await post('/auth/request-reset', { email })).status, 200);
+  const resetCode = messages.at(-1).text.match(/Password reset code: (\d{6})\b/)[1];
+  const newPassword = 'RecoveredPendingAccount2026!';
+  const reset = await post('/auth/reset', { email, code: resetCode, password: newPassword });
+  assert.equal(reset.status, 200);
+  assert.equal(reset.body.needsVerification, true);
+  assert.equal((await post('/auth/login', { email, password: newPassword })).status, 403);
+  rejectDelivery = true;
+  try {
+    assert.equal((await post('/auth/verify', { token: verification.searchParams.get('token') })).status, 200);
+  } finally { rejectDelivery = false; }
   const administrator = await post('/auth/login', { email: 'admin@edunex.test', password: 'EduNexDemo2026!' });
-  const student = await post('/auth/login', { email, password });
+  const student = await post('/auth/login', { email, password: newPassword });
+  assert.equal(student.status, 200);
   assert.equal((await post('/admin/configuration/email-test', {}, student.cookie)).status, 403);
   assert.equal((await post('/admin/configuration/email-test', { to: 'wrong@example.com' }, administrator.cookie)).status, 200);
   assert.match(messages.at(-1).recipient, /<test-inbox@example\.com>/);

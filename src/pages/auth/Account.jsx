@@ -24,7 +24,7 @@ export function Account({ mode, onUser, demo }) {
   const signupCode = mode === 'register' && enterCode;
   const verifyingCode = signupCode || (accountRequest && enterCode);
   const codeInput = useRef(null);
-  useEffect(() => { if (signupCode) codeInput.current?.focus(); }, [signupCode]);
+  useEffect(() => { if (verifyingCode) codeInput.current?.focus(); }, [verifyingCode]);
   const verification = mode === 'verify' && Boolean(token);
   const [verificationAccount, setVerificationAccount] = useState(verification ? null : {});
   useEffect(() => {
@@ -48,7 +48,7 @@ export function Account({ mode, onUser, demo }) {
   }
   const notice = localLink
     ? mode === 'reset' ? 'Your local password reset link is ready.' : 'Your local verification link is ready.'
-    : info?.message || (mode === 'login' ? state?.notice : '');
+    : info?.message || state?.notice;
   const labels = { login: 'Welcome back', register: signupCode ? 'Verify your email' : instructor ? 'Create your instructor sign-in' : 'Create your account', verify: token || verifyingCode ? 'Verify your email' : 'Resend verification', reset: token || verifyingCode ? 'Choose a new password' : 'Reset your password' };
   const request = (path, payload) => api('/auth/' + path, 'POST', payload).catch(error => {
     const retryAt = Date.parse(error.retryAt);
@@ -81,8 +81,10 @@ export function Account({ mode, onUser, demo }) {
           const next = instructor && response.user.role === 'student' ? destination : dashboardFor(response.user.role);
           navigate(next, { replace: true });
         }
-      } else if (path === 'verify') {
-        navigate('/login' + intentQuery, { replace: true, state: { email: verificationAccount?.email || accountState.email, notice: response.message } });
+      } else if (path === 'verify' || path === 'reset') {
+        if (response.signedOut) onUser(null);
+        const next = response.needsVerification ? '/account/verify' : '/login';
+        navigate(next + intentQuery, { replace: true, state: { email: verificationAccount?.email || accountState.email, notice: response.message } });
       }
     });
   };
@@ -104,12 +106,14 @@ export function Account({ mode, onUser, demo }) {
       {mode === 'register' && !signupCode && <label>Full name<input name="name" autoComplete="name" required maxLength={80}/></label>}
       {signupCode && <input type="hidden" name="email" value={email.trim()}/>}
       {!token && !signupCode && <label>Email address<input name="email" type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)}/></label>}
-      {verifyingCode && <label>{mode === 'reset' ? 'Password reset code' : 'Verification code'}<input ref={codeInput} name="code" inputMode="numeric" autoComplete="one-time-code" autoCapitalize="characters" spellCheck={false} required maxLength={80} /></label>}
+      {verifyingCode && <label>{mode === 'reset' ? 'Password reset code' : 'Verification code'}<input ref={codeInput} name="code" inputMode="numeric" autoComplete="one-time-code" autoCapitalize="characters" spellCheck={false} required maxLength={80} aria-describedby={mode === 'reset' ? 'reset-code-help' : undefined}/>
+        {mode === 'reset' && <small id="reset-code-help">Paste the code from your latest EduNex password reset email.</small>}
+      </label>}
       {verificationPassword && <label>{verificationAccount?.passwordRequired ? 'Account password' : 'Account password (optional, to sign in after verifying)'}<input name="password" type="password" autoComplete="current-password" maxLength={128} required={verificationAccount?.passwordRequired === true}/></label>}
       {(mode === 'login' || (mode === 'register' && !signupCode) || (mode === 'reset' && (token || verifyingCode))) && <label>{mode === 'reset' ? 'New password' : 'Password'}<input name="password" type="password" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} minLength={mode === 'login' ? undefined : 12} maxLength={128} required value={password} onChange={e => setPassword(e.target.value)}/></label>}
       {demo && !token && !signupCode && mode !== 'login' && <p className="auth-lead">Use a .test email for a local demo link or your real inbox when SMTP is configured.</p>}
       {info?.alreadyVerified ? <Link className="button primary full" to={"/login" + intentQuery} state={accountState}>Sign in</Link> :
-        <button className="button primary full" disabled={action.pending || (verification && !verificationAccount)}>{action.pending ? 'Please wait…' : verification ? (verificationAccount?.email ? 'Verify email and sign in' : 'Verify email') : signupCode ? (instructor ? 'Verify email' : 'Verify and open dashboard') : mode === 'login' ? 'Sign in' : mode === 'register' ? 'Send verification code' : verifyingCode && mode === 'verify' ? 'Verify email' : token || verifyingCode ? 'Update password' : 'Send email'}</button>}
+        <button className="button primary full" disabled={action.pending || (verification && !verificationAccount)}>{action.pending ? 'Please wait…' : verification ? (verificationAccount?.email ? 'Verify email and sign in' : 'Verify email') : signupCode ? (instructor ? 'Verify email' : 'Verify and open dashboard') : mode === 'login' ? 'Sign in' : mode === 'register' ? 'Send verification code' : verifyingCode && mode === 'verify' ? 'Verify email' : token || verifyingCode ? 'Update password' : mode === 'reset' ? 'Send reset code' : 'Send verification code'}</button>}
     </form>
     <ErrorLine>{action.error}</ErrorLine>
     {notice && <p className="notice" role="status">{notice}{localLink && <> <Link className="text-link" to={localLink.pathname + localLink.search}
