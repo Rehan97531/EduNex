@@ -30,11 +30,11 @@ export function emailTestRecipient() {
   return email && /^[^\s@<>;,]+@[^\s@<>;,]+\.[^\s@<>;,]+$/.test(email) && !demoAddress(email) ? email : null;
 }
 
-export async function sendAccountEmail({ to, subject, text }) {
+export async function sendAccountEmail({ to, subject, text, html }) {
   const options = smtpOptions();
   assert(options, 503, 'Real email is unavailable. Ask an administrator to configure SMTP.');
   try {
-    const result = await nodemailer.createTransport(options).sendMail({ from: process.env.MAIL_FROM, to: { address: to }, subject, text });
+    const result = await nodemailer.createTransport(options).sendMail({ from: process.env.MAIL_FROM, to: { address: to }, subject, text, html });
     if (!result.accepted.length) throw new Error('No recipient accepted');
   } catch (error) {
     const smtpCode = Number.isInteger(error.responseCode) ? error.responseCode : undefined;

@@ -75,9 +75,25 @@ test('students and instructor applicants receive real SMTP links while .test acc
   const signup = (email, intent) => post('/auth/register', { name: 'Email Flow Test', email, password, intent, next: '/pricing?plan=6' });
   assert.equal((await signup(student)).status, 201);
   const verification = inbox(student, 'verify');
-  const verified = await post('/auth/verify', { token: verification.searchParams.get('token') });
+  assert.match(messages.at(-1).text, /text\/html/i);
+  assert.match(messages.at(-1).text, /Verification code: [A-F0-9]{4}(?: [A-F0-9]{4}){4}/);
+  const token = verification.searchParams.get('token');
+  const details = await post('/auth/verification-account', { token });
+  assert.deepEqual(details.body, { email: student });
+  assert.equal(details.cookie, undefined);
+  const verified = await post('/auth/verify', { token, confirmEmail: details.body.email });
   assert.equal(verified.status, 200);
+  assert.equal(verified.body.user.email, student);
+  assert.match(verified.cookie, /^edunex=/);
+  assert.equal((await post('/auth/verify', { token, confirmEmail: student })).status, 400);
   assert.equal((await post('/auth/login', { email: student, password })).body.user.role, 'student');
+  const sentBeforeRetry = messages.length;
+  const repeated = await signup(student);
+  assert.equal(repeated.body.alreadyVerified, true);
+  assert.equal(repeated.cookie, undefined);
+  const wrong = await post('/auth/register', { name: 'Email Flow Test', email: student, password: 'IncorrectEmailLogin2026!' });
+  assert.equal(wrong.body.alreadyVerified, undefined);
+  assert.equal(messages.length, sentBeforeRetry);
 
   const teacher = await signup(instructor, 'instructor');
   assert.equal(teacher.status, 201);
@@ -85,6 +101,7 @@ test('students and instructor applicants receive real SMTP links while .test acc
   const instruction = inbox(instructor, 'verify');
   assert.equal(instruction.searchParams.get('intent'), 'instructor');
   assert.equal(instruction.searchParams.get('next'), '/pricing?plan=6');
+  assert.deepEqual((await post('/auth/verification-account', { token: instruction.searchParams.get('token') })).body, {});
   const next = await post('/auth/verify', { token: instruction.searchParams.get('token') }, teacher.cookie);
   assert.equal(next.status, 200);
   const checkout = await post('/auth/demo-instructor-subscription', { months: 6, confirm: true }, next.cookie);
@@ -95,7 +112,9 @@ test('students and instructor applicants receive real SMTP links while .test acc
     assert.equal(reset.status, 200);
     assert.equal(reset.body.link, undefined);
     const token = inbox(email, 'reset').searchParams.get('token');
-    assert.equal((await post('/auth/reset', { token, password: 'UpdatedEmailLogin2026!' })).status, 200);
+    const code = messages.at(-1).text.match(/Password reset code: ([A-F0-9]{4}(?: [A-F0-9]{4}){4})/)[1];
+    assert.equal((await post('/auth/reset', { email: 'wrong-email@example.com', code, password: 'UpdatedEmailLogin2026!' })).status, 400);
+    assert.equal((await post('/auth/reset', { email, code: code.toLowerCase(), password: 'UpdatedEmailLogin2026!' })).status, 200);
     assert.equal((await post('/auth/reset', { token, password: 'AnotherPassword2026!' })).status, 400);
   }
   const inboxCount = messages.length;
@@ -118,6 +137,14 @@ test('SMTP failure cannot publish a real link and admin SMTP test sends only to 
     assert.equal(again.status, 200);
     assert.equal(again.body.link, undefined);
   } finally { rejectDelivery = false; }
+  const beforeRetry = messages.length;
+  const wrong = await post('/auth/register', { ...registration, password: 'IncorrectEmailLogin2026!' });
+  assert.equal(wrong.status, 200);
+  assert.equal(messages.length, beforeRetry);
+  const retry = await post('/auth/register', registration);
+  assert.equal(retry.status, 200);
+  assert.equal(retry.body.link, undefined);
+  assert.equal(messages.length, beforeRetry + 1);
   const resend = await post('/auth/request-verify', { email });
   assert.equal(resend.status, 200);
   assert.equal(resend.body.link, undefined);
@@ -161,6 +188,11 @@ test('Vercel API routing delegates health and signup to Express with the product
     assert.equal(signup.status, 201);
     const mail = messages.findLast(item => item.recipient.includes('<' + email + '>'));
     assert.ok(mail?.text.includes(productionOrigin + '/account/verify?'));
+    assert.match(mail.text, />Verify email<\/a>/);
+    const code = mail.text.match(/Verification code: ([A-F0-9]{4}(?: [A-F0-9]{4}){4})/)[1];
+    const verifiedWithCode = await post('/auth/verify', { email, code });
+    assert.equal(verifiedWithCode.body.user.email, email);
+    assert.match(verifiedWithCode.cookie, /^edunex=/);
     const invalid = await fetch(rewrite('nonexistent'));
     assert.equal(invalid.status, 404);
     assert.match((await invalid.json()).error, /endpoint does not exist/);
@@ -168,4 +200,20 @@ test('Vercel API routing delegates health and signup to Express with the product
     process.env.APP_URL = previous;
     await new Promise(resolve => gateway.close(resolve));
   }
+});
+
+test('signup throttling shows when to retry and leaves verification resend available', async () => {
+  const limits = run.connection.db.collection('limits');
+  const now = Date.now();
+  const bucket = Math.floor(now / 3600000);
+  await limits.updateOne({ _id: 'register:127.0.0.1:' + bucket }, { $set: { count: 12, expiresAt: new Date((bucket + 2) * 3600000) } }, { upsert: true });
+  const response = await fetch(base + '/api/auth/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+  assert.equal(response.status, 429);
+  const result = await response.json();
+  assert.equal(result.code, 'rate_limited');
+  assert.match(result.error, /Resend verification/);
+  assert.ok(Date.parse(result.retryAt) > now);
+  assert.ok(Number(response.headers.get('retry-after')) > 0);
+  const resend = await post('/auth/request-verify', { email: 'signup-limit-test@example.com' });
+  assert.equal(resend.status, 200);
 });

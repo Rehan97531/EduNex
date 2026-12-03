@@ -100,9 +100,10 @@ app.use((error, req, res, next) => {
   if (res.headersSent) return next(error);
   const status = Number.isInteger(error.status) && error.status >= 400 && error.status < 600 ? error.status : 500;
   if (status >= 500) console.error(JSON.stringify({ level: 'error', method: req.method, path: req.path, error: error.name, status }));
-  if(error.code==='youtube_quota'&&error.retryAt)res.set('Retry-After',String(Math.max(1,Math.ceil((Date.parse(error.retryAt)-Date.now())/1000))));
+  const timedLimit = ['youtube_quota', 'rate_limited'].includes(error.code) && error.retryAt;
+  if (timedLimit) res.set('Retry-After', String(Math.max(1, Math.ceil((Date.parse(error.retryAt) - Date.now()) / 1000))));
   res.status(status).json({ error: status === 500 ? 'Something went wrong. Please try again.' : error.message,
-    ...(error.code==='youtube_quota'&&{code:error.code,retryAt:error.retryAt}) });
+    ...(timedLimit && { code: error.code, retryAt: error.retryAt }) });
 });
 export async function start() {
   if (process.env.NODE_ENV === 'production') {

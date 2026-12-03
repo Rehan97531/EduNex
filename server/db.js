@@ -33,6 +33,7 @@ export async function connect() {
     db('sessions').createIndex({ userId: 1 }),
     db('tokens').createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
     db('tokens').createIndex({ userId: 1, purpose: 1 }),
+    db('tokens').createIndex({ codeHash: 1 }, { sparse: true }),
     db('enrollments').createIndex({ userId: 1, courseId: 1 }, { unique: true }),
     db('enrollments').createIndex({ courseId: 1, status: 1 }),
     db('enrollments').createIndex({ userId: 1, status: 1, lastAt: -1, createdAt: -1 }),
@@ -87,14 +88,17 @@ export function string(value, max = 255, min = 1) {
 }
 export const optional = (value, max) => string(value ?? '', max, 0);
 export const duplicate = error => error.code === 11000;
-export async function throttle(key, limit, period) {
+export async function throttle(key, limit, period, message = 'Usage limit reached. Please try again later.') {
   const bucket = Math.floor(Date.now() / period);
   const record = await db('limits').findOneAndUpdate(
     { _id: key + ':' + bucket },
     { $inc: { count: 1 }, $setOnInsert: { expiresAt: new Date((bucket + 2) * period) } },
     { upsert: true, returnDocument: 'after' },
   );
-  assert(record.count <= limit, 429, 'Usage limit reached. Please try again later.');
+  if (record.count > limit) {
+    const retryAt = new Date((bucket + 1) * period).toISOString();
+    throw Object.assign(http(429, message), { code: 'rate_limited', retryAt });
+  }
 }
 export const audit = (userId, action, target, detail = {}) => db('audit').insertOne({ userId, action, target, detail, createdAt: now() });
 export const notify = (userId, key, message) => db('notifications').updateOne(

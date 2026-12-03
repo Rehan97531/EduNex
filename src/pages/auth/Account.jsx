@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { GraduationCap } from 'lucide-react';
 import { api, ErrorLine, useAction } from '../../common';
@@ -18,6 +18,19 @@ export function Account({ mode, onUser, demo }) {
   const [params] = useSearchParams();
   const action = useAction();
   const token = params.get('token');
+  const [enterCode, setEnterCode] = useState(() => state?.enterCode === true);
+  const accountRequest = !token && ['verify', 'reset'].includes(mode);
+  const verifyingCode = accountRequest && enterCode;
+  const verification = mode === 'verify' && Boolean(token);
+  const [verificationAccount, setVerificationAccount] = useState(verification ? null : {});
+  useEffect(() => {
+    if (!verification) return;
+    const controller = new AbortController();
+    api('/auth/verification-account', 'POST', { token }, controller.signal)
+      .then(account => { if (!controller.signal.aborted) setVerificationAccount(account); })
+      .catch(() => { if (!controller.signal.aborted) setVerificationAccount({}); });
+    return () => controller.abort();
+  }, [verification, token]);
   const instructor = params.get('intent') === 'instructor';
   const [workspace, setWorkspace] = useState(() => instructor ? 'student' : '');
   const requestedPlan = params.get('next');
@@ -32,36 +45,50 @@ export function Account({ mode, onUser, demo }) {
   const notice = localLink
     ? mode === 'reset' ? 'Your local password reset link is ready.' : 'Your local verification link is ready.'
     : info?.message;
-  const labels = { login: 'Welcome back', register: instructor ? 'Create your instructor sign-in' : 'Create your account', verify: token ? 'Verify your email' : 'Resend verification', reset: token ? 'Choose a new password' : 'Reset your password' };
+  const labels = { login: 'Welcome back', register: instructor ? 'Create your instructor sign-in' : 'Create your account', verify: token || verifyingCode ? 'Verify your email' : 'Resend verification', reset: token || verifyingCode ? 'Choose a new password' : 'Reset your password' };
   const submit = e => {
     e.preventDefault();
+    setInfo(null);
     const form = new FormData(e.currentTarget);
-    const path = ['verify', 'reset'].includes(mode) && !token ? 'request-' + mode : mode;
+    const path = accountRequest && !enterCode ? 'request-' + mode : mode;
     action.run(async () => {
-      const response = await api('/auth/' + path, 'POST', { ...Object.fromEntries(form), token, ...(instructor && { intent: 'instructor', next: destination }) });
+      const response = await api('/auth/' + path, 'POST', { ...Object.fromEntries(form), token, ...(verificationAccount?.email && { confirmEmail: verificationAccount.email }), ...(instructor && { intent: 'instructor', next: destination }) }).catch(error => {
+        const retryAt = Date.parse(error.retryAt);
+        if (error.status === 429 && Number.isFinite(retryAt)) {
+          const minutes = Math.max(1, Math.ceil((retryAt - Date.now()) / 60000));
+          throw new Error(error.message + ' Try this action again in about ' + minutes + (minutes === 1 ? ' minute.' : ' minutes.'));
+        }
+        throw error;
+      });
       setInfo(response);
+      if (accountRequest && response.codeAvailable) setEnterCode(true);
       if (response.user) {
         onUser(response.user);
-        if (mode === 'verify' && instructor) navigate(destination, { replace: true });
+        if (mode === 'verify') navigate(instructor ? destination : '/dashboard', { replace: true });
       }
     });
   };
   return <div className="auth-layout"><aside className="auth-art"><div className="auth-art-inner"><div className="auth-study-mark"><GraduationCap size={54} strokeWidth={1.4}/></div><h2>Make time for what you want to learn.</h2><p>Practical courses, clear milestones, and help when you need it.</p></div></aside><div className="auth-wrap"><section className="surface auth-card"><div className="mini-icon"><GraduationCap size={24}/></div><h1>{labels[mode]}</h1><p className="auth-lead">{mode === 'login' ? (instructor ? 'Use the email and password you registered with to continue instructor setup.' : 'Sign in to continue to your workspace.') : mode === 'register' ? instructor ? 'Verify your email, then confirm your demo plan to activate Instructor Studio.' : 'Start with a student account and explore the catalog.' : 'Manage access to your EduNex account.'}</p>
-    <form className="stack" onSubmit={submit}>
+    <form className="stack" onSubmit={submit} onChange={() => { if (info?.alreadyVerified) setInfo(null); }}>
+      {verificationAccount?.email && <p className="auth-lead">Verify and sign in as <strong style={{overflowWrap:'anywhere'}}>{verificationAccount.email}</strong>.</p>}
       {mode === 'login' && <label>Workspace<select name="workspace" value={workspace} onChange={event => setWorkspace(event.target.value)} required>
         <option value="" disabled>Select your workspace</option>
         {workspaces.map(([role, , label]) => <option key={role} value={role}>{label}</option>)}
       </select></label>}
       {mode === 'register' && <label>Full name<input name="name" autoComplete="name" required maxLength={80}/></label>}
       {!token && <label>Email address<input name="email" type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)}/></label>}
-      {(mode === 'login' || mode === 'register' || (mode === 'reset' && token)) && <label>Password<input name="password" type="password" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} minLength={mode === 'login' ? undefined : 12} maxLength={128} required value={password} onChange={e => setPassword(e.target.value)}/></label>}
+      {verifyingCode && <label>{mode === 'reset' ? 'Password reset code' : 'Verification code'}<input name="code" autoComplete="one-time-code" autoCapitalize="characters" spellCheck={false} required maxLength={80} /></label>}
+      {(mode === 'login' || mode === 'register' || (mode === 'reset' && (token || verifyingCode))) && <label>{mode === 'reset' ? 'New password' : 'Password'}<input name="password" type="password" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} minLength={mode === 'login' ? undefined : 12} maxLength={128} required value={password} onChange={e => setPassword(e.target.value)}/></label>}
       {demo && !token && mode !== 'login' && <p className="auth-lead">Use a .test email for a local demo link or your real inbox when SMTP is configured.</p>}
-      <button className="button primary full" disabled={action.pending}>{mode === 'login' ? 'Sign in' : mode === 'register' ? 'Create account' : token ? 'Confirm' : 'Send email'}</button>
+      {info?.alreadyVerified ? <Link className="button primary full" to={"/login" + intentQuery} state={accountState}>Sign in</Link> :
+        <button className="button primary full" disabled={action.pending || (verification && !verificationAccount)}>{action.pending ? 'Please wait…' : verification ? (verificationAccount?.email ? 'Verify email and sign in' : 'Verify email') : mode === 'login' ? 'Sign in' : mode === 'register' ? 'Create account' : verifyingCode && mode === 'verify' ? 'Verify email' : token || verifyingCode ? 'Update password' : 'Send email'}</button>}
     </form>
     <ErrorLine>{action.error}</ErrorLine>
     {notice && <p className="notice" role="status">{notice}{localLink && <> <Link className="text-link" to={localLink.pathname + localLink.search}
       state={accountState}>{mode === 'reset' ? 'Open password reset link' : 'Open verification link'}</Link></>}</p>}
     <div className="auth-links">
+      {mode === 'register' && info?.codeAvailable && <Link to={'/account/verify' + intentQuery} state={{ ...accountState, enterCode: true }}>Enter verification code</Link>}
+      {accountRequest && <button type="button" className="button subtle" onClick={() => { setEnterCode(!enterCode); setInfo(null); action.clearError(); }}>{enterCode ? 'Request a new code' : 'I have a code'}</button>}
       {mode === 'login' ? <Link to={"/register" + intentQuery} state={accountState}>{instructor ? "Create instructor sign-in" : "Create an account"}</Link>
         : <Link to={"/login" + intentQuery} state={accountState}>{mode === 'register' ? 'Already have an account? Sign in' : 'Back to sign in'}</Link>}
       {['login', 'register'].includes(mode) && <>
