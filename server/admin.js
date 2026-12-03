@@ -141,7 +141,7 @@ admin.post('/users', async (req, res) => {
   }
   await audit(req.user._id, 'user.created', user._id, { role: user.role });
   let link, emailSent = false;
-  try { link = await deliver(user, 'verify'); emailSent = accountEmailMode(user.email) === 'smtp'; } catch { /* account is recoverable through resend verification */ }
+  try { link = await deliver(user, 'verify', req.appOrigin, undefined, undefined, user.role === 'student'); emailSent = accountEmailMode(user.email) === 'smtp'; } catch { /* account is recoverable through resend verification */ }
   res.status(201).json({ user: userView(user), link, emailSent });
 });
 admin.get('/certificates', studioRecords.certificates);

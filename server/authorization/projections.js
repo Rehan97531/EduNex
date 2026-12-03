@@ -12,7 +12,7 @@ export const DIRECTORY_PROJECTION=make(['_id','name','email','role','verified','
 export const IDENTITY_PROJECTION=make(['_id','name','email','role','verified','status','demoAccount','demoSubscription','simulatedSubscription','subscriptionLoginId']);
 // Password hash is selected only by the existing credential verifier, never identity or directory.
 export const CREDENTIAL_PROJECTION=make(['_id','name','email','role','verified','status','demoAccount','password']);
-export const DELIVERY_PROJECTION=make(['_id','name','email','verified','selfRegisteredStudent']);
+export const DELIVERY_PROJECTION=make(['_id','name','email','role','verified','selfRegisteredStudent']);
 export function projectUser(record,projection,allowed){
  const selected=strictUserProjection(projection,allowed);if(!record)return record;
  return Object.fromEntries(Object.entries(selected).filter(([key,value])=>value===1&&own(record,key)).map(([key])=>[key,record[key]]));

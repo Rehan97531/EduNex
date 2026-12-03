@@ -20,6 +20,7 @@ export function Account({ mode, onUser, demo }) {
   const [params] = useSearchParams();
   const action = useAction();
   const token = params.get('token');
+  const activationToken = mode === 'login' && typeof state?.activationToken === 'string' ? state.activationToken : null;
   const [enterCode, setEnterCode] = useState(() => state?.enterCode === true);
   const accountRequest = !token && ['verify', 'reset'].includes(mode);
   const signupCode = mode === 'register' && enterCode;
@@ -32,24 +33,20 @@ export function Account({ mode, onUser, demo }) {
     if (!verification) return;
     const controller = new AbortController();
     api('/auth/verification-account', 'POST', { token }, controller.signal)
-      .then(async account => {
+      .then(account => {
         if (controller.signal.aborted) return;
-        if (!account.autoActivate) {
+        if (account.acceptAtSignIn) {
+          navigate('/login', { replace: true, state: {
+            email: account.email, activationToken: token,
+            notice: 'Email link accepted. Sign in to activate your student account.',
+          } });
+        } else {
           setVerificationAccount(account);
-          return;
-        }
-        try {
-          const response = await api('/auth/verify', 'POST', { token }, controller.signal);
-          if (controller.signal.aborted) return;
-          onUser(response.user);
-          navigate(dashboardFor(response.user.role), { replace: true });
-        } catch {
-          if (!controller.signal.aborted) setVerificationAccount(account);
         }
       })
       .catch(() => { if (!controller.signal.aborted) setVerificationAccount({}); });
     return () => controller.abort();
-  }, [verification, token, navigate, onUser]);
+  }, [verification, token, navigate]);
   const instructor = params.get('intent') === 'instructor';
   const [workspace, setWorkspace] = useState(() => instructor ? 'student' : 'auto');
   const requestedPlan = params.get('next');
@@ -80,10 +77,10 @@ export function Account({ mode, onUser, demo }) {
     setInfo(null);
     setNeedsEmailVerification(false);
     const form = new FormData(e.currentTarget);
-    const path = signupCode ? 'verify' : accountRequest && !enterCode ? 'request-' + mode : mode;
+    const path = signupCode || activationToken ? 'verify' : accountRequest && !enterCode ? 'request-' + mode : mode;
     action.run(async () => {
       const response = await request(path, {
-        ...Object.fromEntries(form), token, ...instructorContext,
+        ...Object.fromEntries(form), token: activationToken || token, ...instructorContext,
         ...(verificationAccount?.email && { confirmEmail: verificationAccount.email }),
       }).catch(error => {
         if (path === 'login' && error.code === 'email_verification_required') setNeedsEmailVerification(true);
@@ -91,9 +88,9 @@ export function Account({ mode, onUser, demo }) {
       });
       setInfo(response);
       if (response.codeAvailable && (accountRequest || mode === 'register')) {
-        if (!response.activationEmailSent) setEnterCode(true);
-        if (mode === 'register') setPassword('');
+        if (mode !== 'verify') setEnterCode(true);
       }
+      if (mode === 'register' && (response.codeAvailable || response.activationEmailSent)) setPassword('');
       if (response.user) {
         onUser(response.user);
         if (path === 'verify') {
@@ -130,7 +127,7 @@ export function Account({ mode, onUser, demo }) {
       </select></label>}
       {mode === 'register' && !signupCode && <label>Full name<input name="name" autoComplete="name" required maxLength={80}/></label>}
       {signupCode && <input type="hidden" name="email" value={email.trim()}/>}
-      {!token && !signupCode && <label>Email address<input name="email" type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)}/></label>}
+      {!token && !signupCode && <label>Email address<input name="email" type="email" autoComplete="email" required value={email} readOnly={Boolean(activationToken)} onChange={e => setEmail(e.target.value)}/></label>}
       {verifyingCode && <label>{mode === 'reset' ? 'Password reset code' : 'Verification code'}<input ref={codeInput} name="code" inputMode="numeric" autoComplete="one-time-code" autoCapitalize="characters" spellCheck={false} required maxLength={80} aria-describedby={mode === 'reset' ? 'reset-code-help' : undefined}/>
         {mode === 'reset' && <small id="reset-code-help">Paste the code from your latest EduNex password reset email.</small>}
       </label>}
@@ -138,19 +135,16 @@ export function Account({ mode, onUser, demo }) {
       {(mode === 'login' || (mode === 'register' && !signupCode) || (mode === 'reset' && (token || verifyingCode))) && <label>{mode === 'reset' ? 'New password' : 'Password'}<input name="password" type="password" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} minLength={mode === 'login' ? undefined : 12} maxLength={128} required value={password} onChange={e => setPassword(e.target.value)}/></label>}
       {demo && !token && !signupCode && mode !== 'login' && <p className="auth-lead">Use a .test email for a local demo link or your real inbox when SMTP is configured.</p>}
       {info?.alreadyVerified ? <Link className="button primary full" to={"/login" + intentQuery} state={accountState}>Sign in</Link> :
-        <button className="button primary full" disabled={action.pending || (verification && !verificationAccount)}>{action.pending ? 'Please wait…' : verification ? (verificationAccount?.email ? 'Verify email and sign in' : 'Verify email') : signupCode ? (instructor ? 'Verify email' : 'Verify and open dashboard') : mode === 'login' ? 'Sign in' : mode === 'register' ? (instructor ? 'Send verification code' : 'Create student account') : verifyingCode && mode === 'verify' ? 'Verify email' : token || verifyingCode ? 'Update password' : mode === 'reset' ? 'Send reset code' : 'Send verification code'}</button>}
+        <button className="button primary full" disabled={action.pending || (verification && !verificationAccount)}>{action.pending ? 'Please wait…' : verification ? (verificationAccount?.email ? 'Verify email and sign in' : 'Verify email') : signupCode ? (instructor ? 'Verify email' : 'Verify and open dashboard') : mode === 'login' ? 'Sign in' : mode === 'register' ? (instructor ? 'Send verification code' : 'Create student account') : verifyingCode && mode === 'verify' ? 'Verify email' : token || verifyingCode ? 'Update password' : mode === 'reset' ? 'Send reset code' : 'Send verification email'}</button>}
     </form>
     <ErrorLine>{action.error}</ErrorLine>
     {needsEmailVerification && <div className="auth-links">
       <button type="button" className="button subtle" onClick={resendVerification} disabled={action.pending}>Resend verification email</button>
-      {info?.codeAvailable && <Link to={"/account/verify" + intentQuery} state={{ ...accountState, enterCode: true }}>I have a code</Link>}
     </div>}
     {notice && <p className="notice" role="status">{notice}{localLink && <> <Link className="text-link" to={localLink.pathname + localLink.search}
       state={accountState}>{mode === 'reset' ? 'Open password reset link' : 'Open verification link'}</Link></>}</p>}
     {info?.reference && <small>Mail request reference: <code>{info.reference}</code></small>}
     <div className="auth-links">
-      {mode === 'register' && info?.activationEmailSent && !signupCode &&
-        <button type="button" className="button subtle" onClick={() => setEnterCode(true)}>I have a code</button>}
       {signupCode && <>
         <button type="button" className="button subtle" disabled={action.pending} onClick={resendVerification}>Resend code</button>
         <button type="button" className="button subtle" disabled={action.pending} onClick={() => { setEnterCode(false); setInfo(null); action.clearError(); }}>Change email</button>

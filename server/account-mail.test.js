@@ -79,11 +79,9 @@ test('students and instructor applicants receive real SMTP links while .test acc
   const signup = (email, intent) => post('/auth/register', { name: 'Email Flow Test', email, password, intent, next: '/pricing?plan=6' });
   const registration = await signup(student);
   assert.equal(registration.status, 201);
-  assert.equal(registration.body.codeAvailable, true);
+  assert.equal(registration.body.codeAvailable, undefined);
   assert.equal(registration.body.activationEmailSent, true);
-  assert.match(registration.cookie, /^edunex_onboarding=/);
-  const pendingSession = await fetch(base + '/api/auth/me', { headers: { Cookie: registration.cookie } });
-  assert.equal((await pendingSession.json()).user, null);
+  assert.equal(registration.cookie, undefined);
   const unverified = await post('/auth/login', { email: student, password });
   assert.equal(unverified.status, 403);
   assert.equal(unverified.body.code, 'email_verification_required');
@@ -93,17 +91,17 @@ test('students and instructor applicants receive real SMTP links while .test acc
   assert.equal(invalidLogin.body.code, undefined);
   const verification = inbox(student, 'verify');
   assert.match(messages.at(-1).text, /text\/html/i);
-  assert.match(messages.at(-1).text, /Verification code: \d{6}\b/);
+  assert.match(messages.at(-1).text, />Accept student account<\/a>/);
+  assert.doesNotMatch(messages.at(-1).text, /Verification code:/);
   const token = verification.searchParams.get('token');
   const details = await post('/auth/verification-account', { token });
-  assert.deepEqual(details.body, { email: student, passwordRequired: true });
+  assert.deepEqual(details.body, { email: student, acceptAtSignIn: true });
   assert.equal(details.cookie, undefined);
+  assert.equal((await post('/auth/login', { email: student, password })).status, 403);
   assert.equal((await post('/auth/verify', { token, confirmEmail: student })).status, 400);
-  assert.deepEqual((await post('/auth/verification-account', { token }, registration.cookie)).body,
-    { email: student, autoActivate: true });
-  const signupCode = messages.at(-1).text.match(/Verification code: (\d{6})\b/)[1];
-  assert.equal((await post('/auth/verify', { email: 'not-the-student@example.com', code: signupCode })).status, 400);
-  const verified = await post('/auth/verify', { email: student, code: signupCode });
+  assert.equal((await post('/auth/verify', { token, email: 'not-the-student@example.com', password })).status, 401);
+  assert.equal((await post('/auth/verify', { token, email: student, password: 'IncorrectEmailLogin2026!' })).status, 401);
+  const verified = await post('/auth/verify', { token, email: student, password });
   assert.equal(verified.status, 200);
   assert.equal(verified.body.user.email, student);
   assert.match(verified.cookie, /^edunex=/);
@@ -199,7 +197,7 @@ test('SMTP failure cannot publish a real link and admin SMTP test sends only to 
   assert.equal((await post('/auth/login', { email, password: newPassword })).status, 403);
   rejectDelivery = true;
   try {
-    const activated = await post('/auth/verify', { token: verification.searchParams.get('token'), password: newPassword });
+    const activated = await post('/auth/verify', { token: verification.searchParams.get('token'), email, password: newPassword });
     assert.equal(activated.status, 200);
     assert.equal(activated.body.user.role, 'student');
   } finally { rejectDelivery = false; }
@@ -243,11 +241,12 @@ test('Vercel API routing delegates health and signup to Express with the product
     assert.equal(signup.status, 201);
     const mail = messages.findLast(item => item.recipient.includes('<' + email + '>'));
     assert.ok(mail?.text.includes(productionOrigin + '/account/verify?'));
-    assert.match(mail.text, />Activate student account<\/a>/);
-    const code = mail.text.match(/Verification code: (\d{6})\b/)[1];
-    const verifiedWithCode = await post('/auth/verify', { email, code });
-    assert.equal(verifiedWithCode.body.user.email, email);
-    assert.match(verifiedWithCode.cookie, /^edunex=/);
+    assert.match(mail.text, />Accept student account<\/a>/);
+    assert.doesNotMatch(mail.text, /Verification code:/);
+    const token = new URL(mail.text.match(/https:\/\/[^\s]+/)[0]).searchParams.get('token');
+    const verified = await post('/auth/verify', { token, email, password: 'TestEmailLogin2026!' });
+    assert.equal(verified.body.user.email, email);
+    assert.match(verified.cookie, /^edunex=/);
     const invalid = await fetch(rewrite('nonexistent'));
     assert.equal(invalid.status, 404);
     assert.match((await invalid.json()).error, /endpoint does not exist/);
@@ -280,7 +279,7 @@ test('a provisioned administrator verifies by email and public signup stays in t
   const signup = await post('/auth/register', { name: 'Public User', email: publicEmail, password, role: 'admin' });
   assert.equal(signup.status, 201);
   const studentToken = inbox(publicEmail, 'verify').searchParams.get('token');
-  const student = await post('/auth/verify', { token: studentToken }, signup.cookie);
+  const student = await post('/auth/verify', { token: studentToken, email: publicEmail, password });
   assert.equal(student.status, 200);
   assert.equal(student.body.user.role, 'student');
   assert.match(student.cookie, /^edunex=/);
