@@ -1,0 +1,44 @@
+import nodemailer from 'nodemailer';
+import { assert, demo, http } from './db.js';
+
+function smtpOptions() {
+  try {
+    const address = new URL(process.env.SMTP_URL);
+    if (!['smtp:', 'smtps:'].includes(address.protocol) || !address.hostname ||
+        !['', '/'].includes(address.pathname) || address.search || address.hash || !process.env.MAIL_FROM?.trim()) return null;
+    const host = address.hostname.replace(/^\[|\]$/g, '');
+    const port = Number(address.port || (address.protocol === 'smtps:' ? 465 : 587));
+    const secure = address.protocol === 'smtps:' || port === 465;
+    const local = process.env.NODE_ENV !== 'production' && ['127.0.0.1', 'localhost', '::1'].includes(host);
+    return { host, port, secure, requireTLS: !secure && !local, connectionTimeout: 8000, greetingTimeout: 8000,
+      socketTimeout: 15000, ...(address.username && { auth: {
+        user: decodeURIComponent(address.username), pass: decodeURIComponent(address.password),
+      } }) };
+  } catch { return null; }
+}
+
+const demoAddress = email => email.toLowerCase().endsWith('.test');
+export const smtpConfigured = () => Boolean(smtpOptions());
+
+export function accountEmailMode(email) {
+  if (demoAddress(email)) return demo() ? 'demo' : null;
+  return smtpConfigured() ? 'smtp' : null;
+}
+
+export function emailTestRecipient() {
+  const email = process.env.SMTP_TEST_TO?.trim();
+  return email && /^[^\s@<>;,]+@[^\s@<>;,]+\.[^\s@<>;,]+$/.test(email) && !demoAddress(email) ? email : null;
+}
+
+export async function sendAccountEmail({ to, subject, text }) {
+  const options = smtpOptions();
+  assert(options, 503, 'Real email is unavailable. Ask an administrator to configure SMTP.');
+  try {
+    const result = await nodemailer.createTransport(options).sendMail({ from: process.env.MAIL_FROM, to: { address: to }, subject, text });
+    if (!result.accepted.length) throw new Error('No recipient accepted');
+  } catch (error) {
+    const smtpCode = Number.isInteger(error.responseCode) ? error.responseCode : undefined;
+    console.error(JSON.stringify({ event: 'account_email_failed', smtpCode }));
+    throw http(503, 'The email server could not accept the message. Try again later.');
+  }
+}

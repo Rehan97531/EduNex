@@ -1,0 +1,61 @@
+/* Autoplay rails share the same track and controls. */
+.en-marquee {
+  --marquee-card: clamp(235px, 33vw, 380px);
+  --marquee-gap: 14px;
+  min-width: 0;
+}
+.en-product-marquee { margin-top: 18px; }
+.en-marquee-viewport {
+  overflow-x: auto;
+  border-radius: 13px;
+}
+.en-marquee-track { display: flex; align-items: stretch; width: max-content; }
+.en-marquee .en-marquee-group {
+  display: flex;
+  flex: none;
+  align-items: stretch;
+  gap: var(--marquee-gap);
+  padding: 3px var(--marquee-gap) 3px 0;
+  margin: 0;
+  list-style: none;
+}
+.en-marquee-group > li { flex: 0 0 var(--marquee-card); width: var(--marquee-card); }
+.en-marquee .en-marquee-group.en-marquee-copy { display: none; }
+.en-marquee[data-marquee-ready] .en-marquee-group.en-marquee-copy { display: flex; }
+.en-marquee[data-marquee-ready] .en-marquee-viewport {
+  overflow: clip;
+  touch-action: pan-y;
+  user-select: none;
+  cursor: grab;
+  mask-image: linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);
+}
+.en-marquee[data-marquee-ready] .en-marquee-viewport:active { cursor: grabbing; }
+.en-marquee-viewport:focus-visible, .en-showcase-controls button:focus-visible {
+  outline: 2px solid var(--sm-focus, #38bdf8);
+  outline-offset: 3px;
+}
+.en-showcase-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.en-showcase-controls button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 5px 10px;
+  border: 1px solid var(--sm-line, var(--line));
+  border-radius: 9px;
+  color: var(--sm-ink, var(--base));
+  background: var(--sm-surface, var(--white));
+  font: inherit;
+  font-size: .83rem;
+  cursor: pointer;
+}
+.en-showcase-controls button:hover { border-color: currentColor; }
+.en-marquee:not([data-marquee-ready]) .en-marquee-resume { display: none; }

@@ -1,0 +1,131 @@
+import assert from 'node:assert/strict';
+import { once } from 'node:events';
+import { createServer } from 'node:net';
+import { after, before, test } from 'node:test';
+import mongoose from 'mongoose';
+import { createIsolatedMongo } from './test-support/isolated-mongo.js';
+
+const messages = [];
+let smtp, server, run, base, rejectDelivery = false;
+
+function receive(socket) {
+  socket.setEncoding('utf8');
+  socket.write('220 localhost test receiver\r\n');
+  let buffer = '', lines = null, recipient;
+  socket.on('data', chunk => {
+    buffer += chunk;
+    let end;
+    while ((end = buffer.indexOf('\r\n')) !== -1) {
+      const line = buffer.slice(0, end);
+      buffer = buffer.slice(end + 2);
+      if (lines) {
+        if (line !== '.') { lines.push(line); continue; }
+        if (rejectDelivery) socket.write('550 test delivery rejected\r\n');
+        else {
+          messages.push({ recipient, text: lines.join('\r\n').replace(/=\r\n/g, '').replaceAll('=3D', '=') });
+          socket.write('250 queued by test receiver\r\n');
+        }
+        lines = null;
+      } else if (/^(EHLO|HELO|MAIL FROM)/i.test(line)) socket.write('250 localhost\r\n');
+      else if (/^RCPT TO:/i.test(line)) { recipient = line; socket.write('250 recipient accepted\r\n'); }
+      else if (line === 'DATA') { lines = []; socket.write('354 send message\r\n'); }
+      else if (line === 'QUIT') { socket.end('221 goodbye\r\n'); }
+    }
+  });
+}
+
+before(async () => {
+  run = await createIsolatedMongo();
+  smtp = createServer(receive).listen(0, '127.0.0.1');
+  await once(smtp, 'listening');
+  Object.assign(process.env, { NODE_ENV: 'test', DEMO_MODE: 'true', MONGO_URL: run.uri, PORT: '0', ADMIN_EMAIL: '', ADMIN_PASSWORD: '',
+    SMTP_URL: 'smtp://127.0.0.1:' + smtp.address().port, MAIL_FROM: 'EduNex <sender@example.com>', SMTP_TEST_TO: 'test-inbox@example.com' });
+  await import('./seed.js');
+  const { start } = await import('./app.js');
+  server = await start();
+  base = 'http://127.0.0.1:' + server.address().port;
+  process.env.APP_URL = base;
+});
+
+after(async () => {
+  if (server) await new Promise(resolve => server.close(resolve));
+  if (smtp) await new Promise(resolve => smtp.close(resolve));
+  await run?.close();
+  await mongoose.disconnect();
+});
+
+async function post(path, body = {}, cookie) {
+  const response = await fetch(base + '/api' + path, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', ...(cookie && { Cookie: cookie }) }, body: JSON.stringify(body),
+  });
+  return { status: response.status, body: await response.json(), cookie: response.headers.get('set-cookie')?.split(';')[0] };
+}
+function inbox(email, purpose) {
+  const message = messages.findLast(item => item.recipient.includes('<' + email + '>') && item.text.includes('/account/' + purpose + '?'));
+  assert.ok(message, 'The SMTP receiver captured the account email');
+  const url = new URL(message.text.match(/http:\/\/[^\s]+/)[0]);
+  assert.equal(url.origin, base);
+  return url;
+}
+
+test('students and instructor applicants receive real SMTP links while .test accounts keep local demo links', async () => {
+  const password = 'TestEmailLogin2026!';
+  const student = 'student-inbox@example.com';
+  const instructor = 'teacher-inbox@example.com';
+  const signup = (email, intent) => post('/auth/register', { name: 'Email Flow Test', email, password, intent, next: '/pricing?plan=6' });
+  assert.equal((await signup(student)).status, 201);
+  const verification = inbox(student, 'verify');
+  const verified = await post('/auth/verify', { token: verification.searchParams.get('token') });
+  assert.equal(verified.status, 200);
+  assert.equal((await post('/auth/login', { email: student, password })).body.user.role, 'student');
+
+  const teacher = await signup(instructor, 'instructor');
+  assert.equal(teacher.status, 201);
+  assert.equal(teacher.body.link, undefined);
+  const instruction = inbox(instructor, 'verify');
+  assert.equal(instruction.searchParams.get('intent'), 'instructor');
+  assert.equal(instruction.searchParams.get('next'), '/pricing?plan=6');
+  const next = await post('/auth/verify', { token: instruction.searchParams.get('token') }, teacher.cookie);
+  assert.equal(next.status, 200);
+  const checkout = await post('/auth/demo-instructor-subscription', { months: 6, confirm: true }, next.cookie);
+  assert.equal(checkout.body.user.role, 'instructor');
+
+  for (const email of [instructor, student]) {
+    const reset = await post('/auth/request-reset', { email });
+    assert.equal(reset.status, 200);
+    assert.equal(reset.body.link, undefined);
+    const token = inbox(email, 'reset').searchParams.get('token');
+    assert.equal((await post('/auth/reset', { token, password: 'UpdatedEmailLogin2026!' })).status, 200);
+    assert.equal((await post('/auth/reset', { token, password: 'AnotherPassword2026!' })).status, 400);
+  }
+  const inboxCount = messages.length;
+  const demoSignup = await signup('mail-demo@edunex.test');
+  assert.equal(demoSignup.status, 201);
+  assert.match(demoSignup.body.link, /\/account\/verify/);
+  assert.equal(messages.length, inboxCount);
+});
+
+test('SMTP failure cannot publish a real link and admin SMTP test sends only to the configured inbox', async () => {
+  const email = 'retry-email@example.com';
+  const password = 'RetryEmailLogin2026!';
+  const registration = { email, password, name: 'Retry Email Test' };
+  rejectDelivery = true;
+  try {
+    const failed = await post('/auth/register', registration);
+    assert.equal(failed.status, 503);
+    assert.equal(failed.body.link, undefined);
+    const again = await post('/auth/request-verify', { email });
+    assert.equal(again.status, 200);
+    assert.equal(again.body.link, undefined);
+  } finally { rejectDelivery = false; }
+  const resend = await post('/auth/request-verify', { email });
+  assert.equal(resend.status, 200);
+  assert.equal(resend.body.link, undefined);
+  assert.equal((await post('/auth/verify', { token: inbox(email, 'verify').searchParams.get('token') })).status, 200);
+  const administrator = await post('/auth/login', { email: 'admin@edunex.test', password: 'EduNexDemo2026!' });
+  const student = await post('/auth/login', { email, password });
+  assert.equal((await post('/admin/configuration/email-test', {}, student.cookie)).status, 403);
+  assert.equal((await post('/admin/configuration/email-test', { to: 'wrong@example.com' }, administrator.cookie)).status, 200);
+  assert.match(messages.at(-1).recipient, /<test-inbox@example\.com>/);
+  assert.match(messages.at(-1).text, /EduNex SMTP delivery test/);
+});

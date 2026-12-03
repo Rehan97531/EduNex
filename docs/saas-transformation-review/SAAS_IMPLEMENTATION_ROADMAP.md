@@ -1,0 +1,69 @@
+# EduNex — Controlled SaaS Implementation Roadmap
+
+Date: 24 November 2026 (Asia/Karachi). Proposal only; existing application/data/configuration and protected P2-A1/evidence are unchanged. No tests, services, database/provider calls, migrations or deployment performed. Each future package needs separate Owner approval.
+
+## Authorization and precedence
+
+The current master prompt requests an audit and per-phase scope/approval before implementation. These six documents satisfy that planning stage; no source or data package has been approved here. Preserve accepted synthetic P2-A1 and all nine protected files/evidence unchanged. H1/H2 remain OPEN. Do not use this roadmap to activate old test-only tenancy, succession provisions, Committee or emergency powers.
+
+The new SaaS objective is the requested target; prior single-platform/SaaS-removal reports remain historical, not overwritten. Outstanding decisions include SaaS scope ratification, Owner/Super Admin distinction, O1.2–O1.6, commercial and legacy-data policies. Previous manual-renewal and 14-calendar-day grace decisions must be reconciled explicitly; no automatic recurring deduction or invented replacement period.
+
+Phase numbers below belong to the new SaaS proposal, not the previously frozen P2-A1/A2/B/C/D governance packages. Approving a SaaS phase must explicitly identify any overlapping governance work; no authorization transfers implicitly.
+
+## Common entry and exit rules
+
+Before each package: inspect affected current files, record an exact dirty-tree preservation baseline, confirm Owner scope, prepare small logical changes and define safe tests. Before database/index/data work: approved target/backup/restore/rehearsal, idempotent migration manifest and rollback rules. Never run npm run local for inspection; it seeds. Do not execute npm test against any existing LMS database. Dedicated disposable targets require separate authorized safety guards/process ownership/cleanup boundaries.
+
+Exit requires exact changed-file inventory, before/after hashes, actual executed tests with pass/fail/skip/blocked/mock distinctions, build/browser evidence where relevant, remaining risks and reviewed rollback. Production deployment, real grants, financial credentials and live provider charges require distinct explicit authorization.
+
+## Phase-by-phase scope and acceptance
+
+| Phase | Scope / exact existing seams and proposed additions | Dependencies / security | Acceptance / rollback |
+|---|---|---|---|
+| 0 — Audit (current) | Six new documents in docs/saas-transformation-review only | Static inspection, retained evidence; no code/test/database operations | Existing files/evidence unchanged; factual current/proposed distinctions; stop for approval. No application rollback |
+| 1 — Public UI/UX foundation | Existing PublicLayout.jsx, Landing.jsx, common.jsx, AppRoutes.jsx and product.css; proposed public Product/Solutions/Pricing/Resources/Contact pages under src/pages/public/saas/ | Approve truthful feature/status copy, marketing terms and routing compatibility. No onboarding/checkout/tenant activation; approve source-only build tests separately | Mobile/light/dark/a11y/loading states; catalog/course/login/bookmarks preserved; no fake free plan or dead controls. Hash-reviewed file diff rollback, no data impact |
+| 2 — Tenant security foundation | Existing server/tenancy/{models,context,policy,mongo-adapters,repository,route-context,legacy-boundary,read-services,own-reads}.js; server/{auth,app,db,authorization/*,courses,learning}.js; proposed server/organizations/{service,routes,permissions}.js | Complete route/service/collection and raw DB coverage; ratified ownership/privacy/authority model; fix dormant deficiencies before reuse. H1/H2 remediation plan and scoped authorization required before privileged writes. Separate disposable replica/native/HTTP tests approval | Fail-closed context, current membership, explicit resource scopes/post-state/ref integrity, A/B no-cross-access, safe legacy path boundary. No actual legacy mapping or ordinary activation. Stop new writes on rollback; retain data/evidence, no tenant drop/backfill reversal by guess |
+| 3 — Organization portal/onboarding | Reuse InstructorOverview.jsx, Studio.jsx, Admin/Users views, WorkspaceLayout/AppContext; scoped services server/courses.js/admin.js/learning.js/course-models.js and proposed organization invites/settings routes | Phase2 isolation proven first; approved signup/invitation/role ceilings; verified email, organization owner separate from platform grants; quota-safe provisioning | Instructor A/B courses/students/sales cannot cross via URL/body/API; student-global identity preserved; drafts private; explicit membership revoke tested. Rollback freezes provisioning/management safely, keeps learner access and records |
+| 4 — Subscription/entitlement engine | Proposed server/subscriptions/{plans,entitlements,terms,quotes,routes}.js and billing adapter boundary; new plan/subscription/invoice readers; reused billing.js/payment-config.js/demo-payments.js only through reviewed contracts | Approve offers/quotas/currency/renewal/expiry/learner continuity; demo versus test/live separation; governance-authorized plan changes. No live payment routing or provider selection implied | Server quote/version/term preserved, payment verified only, duplicate/reordered events/retry safe, no false revenue. Atomic quota reservation; expiry preserves authorized student learning. Rollback stops new checkout/term commands, preserves paid/demo/history and pending reconciliation |
+| 5 — Learning experiences | Existing student Overview/Player/Assessments/Certificates/Practice/Offline and instructor Studio/Assignments; server learning/practice/downloads/insights/media; proposed persisted assignments/exams APIs only where authorized | Contexted enrollment/resource access, assessment and personal-data policy; map preview features to real models instead of relabeling | Existing free/paid/progress/certificate/preview behavior passes; quiz types correctly validated; completion based on rules, not last lesson opened. No data reset on rollback; keep versioned submissions/results and read compatibility |
+| 6 — AI intelligence | Existing ai-providers.js/tutor.js/tutor-context.js/ai-course-creator.js/ai-course-content.js/practice.js/video-recommendations.js and creator/Tutor UI; proposed usage-budget adapters | Authorized retrieval/public reference rules, organization/course quotas and current provider budgets; no API-key exposure. Protected synthetic governance not imported | A/B context/file/chat isolation; original providers/reference mode retained; structured output validated, safe provider failure and video-gap states, no auto-publish. Rollback disables new generation/jobs, preserves drafts, usage and original Tutor |
+| 7 — Enterprise extensions | Proposed branding/domain, support, live learning, marketplace listing services; reuse existing catalog/reviews/payments/certificates/notifications | Separate each feature/provider/domain/recipient contract; no automatic central payouts. Operational DNS/TLS and merchant eligibility verified before activation | Verified domain cannot be claimed by another org; real conferencing/attendance tested; scoped support/case data; catalog visibility policy. Disable new feature entry points safely; retain content/ticket/payment evidence, no domain reassignment without review |
+| 8 — Security/governance readiness | Complete scoped route/helpers/jobs manifest; existing H1/H2 governance proposals, auth/audit seams and test support; protected P2-A1 untouched | This phase consolidates evidence; controls are required earlier before risky features, not delayed until here. Independent authority, MFA/recovery, durable audit/archive decisions; no unratified O1 provisions | H1/H2 remain OPEN until separately reviewed scope-complete evidence. Native/HTTP/transaction/failure/security/browser regressions documented; independent assessment where required. No silent fall-back to legacy sensitive bypass on rollback |
+| 9 — Release readiness | Existing deploy/start/static config and future approved operational runbooks | Verified backups/restore, monitoring, credentials/topology/CSP/SSL, migration dry run and scoped pilot; separate production approval | Traceable release artifacts, real rollback rehearsal, capacity/latency/availability evidence, unresolved risk disposition. Preserve intervening learning/payments; never restore old DB over new activity blindly |
+
+Complexity: phase1 Medium; phase2 High; phase3 High; phase4 High; phase5 Medium–High; phase6 High; phase7 varies/High external dependencies; phases8–9 High. These are relative engineering estimates, not dates or budget commitments.
+
+## Concrete route/collection security work before tenant writes
+
+| Existing source module(s) | Mandatory refactor concern | Preservation requirement |
+|---|---|---|
+| app.js/auth.js/authorization/* | Trusted context ordering, role compatibility, private-route coverage; no browser flags/global role promotion | Same hashing/cookie/login/session contracts; preserve ordinary self-service |
+| courses.js/course-models.js | Scope catalog/studio/editor/status/reviews/assets and nested lessons; merged post-state/ref validation; lifecycle/audience/listing separate | Original IDs/price units/quiz format; public legacy URLs and enrolled content |
+| learning.js/practice.js/insights.js/skill-activity.js | Exact enrollment/course/user and independent directory/progress/assessments scope | Same progress, attempts, certificate snapshots/codes and learning access |
+| billing.js/demo-payments.js/payment-config.js | Immutable server quote/order/tenant/mode attribution, fulfillment/refund/callback helpers and reporting | Demo/test/live/unknown separated; no credential/provider/recipient/payout change without approval |
+| tutor.js/tutor-context.js/ai-providers.js/ai-course-creator.js | Authorized reference/material retrieval, jobs and budget attribution; no global cross-customer prompts | Existing provider schemas/adapters, draft/review workflow and private chats |
+| youtube.js/course-videos.js/video-recommendations.js/video-library.js/video-tutor.js | Public metadata versus private assignments/context/cache; background job authority and quotas | Existing API manager/channel IDs/embedding; no stream download/re-upload |
+| course-downloads.js/playlists.js/additional-learning.js | File/share/course authorization and browser manifests/account context | Personal records stay user-owned unless explicitly shared; no browser wipe |
+| admin.js/db.js | Replace implicit global customer-data reads with explicit platform or scoped institution policy; audit atomicity and min DTOs | Existing authorized institutional operators not silently promoted/revoked; no broken payment audit upserts |
+
+Exact package files must be narrowed in the per-phase approval; this roadmap is not permission to edit all listed modules at once.
+
+## Safe migration and rollback plan (not executed)
+
+1. Confirm actual authoritative DB source and access scope without logging connection strings. Resolve local .edunex-data versus configured source if ambiguous before backup/data work.
+2. Create an authorized consistent logical backup/snapshot; never copy raw running Mongo files. Restore to an isolated proven destination and verify counts/representative links.
+3. Produce a course-by-course ownership manifest approved by Owner. ownerId/instructorId alone does not establish organization ownership. Flag shared assets, missing references, unknown ownership and cross-organization dependencies.
+4. Dry run additive associations/indexes using approved isolated restored data; preserve user/course/lesson/enrollment/order/attempt/certificate identifiers, statuses and source history. Global users/personal chats/videos/playlists are not blanket tagged.
+5. Record exact before-values, conditional writes, checkpoints, unmatched records and rollback conflicts; repeat should be idempotent. Do not replay payment events or invoke enrollment() to backfill governance/tenant metadata.
+6. Only after separate approval, pilot bounded associations and route activation with verified legacy compatibility. No fake default tenant assigned merely to satisfy a required field.
+7. Rollback disables new privileged writes/onboarding safely, reconciles pending financial/external effects and reverts only proven additive changes without clobbering later updates. Retain audit/approval/billing evidence. No automatic drop/cascade/reset.
+
+## Planned tests — none executed now
+
+Pure registry/schema/policy tests; actual isolated Mongo/native repository tests; Express HTTP direct authorization; two organizations plus same-user/different-membership cases; encoded/nested selectors and IDOR; aggregations/lookups/reports/files/Tutor/jobs; membership/assignment revocation; quota concurrency; payment success/duplicate/out-of-order/failure/refund and mode/currency boundaries; subscription manual renewal/expiry continuity; frontend build and responsive browser/a11y; legacy auth/catalog/free/paid/enrollment/progress/certificate/AI/YouTube regressions; backup/restore/rollback rehearsal.
+
+Real provider testing, replica initialization/failpoints, disposable database lifecycle, restored-data use, domain operations and production rollout each need approved exact safety boundaries. Record skips/blocks as such; no new test count is claimed by this roadmap.
+
+## First proposed bounded source package
+
+Recommend marketing-only scope after approval: reuse public layout/design tokens, explain SaaS target truthfully, preserve /explore, /courses/:courseId, /login and /register behavior, show unavailable pricing until approved backend offers, no fake onboarding/free claim. Approval should explicitly identify files, builds/browser tests and rollback. This recommendation authorizes nothing. Stop for Owner review.

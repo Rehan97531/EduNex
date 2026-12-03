@@ -1,0 +1,1475 @@
+/* Public marketing only. Every selector is scoped; existing workspace tokens stay untouched. */
+.saas-site{--sm-brand:#142b4a;--sm-brand-surface:#142b4a;--sm-teal:#17a89b;--sm-teal-ink:#08766d;--sm-teal-soft:#e7f7f5;--sm-caption:#64748b;--sm-success:#15803d;--sm-warning:#d97706;--sm-error:#dc2626;--sm-info:#0284c7;--sm-primary-hover:#1c46b4;--sm-primary-pressed:#173b98;--sm-space-xs:4px;--sm-space-sm:8px;--sm-space-md:16px;--sm-space-lg:24px;--sm-space-xl:32px;--sm-space-2xl:48px;--sm-space-3xl:64px;--sm-radius-card:16px;--sm-content:1240px;--sm-bg:#f5f8fc;--sm-surface:#ffffff;--sm-soft:#eaf1ff;--sm-ink:#172033;--sm-muted:#475569;--sm-line:#e7edf5;--sm-accent:#2457d6;--sm-primary:#2457d6;--sm-button-ink:#ffffff;--sm-lavender:#eaf1ff;--sm-green:#15803d;--sm-green-bg:#e7f7f5;--sm-amber:#92400e;--sm-amber-bg:#fff7ed;--sm-focus:#2457d6;--sm-preview:#eaf1ff;--sm-violet:#2457d6;--sm-cyan:#17a89b;--sm-shadow:0 8px 24px #142b4a0a;min-height:100vh;display:flex;flex-direction:column;color:var(--sm-ink);background:var(--sm-bg);font-family:"Inter","Aptos","Segoe UI",system-ui,sans-serif;isolation:isolate}
+[data-theme="dark"] .saas-site{--sm-brand:#d9e6ff;--sm-teal:#62d8cd;--sm-teal-ink:#83e5db;--sm-teal-soft:#153b3c;--sm-caption:#b4c4d9;--sm-success:#8de0b2;--sm-warning:#f5d28b;--sm-error:#ffb3b3;--sm-info:#8dcefa;--sm-primary-hover:#b9d0ff;--sm-primary-pressed:#86abf5;--sm-bg:#101c2c;--sm-surface:#17283d;--sm-soft:#1b3350;--sm-ink:#edf3fc;--sm-muted:#b4c4d9;--sm-line:#415773;--sm-accent:#9bbdff;--sm-primary:#9bbdff;--sm-button-ink:#10243b;--sm-lavender:#1b3350;--sm-green:#8de0b2;--sm-green-bg:#153b32;--sm-amber:#f5d28b;--sm-amber-bg:#3b3020;--sm-focus:#9bbdff;--sm-preview:#1b3350;--sm-violet:#9bbdff;--sm-cyan:#62d8cd;--sm-shadow:0 8px 24px #0003}
+.saas-site .sm-container{width:min(var(--sm-content),calc(100% - 80px));margin-inline:auto;min-width:0}
+.saas-site .sm-main{flex:1;min-width:0}
+.saas-site h1,.saas-site h2,.saas-site h3{color:var(--sm-ink);font-family:"Manrope","Inter","Aptos","Segoe UI",system-ui,sans-serif;text-wrap:balance}
+.saas-site p{color:var(--sm-muted);line-height:1.7}
+.saas-site a,.saas-site button,.saas-site summary{-webkit-tap-highlight-color:transparent}
+.saas-site :is(a,button,input,textarea,select,summary):focus-visible{outline:3px solid var(--sm-focus);outline-offset:5px}
+.saas-site .sm-header{position:sticky;top:0;z-index:25;background:var(--sm-bg);border-bottom:1px solid var(--sm-line)}
+.saas-site .sm-nav-wrap{min-height:84px;display:flex;align-items:center;gap:30px;position:relative}
+.saas-site .brand{color:var(--sm-brand);font-size:1.5rem;letter-spacing:-.055em;flex-shrink:0}
+.saas-site .brand-icon{background:var(--sm-primary);color:var(--sm-button-ink);box-shadow:none;border-radius:10px;width:36px;height:36px}
+.saas-site .brand>span:last-child>span{color:var(--sm-accent)}
+.saas-site .sm-nav-panel{display:flex;align-items:center;justify-content:space-between;flex:1;gap:18px;min-width:0}
+.saas-site .sm-nav-panel nav{display:flex;align-items:center;gap:23px}
+.saas-site .sm-nav-panel nav a,.saas-site .sm-signin,.saas-site .sm-nav-catalog{font-size:.89rem;font-weight:500;color:var(--sm-brand);padding-block:12px;white-space:nowrap}
+.saas-site .sm-nav-panel nav a:hover,.saas-site .sm-nav-panel nav a.active,.saas-site .sm-signin:hover,.saas-site .sm-nav-catalog:hover{color:var(--sm-accent)}
+.saas-site .sm-nav-panel nav a.active{text-decoration:underline;text-underline-offset:8px;text-decoration-thickness:2px}
+.saas-site .sm-nav-actions{display:flex;align-items:center;gap:18px}
+.saas-site .sm-nav-tools{display:flex;gap:8px;align-items:center}
+.saas-site .sm-nav-tools .icon-button{color:var(--sm-ink);width:36px;height:36px;border:1px solid var(--sm-line);background:var(--sm-surface)}
+.saas-site .sm-menu-toggle{display:none;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid var(--sm-line);border-radius:9px;background:var(--sm-surface);color:var(--sm-ink)}
+.saas-site .sm-button{display:inline-flex;align-items:center;justify-content:center;gap:12px;padding:15px 22px;min-height:50px;border:1px solid transparent;border-radius:11px;font-size:.95rem;line-height:1.4;font-weight:600;max-width:100%;text-align:center;transition:background .16s,border-color .16s,transform .16s}
+.saas-site .sm-button-primary{background:var(--sm-primary);color:var(--sm-button-ink);box-shadow:0 5px 12px #2457d612}
+.saas-site .sm-button-primary:hover{transform:translateY(-2px);filter:brightness(1.06)}
+.saas-site .sm-button-secondary{background:var(--sm-surface);border-color:var(--sm-brand);color:var(--sm-brand)}
+.saas-site .sm-button-secondary:hover{border-color:var(--sm-accent);background:var(--sm-soft)}
+.saas-site .sm-nav-cta{min-height:40px;padding:10px 15px;font-size:.82rem;gap:8px;white-space:nowrap}
+.saas-site .sm-text-link{display:inline-flex;align-items:center;gap:9px;color:var(--sm-accent);font-weight:600;font-size:.93rem;line-height:1.5;max-width:100%}
+.saas-site .sm-text-link:hover{text-decoration:underline;text-underline-offset:4px}
+.saas-site .sm-actions{display:flex;align-items:center;flex-wrap:wrap;gap:20px}
+.saas-site .sm-eyebrow{display:inline-flex;align-items:center;gap:11px;font-size:.68rem;font-weight:700;letter-spacing:.15em;line-height:1.6;color:var(--sm-accent)}
+.saas-site .sm-eyebrow-line{width:25px;height:2px;background:currentColor}
+.saas-site .sm-hero{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:40px;min-height:680px;padding-block:70px 82px}
+.saas-site .sm-hero-copy{position:relative;z-index:1;min-width:0}
+.saas-site .sm-hero h1{font-size:clamp(3.5rem,6.3vw,6.2rem);font-weight:700;line-height:1.015;letter-spacing:-.065em;margin:24px 0}
+.saas-site h1 em{font-style:normal;color:var(--sm-accent)}
+.saas-site .sm-hero-lead{font-size:1.06rem;max-width:450px;margin-bottom:30px;line-height:1.75}
+.saas-site .sm-hero-disclosure{font-size:.77rem;margin-top:24px;line-height:1.7;max-width:460px}
+.saas-site .sm-status-dot,.saas-site .sm-status i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--sm-accent);margin-right:6px;vertical-align:middle}
+.saas-site .sm-hero-visual{position:relative;min-width:0;padding:35px 0 40px;isolation:isolate}
+.saas-site .sm-visual-grid{position:absolute;inset:0 -12px;background:radial-gradient(ellipse at 65% 40%,color-mix(in srgb,var(--sm-accent) 17%,transparent),transparent 68%);z-index:-1;border-radius:40px}
+.saas-site .sm-preview{margin:0;position:relative;transform:rotate(-2deg);border:1px solid var(--sm-line);border-radius:16px;background:var(--sm-surface);overflow:hidden;box-shadow:var(--sm-shadow);font-size:12px}
+.saas-site .sm-preview figcaption{padding:16px 19px;display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px solid var(--sm-line);font-size:11px;font-weight:600}
+.saas-site .sm-preview-dot{display:inline-block;width:7px;height:7px;margin-right:8px;background:var(--sm-accent);border-radius:50%}
+.saas-site .sm-preview-caption{color:var(--sm-muted);font-size:10px;font-weight:500}
+.saas-site .sm-preview-body{display:grid;grid-template-columns:29% 71%;min-height:390px}
+.saas-site .sm-preview aside{padding:25px 12px;display:flex;flex-direction:column;gap:8px;border-right:1px solid var(--sm-line);background:var(--sm-soft);min-width:0}
+.saas-site .sm-preview aside>svg{color:var(--sm-accent);margin:0 0 20px 9px}
+.saas-site .sm-preview aside>span{display:flex;gap:8px;align-items:center;padding:10px 8px;color:var(--sm-muted);font-size:10px;font-weight:550;border-radius:6px}
+.saas-site .sm-preview aside .sm-preview-nav-active{color:var(--sm-accent);background:var(--sm-lavender)}
+.saas-site .sm-preview-aside-note{margin-top:auto;border:1px solid var(--sm-line);border-radius:8px;padding:12px 8px;font-size:10px;line-height:1.6;color:var(--sm-muted);display:flex;flex-direction:column;gap:8px}
+.saas-site .sm-preview-aside-note svg{color:var(--sm-accent)}
+.saas-site .sm-preview-content{padding:25px 24px;min-width:0}
+.saas-site .sm-preview-greeting>span{font-size:8px;letter-spacing:.13em;color:var(--sm-muted);font-weight:600}
+.saas-site .sm-preview-greeting h2{font-size:23px;line-height:1.15;font-weight:600;margin-top:9px;margin-bottom:18px;letter-spacing:-.035em}
+.saas-site .sm-concept-course{border:1px solid var(--sm-line);border-radius:9px;overflow:hidden;margin-bottom:13px}
+.saas-site .sm-course-art{height:112px;background:var(--sm-preview);display:flex;align-items:center;justify-content:center;position:relative;gap:20px;overflow:hidden;color:var(--sm-accent)}
+.saas-site .sm-course-art>span{font-size:7px;letter-spacing:.18em;writing-mode:vertical-rl;position:absolute;right:13px}
+.saas-site .sm-art-orbit{width:170px;height:170px;border:1px solid color-mix(in srgb,var(--sm-accent) 25%,transparent);position:absolute;border-radius:50%;transform:rotate(-30deg) scaleX(1.4)}
+.saas-site .sm-art-orbit:after{content:"";position:absolute;inset:20px;border:1px solid color-mix(in srgb,var(--sm-accent) 20%,transparent);border-radius:50%}
+.saas-site .sm-concept-course-copy{padding:14px 15px}
+.saas-site .sm-tiny-label{font-size:.61rem;color:var(--sm-muted);font-weight:600;letter-spacing:.08em;line-height:1.5}
+.saas-site .sm-concept-course h3{font-size:12px;margin:5px 0;letter-spacing:-.015em}
+.saas-site .sm-concept-course p{font-size:10px}
+.saas-site .sm-preview-lesson{display:flex;align-items:center;gap:9px;border-top:1px solid var(--sm-line);padding-top:12px;margin-top:12px}
+.saas-site .sm-preview-lesson>div{flex:1;min-width:0}
+.saas-site .sm-preview-lesson strong{display:block;font-size:10px;font-weight:600;line-height:1.5}
+.saas-site .sm-preview-lesson small{display:block;font-size:9px;color:var(--sm-muted);margin-top:2px}
+.saas-site .sm-lesson-symbol{width:30px;height:30px;display:grid;place-items:center;flex-shrink:0;background:var(--sm-soft);border-radius:7px;color:var(--sm-accent)}
+.saas-site .sm-lesson-symbol.sm-lavender{background:var(--sm-lavender)}
+.saas-site .sm-preview-footnote{border-top:1px solid var(--sm-line);font-size:9px;color:var(--sm-muted);text-align:center;padding:11px}
+.saas-site .sm-preview-label{position:absolute;right:18px;bottom:6px;display:flex;gap:12px;align-items:center;background:var(--sm-surface);border:1px solid var(--sm-line);box-shadow:var(--sm-shadow);padding:15px 22px;border-radius:12px;transform:rotate(2deg)}
+.saas-site .sm-preview-label>svg{color:var(--sm-accent)}
+.saas-site .sm-preview-label span{font-size:10px;color:var(--sm-muted)}
+.saas-site .sm-preview-label strong{display:block;font-size:13px;color:var(--sm-ink);margin-top:4px}
+.saas-site .sm-foundation-band{border-block:1px solid var(--sm-line);background:var(--sm-surface);padding-block:28px}
+.saas-site .sm-foundation-band>.sm-container{display:flex;justify-content:space-between;gap:25px;align-items:center}
+.saas-site .sm-foundation-band>.sm-container>span{font-size:.8rem;color:var(--sm-muted)}
+.saas-site .sm-foundation-band>.sm-container>div{display:flex;gap:40px;flex-wrap:wrap}
+.saas-site .sm-foundation-band>.sm-container>div>span{display:flex;align-items:center;gap:11px;font-size:.86rem;font-weight:600}
+.saas-site .sm-foundation-band svg{color:var(--sm-accent)}
+.saas-site .sm-section{padding-block:92px}
+.saas-site .sm-section-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:40px;margin-bottom:38px}
+.saas-site .sm-section-heading h2,.saas-site .sm-direction-grid h2,.saas-site .sm-faq-section h2{font-size:clamp(2rem,3.5vw,3.2rem);letter-spacing:-.05em;line-height:1.12;margin-top:14px}
+.saas-site .sm-section-heading>p{max-width:340px;font-size:.96rem}
+.saas-site .sm-feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.saas-site .sm-feature-card{padding:29px;border:1px solid var(--sm-line);border-radius:15px;background:var(--sm-surface);min-width:0;transition:border-color .16s}
+.saas-site .sm-feature-card:hover{border-color:color-mix(in srgb,var(--sm-accent) 45%,var(--sm-line))}
+.saas-site .sm-icon-tile{width:49px;height:49px;display:inline-grid;place-items:center;border-radius:12px;background:var(--sm-lavender);color:var(--sm-accent);flex-shrink:0}
+.saas-site .sm-icon-tone-1{background:var(--sm-soft);color:var(--sm-ink)}
+.saas-site .sm-icon-tone-2{background:var(--sm-green-bg);color:var(--sm-green)}
+.saas-site .sm-feature-card h3,.saas-site .sm-feature-card h2{font-size:1.14rem;margin:21px 0 10px;letter-spacing:-.025em;line-height:1.3}
+.saas-site .sm-feature-card>p{font-size:.9rem}
+.saas-site .sm-capability-label{display:inline-flex;align-items:center;gap:6px;font-size:.67rem;color:var(--sm-muted);margin-top:22px}
+.saas-site .sm-section-note{font-size:.8rem;margin-top:25px}
+.saas-site .sm-section-note a{color:var(--sm-accent);display:inline-flex;align-items:center;gap:5px}
+.saas-site .sm-direction-section{padding-block:77px;background:var(--sm-soft);border-block:1px solid var(--sm-line)}
+.saas-site .sm-direction-grid{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center}
+.saas-site .sm-direction-grid>div>p{font-size:.96rem;max-width:455px;margin:21px 0}
+.saas-site .sm-direction-cards{display:grid;gap:18px}
+.saas-site .sm-direction-cards article{display:flex;gap:20px;padding:28px;background:var(--sm-surface);border:1px solid var(--sm-line);border-radius:14px}
+.saas-site .sm-direction-cards article>svg{color:var(--sm-accent);margin-top:4px}
+.saas-site .sm-direction-cards h3{font-size:1.15rem;margin:12px 0 8px}
+.saas-site .sm-direction-cards p{font-size:.86rem}
+.saas-site .sm-planned-label,.saas-site .sm-existing-label{display:inline-flex;padding:5px 8px;border-radius:5px;font-size:.63rem;line-height:1.5;font-weight:600;background:var(--sm-amber-bg);color:var(--sm-amber)}
+.saas-site .sm-existing-label{background:var(--sm-green-bg);color:var(--sm-green)}
+.saas-site .sm-steps{padding:0;margin:0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px}
+.saas-site .sm-steps li{border-top:1px solid var(--sm-line);padding-top:22px}
+.saas-site .sm-steps li>span{font-size:.7rem;text-transform:uppercase;letter-spacing:.09em;color:var(--sm-accent);font-weight:700}
+.saas-site .sm-steps h3{font-size:1.25rem;margin:13px 0}
+.saas-site .sm-steps p{font-size:.9rem;max-width:330px}
+.saas-site .sm-faq-section{display:grid;grid-template-columns:1fr 1.3fr;gap:80px;padding-block:15px 85px}
+.saas-site .sm-faq-section>div>p{margin-top:17px;font-size:.93rem}
+.saas-site .sm-faq-list details{border-bottom:1px solid var(--sm-line);padding:20px 0}
+.saas-site .sm-faq-list summary{font-size:.98rem;font-weight:600;cursor:pointer;line-height:1.6;padding-right:10px}
+.saas-site .sm-faq-list details p{font-size:.9rem;margin-top:13px}
+.saas-site .sm-final-cta{padding:50px 55px;border:1px solid var(--sm-line);border-radius:22px;background:linear-gradient(115deg,var(--sm-soft),var(--sm-lavender));display:flex;justify-content:space-between;align-items:center;gap:35px;margin-bottom:90px}
+.saas-site .sm-final-cta h2{font-size:clamp(2rem,3.6vw,3.5rem);letter-spacing:-.05em;margin:13px 0 15px;line-height:1.1}
+.saas-site .sm-final-cta p{font-size:.93rem}
+.saas-site .sm-final-cta .sm-actions{gap:12px;justify-content:flex-end}
+.saas-site .sm-footer{padding-top:60px;border-top:1px solid var(--sm-line);background:var(--sm-surface)}
+.saas-site .sm-footer-top{display:flex;justify-content:space-between;gap:70px;padding-bottom:52px}
+.saas-site .sm-footer-brand>p{font-size:.9rem;margin:18px 0 21px}
+.saas-site .sm-status{font-size:.7rem;color:var(--sm-muted);line-height:1.6;display:inline-block}
+.saas-site .sm-footer-links{display:flex;gap:100px}
+.saas-site .sm-footer nav{display:flex;flex-direction:column;gap:12px;font-size:.84rem;color:var(--sm-muted)}
+.saas-site .sm-footer nav h2{font-size:.76rem;margin-bottom:7px;letter-spacing:0;font-weight:700}
+.saas-site .sm-footer nav a{display:inline-flex;align-items:center;gap:7px}
+.saas-site .sm-footer nav a:hover{color:var(--sm-accent)}
+.saas-site .sm-footer-bottom{display:flex;justify-content:space-between;gap:30px;padding-block:22px;border-top:1px solid var(--sm-line);font-size:.68rem;color:var(--sm-muted);line-height:1.7}
+.saas-site .sm-footer-bottom>span:last-child{max-width:450px;text-align:right}
+.saas-site .sm-page{padding-block:76px 40px}
+.saas-site .sm-page-heading{max-width:850px;margin-bottom:46px}
+.saas-site .sm-page-heading h1{font-size:clamp(2.7rem,5.4vw,5rem);letter-spacing:-.06em;line-height:1.07;margin:22px 0}
+.saas-site .sm-page-heading>p{font-size:1.05rem;max-width:660px}
+.saas-site .sm-page-heading>.sm-status{margin-top:20px}
+.saas-site .sm-filter-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.saas-site .sm-filter-row button{border:1px solid var(--sm-line);border-radius:9px;padding:11px 16px;background:var(--sm-surface);color:var(--sm-muted);font-size:.83rem;font-weight:600}
+.saas-site .sm-filter-row button[aria-pressed="true"]{background:var(--sm-lavender);color:var(--sm-accent);border-color:color-mix(in srgb,var(--sm-accent) 45%,var(--sm-line))}
+.saas-site .sm-filter-description{font-size:.78rem;min-height:28px;margin-bottom:24px}
+.saas-site .sm-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
+.saas-site .sm-feature-grid-detailed .sm-card-detail{margin-top:17px;padding-top:17px;border-top:1px solid var(--sm-line);font-size:.78rem}
+.saas-site .sm-inline-callout{display:flex;align-items:center;justify-content:space-between;gap:30px;margin-block:55px 25px;padding:35px;border:1px solid var(--sm-line);border-radius:15px;background:var(--sm-soft)}
+.saas-site .sm-inline-callout h2{font-size:1.4rem;margin-bottom:9px}
+.saas-site .sm-inline-callout p{font-size:.9rem;max-width:570px}
+.saas-site .sm-solutions-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.saas-site .sm-solution-card{padding:32px;border:1px solid var(--sm-line);border-radius:16px;background:var(--sm-surface);min-width:0}
+.saas-site .sm-solution-card h2{font-size:1.7rem;margin:25px 0 8px}
+.saas-site .sm-solution-card h3{font-size:.98rem;font-weight:600;letter-spacing:-.01em;line-height:1.5;margin-bottom:12px}
+.saas-site .sm-solution-card p{font-size:.91rem}
+.saas-site .sm-solution-card details{margin-top:25px;padding-top:17px;border-top:1px solid var(--sm-line)}
+.saas-site .sm-solution-card summary{cursor:pointer;font-size:.85rem;color:var(--sm-accent);font-weight:600}
+.saas-site .sm-solution-card details p{margin-top:13px;font-size:.86rem}
+.saas-site .sm-pricing-notice{display:flex;gap:17px;padding:22px 26px;border:1px solid var(--sm-line);border-radius:12px;background:var(--sm-lavender);margin-bottom:30px}
+.saas-site .sm-pricing-notice>svg{color:var(--sm-accent);margin-top:3px}
+.saas-site .sm-pricing-notice strong{font-size:.9rem}
+.saas-site .sm-pricing-notice p{font-size:.85rem;margin-top:5px}
+.saas-site .sm-pricing-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.saas-site .sm-plan-card{border:1px solid var(--sm-line);background:var(--sm-surface);border-radius:15px;padding:27px 23px;display:flex;flex-direction:column;min-width:0}
+.saas-site .sm-plan-card h2{font-size:1.5rem;letter-spacing:-.035em;margin:15px 0 11px}
+.saas-site .sm-plan-audience{font-size:.86rem;min-height:65px}
+.saas-site .sm-plan-availability{border-block:1px solid var(--sm-line);padding-block:22px;margin-block:20px 23px;font-size:.93rem;font-weight:600;line-height:1.5}
+.saas-site .sm-plan-availability span{display:block;margin-top:6px;font-size:.69rem;font-weight:400;color:var(--sm-muted)}
+.saas-site .sm-plan-card h3{font-size:.74rem;letter-spacing:0}
+.saas-site .sm-plan-card ul{list-style:none;padding:0;margin:17px 0 28px;display:grid;gap:13px}
+.saas-site .sm-plan-card li{display:flex;gap:8px;font-size:.8rem;line-height:1.6;color:var(--sm-muted)}
+.saas-site .sm-plan-card li>svg{color:var(--sm-accent);margin-top:3px}
+.saas-site .sm-plan-card .sm-text-link{font-size:.75rem;margin-top:auto;gap:7px}
+.saas-site .sm-pricing-bottom{display:flex;gap:35px;align-items:center;justify-content:space-between;margin-block:55px 35px}
+.saas-site .sm-pricing-bottom h2{font-size:1.5rem;margin-bottom:12px}
+.saas-site .sm-pricing-bottom p{max-width:650px;font-size:.9rem}
+.saas-site .sm-about-story{display:grid;grid-template-columns:1fr 1.1fr;gap:65px;align-items:center;padding-block:15px 60px}
+.saas-site .sm-about-story h2{font-size:2.4rem;letter-spacing:-.05em;line-height:1.15;margin:18px 0 24px}
+.saas-site .sm-about-story p{font-size:.95rem;margin-bottom:19px}
+.saas-site .sm-about-art{background:var(--sm-preview);border:1px solid var(--sm-line);min-height:390px;border-radius:20px;display:grid;place-items:center;position:relative;overflow:hidden;color:var(--sm-accent)}
+.saas-site .sm-about-orbit{position:absolute;width:250px;height:250px;border:1px solid color-mix(in srgb,var(--sm-accent) 25%,transparent);border-radius:50%}
+.saas-site .sm-about-orbit:after{content:"";position:absolute;inset:28px;border:1px solid color-mix(in srgb,var(--sm-accent) 20%,transparent);border-radius:50%}
+.saas-site .sm-about-art>span{position:absolute;font-size:.65rem;font-weight:600;letter-spacing:.15em;padding:9px 13px;border:1px solid var(--sm-line);background:var(--sm-surface);border-radius:6px}
+.saas-site .sm-about-art>span:nth-of-type(1){top:55px;left:35px;transform:rotate(-6deg)}
+.saas-site .sm-about-art>span:nth-of-type(2){right:28px;top:110px;transform:rotate(7deg)}
+.saas-site .sm-about-art>span:nth-of-type(3){left:65px;bottom:55px;transform:rotate(-3deg)}
+.saas-site .sm-about-values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;border-top:1px solid var(--sm-line);padding-top:40px}
+.saas-site .sm-about-values svg{color:var(--sm-accent)}
+.saas-site .sm-about-values h2{font-size:1.14rem;margin:19px 0 12px}
+.saas-site .sm-about-values p{font-size:.9rem}
+.saas-site .sm-contact-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:25px}
+.saas-site .sm-contact-card{border:1px solid var(--sm-line);background:var(--sm-surface);border-radius:18px;padding:42px}
+.saas-site .sm-contact-symbol{width:80px;height:80px;display:grid;place-items:center;border-radius:20px;background:var(--sm-lavender);color:var(--sm-accent);margin-bottom:28px}
+.saas-site .sm-contact-card h2{font-size:2rem;letter-spacing:-.045em;line-height:1.2;margin:20px 0}
+.saas-site .sm-contact-card p{font-size:.94rem;margin-bottom:25px}
+.saas-site .sm-contact-options{display:grid;gap:20px}
+.saas-site .sm-contact-options article{border:1px solid var(--sm-line);border-radius:16px;background:var(--sm-soft);padding:29px}
+.saas-site .sm-contact-options article>svg{color:var(--sm-accent)}
+.saas-site .sm-contact-options h2{font-size:1.25rem;margin:15px 0 10px}
+.saas-site .sm-contact-options p{font-size:.9rem;margin-bottom:15px}
+.saas-site .sm-contact-note{border-top:1px solid var(--sm-line);padding-block:33px 10px;margin-top:45px}
+.saas-site .sm-contact-note h2{font-size:1.4rem;margin-bottom:12px}
+.saas-site .sm-contact-note p{font-size:.9rem;max-width:650px;margin-bottom:20px}
+.saas-site .sm-account-main{padding:48px 40px 60px}
+.saas-site .auth-layout{width:min(1100px,100%);margin-inline:auto;grid-template-columns:1fr 1fr;border:1px solid var(--sm-line);background:var(--sm-surface);border-radius:20px;overflow:hidden;min-height:610px}
+.saas-site .auth-art{background:linear-gradient(135deg,var(--sm-soft),var(--sm-lavender));color:var(--sm-ink)}
+.saas-site .auth-art h2{color:var(--sm-ink);font-size:clamp(2rem,3vw,3rem);letter-spacing:-.05em}
+.saas-site .auth-art p{color:var(--sm-muted)}
+.saas-site .auth-wrap{padding:35px 25px;min-width:0}
+.saas-site .auth-card{width:100%;max-width:410px;box-shadow:none;border-color:transparent;background:var(--sm-surface);padding:20px}
+.saas-site .auth-card h1{font-size:2.1rem;letter-spacing:-.04em}
+.saas-site .auth-card .button{white-space:normal}
+@media(min-width:1450px){.saas-site .sm-hero{gap:65px;min-height:750px}.saas-site .sm-hero h1{font-size:6.6rem}}
+@media(max-width:1190px){.saas-site .sm-nav-wrap{gap:20px}.saas-site .sm-nav-panel nav{gap:16px}.saas-site .sm-nav-actions{gap:13px}.saas-site .sm-nav-catalog{display:none}.saas-site .sm-hero{gap:30px}.saas-site .sm-hero .sm-actions{gap:18px;align-items:flex-start;flex-direction:column}.saas-site .sm-pricing-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.saas-site .sm-plan-audience{min-height:0}}
+@media(max-width:960px){.saas-site .sm-container{width:calc(100% - 48px)}.saas-site .sm-menu-toggle{display:inline-flex}.saas-site .sm-nav-wrap{min-height:74px;justify-content:space-between;flex-wrap:wrap;gap:0}.saas-site .sm-nav-tools{margin-left:auto}.saas-site .sm-nav-panel{display:none;order:3;flex-basis:100%;padding:20px 0;gap:20px;border-top:1px solid var(--sm-line)}.saas-site .sm-nav-panel[data-open="true"]{display:flex;flex-direction:column;align-items:stretch}.saas-site .sm-nav-panel nav{display:flex;flex-direction:column;align-items:stretch;gap:0}.saas-site .sm-nav-panel nav a{padding:12px 4px}.saas-site .sm-nav-panel nav a.active{text-decoration:none;color:var(--sm-accent)}.saas-site .sm-nav-actions{flex-wrap:wrap;gap:22px}.saas-site .sm-nav-catalog{display:block}.saas-site .sm-hero{grid-template-columns:1fr 1fr;gap:25px;padding-block:60px;min-height:0}.saas-site .sm-hero h1{font-size:clamp(3.15rem,6.8vw,4.4rem)}.saas-site .sm-hero-lead{font-size:.93rem}.saas-site .sm-preview aside{padding-inline:7px}.saas-site .sm-preview aside>span{font-size:9px;gap:5px;padding-inline:5px}.saas-site .sm-preview aside>span>svg{width:13px}.saas-site .sm-preview-content{padding:22px 15px}.saas-site .sm-preview-greeting h2{font-size:21px}.saas-site .sm-preview-lesson strong{font-size:9px}.saas-site .sm-preview figcaption{padding:13px 12px;font-size:9px}.saas-site .sm-preview-caption{font-size:8px}.saas-site .sm-preview-aside-note{font-size:9px}.saas-site .sm-foundation-band>.sm-container{align-items:flex-start;flex-direction:column;gap:17px}.saas-site .sm-foundation-band>.sm-container>div{gap:22px}.saas-site .sm-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.saas-site .sm-section-heading{gap:30px}.saas-site .sm-direction-grid{gap:35px}.saas-site .sm-faq-section{gap:35px}.saas-site .sm-final-cta{padding:38px;flex-direction:column;align-items:flex-start}.saas-site .sm-final-cta .sm-actions{justify-content:flex-start}.saas-site .sm-footer-links{gap:55px}.saas-site .sm-about-story{gap:35px}.saas-site .sm-about-art{min-height:340px}.saas-site .sm-contact-card{padding:30px}.saas-site .sm-contact-card h2{font-size:1.7rem}}
+@media(max-width:700px){.saas-site .sm-hero{grid-template-columns:1fr;padding-block:44px 52px;gap:15px}.saas-site .sm-hero h1{font-size:clamp(3.6rem,11vw,5rem);line-height:1.03}.saas-site .sm-hero-lead{font-size:1rem;max-width:490px}.saas-site .sm-hero .sm-actions{align-items:center;flex-direction:row;gap:18px}.saas-site .sm-hero-visual{max-width:540px;width:100%;margin-inline:auto;padding:30px 7px 40px}.saas-site .sm-preview{transform:none}.saas-site .sm-preview-content{padding:23px}.saas-site .sm-preview aside{padding:23px 10px}.saas-site .sm-preview aside>span{font-size:10px;padding:10px 6px;gap:7px}.saas-site .sm-preview-lesson strong{font-size:10px}.saas-site .sm-preview figcaption{font-size:11px;padding:16px}.saas-site .sm-preview-greeting h2{font-size:23px}.saas-site .sm-section{padding-block:62px}.saas-site .sm-section-heading{align-items:flex-start;flex-direction:column;gap:18px}.saas-site .sm-section-heading>p{max-width:500px}.saas-site .sm-direction-grid{grid-template-columns:1fr;gap:30px}.saas-site .sm-direction-section{padding-block:55px}.saas-site .sm-steps{gap:25px;grid-template-columns:1fr}.saas-site .sm-steps p{max-width:none}.saas-site .sm-faq-section{grid-template-columns:1fr;gap:20px;padding-bottom:55px}.saas-site .sm-final-cta{padding:31px;margin-bottom:55px}.saas-site .sm-footer-top{flex-direction:column;gap:38px;padding-bottom:30px}.saas-site .sm-footer-links{gap:60px;justify-content:space-between;max-width:460px}.saas-site .sm-footer-bottom{flex-direction:column;gap:10px}.saas-site .sm-footer-bottom>span:last-child{text-align:left}.saas-site .sm-page{padding-top:47px}.saas-site .sm-page-heading h1{font-size:clamp(2.8rem,8vw,4rem)}.saas-site .sm-page-heading>p{font-size:.98rem}.saas-site .sm-inline-callout{align-items:flex-start;flex-direction:column;padding:26px;gap:20px}.saas-site .sm-solutions-grid{grid-template-columns:1fr}.saas-site .sm-about-story{grid-template-columns:1fr}.saas-site .sm-about-art{min-height:300px}.saas-site .sm-about-values{grid-template-columns:1fr;gap:28px}.saas-site .sm-pricing-bottom{flex-direction:column;align-items:flex-start;gap:23px}.saas-site .sm-contact-grid{grid-template-columns:1fr}.saas-site .sm-account-main{padding:28px 22px 40px}.saas-site .auth-layout{grid-template-columns:1fr;min-height:0}.saas-site .auth-art{display:none}.saas-site .auth-wrap{padding:20px 9px}.saas-site .auth-card{padding:16px}}
+@media(max-width:480px){.saas-site .sm-container{width:calc(100% - 36px)}.saas-site .sm-nav-wrap{min-height:70px}.saas-site .brand{font-size:1.4rem}.saas-site .sm-hero h1{font-size:clamp(3rem,11.8vw,4.2rem);letter-spacing:-.06em}.saas-site .sm-hero .sm-actions{align-items:flex-start;flex-direction:column}.saas-site .sm-hero .sm-button{padding:15px 17px;font-size:.9rem}.saas-site .sm-hero-disclosure{font-size:.72rem}.saas-site .sm-preview-body{grid-template-columns:25% 75%}.saas-site .sm-preview aside>span{font-size:8px;gap:4px;padding-inline:2px}.saas-site .sm-preview aside>span>svg{width:11px}.saas-site .sm-preview aside{padding-inline:5px}.saas-site .sm-preview-aside-note{padding:9px 5px;font-size:8px}.saas-site .sm-preview-content{padding:20px 13px}.saas-site .sm-preview figcaption{font-size:9px;padding-inline:11px}.saas-site .sm-preview-greeting h2{font-size:22px}.saas-site .sm-preview-caption{font-size:8px}.saas-site .sm-preview-label{right:9px;padding:12px 16px}.saas-site .sm-preview-footnote{font-size:8px;padding-inline:7px}.saas-site .sm-feature-grid{grid-template-columns:1fr}.saas-site .sm-feature-card{padding:25px}.saas-site .sm-foundation-band>.sm-container>div{display:grid;gap:14px}.saas-site .sm-direction-cards article{padding:23px;gap:15px}.saas-site .sm-final-cta{padding:26px}.saas-site .sm-final-cta .sm-actions{flex-direction:column;align-items:stretch;width:100%}.saas-site .sm-page-heading h1{font-size:clamp(2.4rem,10.2vw,3.3rem)}.saas-site .sm-pricing-grid{grid-template-columns:1fr}.saas-site .sm-plan-card{padding:28px}.saas-site .sm-pricing-notice{padding:20px;gap:13px}.saas-site .sm-solution-card{padding:25px}.saas-site .sm-filter-row button{padding:10px 12px;font-size:.77rem}.saas-site .sm-contact-card{padding:26px}.saas-site .sm-contact-card h2{font-size:1.65rem}.saas-site .sm-account-main{padding-inline:15px}.saas-site .sm-footer-links{gap:32px;flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){.saas-site *,.saas-site *:before,.saas-site *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.saas-site .sm-button-primary:hover{transform:none}}
+
+/* P3 marketing redesign. Account forms retain the existing rules above. */
+.saas-site .sm-nav-brand{display:grid;gap:4px;flex-shrink:0}
+.saas-site .sm-brand-caption{font-size:.72rem;line-height:1.4;color:var(--sm-muted);letter-spacing:.015em}
+.saas-site .sm-nav-panel nav a,.saas-site .sm-signin,.saas-site .sm-nav-catalog{min-height:44px;display:inline-flex;align-items:center}
+.saas-site .sm-nav-tools .icon-button{width:44px;height:44px}
+.saas-site .sm-menu-toggle{width:44px;height:44px}
+.saas-site .sm-marketing-main{background:radial-gradient(ellipse 55% 520px at 85% 0%,color-mix(in srgb,var(--sm-accent) 7%,transparent),transparent)}
+.saas-site .sm-marketing-main h1,.saas-site .sm-marketing-main h2,.saas-site .sm-marketing-main h3{overflow-wrap:break-word}
+.saas-site .sm-marketing-main .sm-hero{grid-template-columns:1.08fr .92fr;gap:56px;padding-block:84px 76px;min-height:0}
+.saas-site .sm-marketing-main .sm-hero h1{font-size:clamp(2.65rem,4.25vw,4.15rem);letter-spacing:-.05em;line-height:1.09;margin:23px 0}
+.saas-site .sm-marketing-main .sm-hero-lead{font-size:1.05rem;line-height:1.75;max-width:540px}
+.saas-site .sm-marketing-main .sm-eyebrow{font-size:.75rem;letter-spacing:.11em}
+.saas-site .sm-marketing-main .sm-hero-disclosure{font-size:.875rem;max-width:540px;border-left:2px solid var(--sm-line);padding-left:15px;margin-top:26px;line-height:1.65}
+.saas-site .sm-marketing-main .sm-hero .sm-actions{flex-direction:row;align-items:center;gap:20px}
+.saas-site .sm-marketing-main .sm-hero-visual{padding:16px 0}
+.saas-site .sm-marketing-main .sm-visual-grid{inset:0;border-radius:28px}
+.saas-site .sm-marketing-main .sm-preview{transform:none;border-radius:18px;box-shadow:0 24px 65px #10112916}
+[data-theme="dark"] .saas-site .sm-marketing-main .sm-preview{box-shadow:0 24px 65px #0004}
+.saas-site .sm-marketing-main .sm-preview figcaption{font-size:.8rem;padding:18px;flex-wrap:wrap}
+.saas-site .sm-marketing-main .sm-preview-caption{font-size:.75rem}
+.saas-site .sm-marketing-main .sm-preview-body{grid-template-columns:27% 73%;min-height:0}
+.saas-site .sm-marketing-main .sm-preview aside{padding:24px 8px}
+.saas-site .sm-marketing-main .sm-preview aside>span{font-size:.72rem;gap:6px;padding:12px 4px}
+.saas-site .sm-marketing-main .sm-preview aside>span>svg{width:15px;flex-shrink:0}
+.saas-site .sm-marketing-main .sm-preview-aside-note{font-size:.75rem;padding:15px 8px;line-height:1.6}
+.saas-site .sm-marketing-main .sm-preview-content{padding:26px 20px}
+.saas-site .sm-marketing-main .sm-preview-greeting>span{font-size:.7rem;letter-spacing:.06em}
+.saas-site .sm-marketing-main .sm-preview-greeting h2{font-size:1.65rem;line-height:1.18;margin-top:12px}
+.saas-site .sm-marketing-main .sm-concept-course h3{font-size:.95rem;line-height:1.4}
+.saas-site .sm-marketing-main .sm-concept-course p{font-size:.8rem}
+.saas-site .sm-marketing-main .sm-concept-course-copy{padding:16px}
+.saas-site .sm-marketing-main .sm-course-art{height:112px}
+.saas-site .sm-marketing-main .sm-course-art>span{font-size:.65rem;writing-mode:horizontal-tb;position:static;align-self:flex-end;padding-bottom:15px;letter-spacing:.08em}
+.saas-site .sm-marketing-main .sm-course-art>svg{position:absolute;top:15px}
+.saas-site .sm-marketing-main .sm-preview-lesson{gap:10px;padding-top:16px;margin-top:16px}
+.saas-site .sm-marketing-main .sm-preview-lesson strong{font-size:.8rem;line-height:1.5}
+.saas-site .sm-marketing-main .sm-preview-lesson small{font-size:.75rem}
+.saas-site .sm-marketing-main .sm-preview-footnote{font-size:.8rem;line-height:1.6;padding:14px 18px}
+.saas-site .sm-marketing-main .sm-tiny-label{font-size:.72rem;line-height:1.6}
+.saas-site .sm-marketing-main .sm-foundation-band{padding-block:24px}
+.saas-site .sm-marketing-main .sm-foundation-band>.sm-container>span{font-size:.875rem}
+.saas-site .sm-marketing-main .sm-foundation-band>.sm-container>div{gap:28px}
+.saas-site .sm-marketing-main .sm-foundation-band>.sm-container>div>span{font-size:.9rem}
+.saas-site .sm-marketing-main .sm-section{padding-block:88px}
+.saas-site .sm-marketing-main .sm-feature-card{display:flex;flex-direction:column;padding:28px;border-radius:16px}
+.saas-site .sm-marketing-main .sm-feature-card>p{font-size:.95rem;line-height:1.7}
+.saas-site .sm-feature-link{display:inline-flex;align-items:center;gap:8px;color:var(--sm-accent);font-size:.85rem;font-weight:600;min-height:44px;margin-top:17px;align-self:flex-start}
+.saas-site .sm-feature-link:hover{text-decoration:underline;text-underline-offset:4px}
+.saas-site .sm-marketing-main .sm-capability-label{font-size:.78rem;margin-top:auto;padding-top:12px}
+.saas-site .sm-marketing-main .sm-existing-label,.saas-site .sm-marketing-main .sm-planned-label{font-size:.75rem;line-height:1.6;padding:5px 9px}
+.saas-site .sm-marketing-main .sm-section-note{font-size:.875rem;line-height:1.7}
+.saas-site .sm-product-stories{padding-bottom:88px;display:grid;gap:26px}
+.saas-site .sm-workflow-story{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;padding:44px;border:1px solid var(--sm-line);border-radius:22px;background:var(--sm-surface)}
+.saas-site .sm-workflow-learn{background:var(--sm-soft)}
+.saas-site .sm-workflow-learn .sm-workflow-copy{order:2}
+.saas-site .sm-workflow-copy{min-width:0}
+.saas-site .sm-workflow-copy h2{font-size:clamp(1.85rem,3vw,2.65rem);letter-spacing:-.045em;line-height:1.15;margin:18px 0}
+.saas-site .sm-workflow-copy>p{font-size:.96rem;line-height:1.75;margin-bottom:22px}
+.saas-site .sm-workflow-figure{margin:0;min-width:0;border:1px solid var(--sm-line);border-radius:14px;background:var(--sm-bg)}
+.saas-site .sm-workflow-figure figcaption{display:flex;align-items:center;gap:10px;padding:20px;border-bottom:1px solid var(--sm-line);font-size:.85rem;font-weight:600;color:var(--sm-muted)}
+.saas-site .sm-workflow-figure figcaption svg{color:var(--sm-accent)}
+.saas-site .sm-workflow-figure ol{list-style:none;padding:8px 22px;margin:0}
+.saas-site .sm-workflow-figure li{display:flex;gap:15px;padding:20px 0;align-items:flex-start}
+.saas-site .sm-workflow-figure li+li{border-top:1px solid var(--sm-line)}
+.saas-site .sm-workflow-marker{width:10px;height:10px;margin-top:7px;border-radius:50%;flex-shrink:0;background:var(--sm-accent);box-shadow:0 0 0 5px var(--sm-lavender)}
+.saas-site .sm-workflow-figure h3{font-size:.96rem;line-height:1.5;font-weight:600;margin:0 0 6px}
+.saas-site .sm-workflow-figure p{font-size:.85rem;line-height:1.6}
+.saas-site .sm-marketing-main .sm-direction-grid{gap:60px}
+.saas-site .sm-marketing-main .sm-direction-grid>div>p{max-width:520px;font-size:1rem}
+.saas-site .sm-marketing-main .sm-direction-cards p{font-size:.93rem;line-height:1.7}
+.saas-site .sm-marketing-main .sm-direction-cards .sm-text-link{margin-top:14px;min-height:44px}
+.saas-site .sm-marketing-main .sm-steps p{font-size:.95rem}
+.saas-site .sm-marketing-main .sm-steps li>span{font-size:.8rem}
+.saas-site .sm-marketing-main .sm-faq-section{gap:64px}
+.saas-site .sm-marketing-main summary{min-height:44px}
+.saas-site .sm-marketing-main .sm-faq-list details p{font-size:.95rem}
+.saas-site .sm-marketing-main .sm-page{padding-top:76px}
+.saas-site .sm-marketing-main .sm-page-heading{max-width:900px}
+.saas-site .sm-marketing-main .sm-page-heading h1{font-size:clamp(2.4rem,4.5vw,4.4rem);line-height:1.12;letter-spacing:-.045em}
+.saas-site .sm-marketing-main .sm-page-heading>p{max-width:720px;font-size:1.05rem}
+.saas-site .sm-marketing-main .sm-status{font-size:.875rem}
+.saas-site .sm-capability-group{margin-top:46px}
+.saas-site .sm-group-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;margin-bottom:24px;padding-top:26px;border-top:1px solid var(--sm-line)}
+.saas-site .sm-group-heading h2{font-size:1.8rem;line-height:1.25;margin:8px 0 0;letter-spacing:-.035em}
+.saas-site .sm-group-heading>p{max-width:400px;font-size:.94rem}
+.saas-site .sm-marketing-main .sm-feature-grid-detailed{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.saas-site .sm-marketing-main .sm-feature-grid-detailed .sm-card-detail{font-size:.875rem;margin-top:22px}
+.saas-site .sm-marketing-main .sm-feature-card[id]{scroll-margin-top:120px}
+.saas-site .sm-marketing-main .sm-filter-description{font-size:.875rem}
+.saas-site .sm-marketing-main .sm-filter-row button{min-height:44px}
+.saas-site .sm-solution-workflow{padding-top:16px}
+.saas-site .sm-solution-workflow h4{font-size:.875rem;font-weight:600;color:var(--sm-ink);margin:12px 0 6px}
+.saas-site .sm-solution-workflow .sm-text-link{margin-top:17px;min-height:44px}
+.saas-site .sm-marketing-main .sm-solution-card{padding:32px}
+.saas-site .sm-marketing-main .sm-solution-card details p{font-size:.9rem}
+.saas-site .sm-marketing-main .sm-solution-card summary{font-size:.9rem;line-height:1.6}
+.saas-site .sm-marketing-main .sm-pricing-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.saas-site .sm-marketing-main .sm-plan-card{padding:32px 28px}
+.saas-site .sm-marketing-main .sm-plan-card h2{font-size:1.85rem}
+.saas-site .sm-marketing-main .sm-plan-card h3{font-size:.875rem;line-height:1.6}
+.saas-site .sm-marketing-main .sm-plan-card li{font-size:.9rem;gap:12px}
+.saas-site .sm-marketing-main .sm-plan-card li>svg{margin-top:8px;flex-shrink:0}
+.saas-site .sm-marketing-main .sm-plan-audience{font-size:.95rem;min-height:75px}
+.saas-site .sm-marketing-main .sm-plan-availability{font-size:1.12rem}
+.saas-site .sm-marketing-main .sm-plan-availability span{font-size:.85rem;line-height:1.6}
+.saas-site .sm-marketing-main .sm-plan-card .sm-text-link{font-size:.875rem;min-height:44px}
+.saas-site .sm-marketing-main .sm-pricing-notice p{font-size:.94rem}
+.saas-site .sm-pricing-duration{display:flex;justify-content:space-between;gap:30px;align-items:center;margin-top:36px}
+.saas-site .sm-pricing-duration h2{font-size:1.2rem;margin-bottom:8px;line-height:1.4}
+.saas-site .sm-pricing-duration p{font-size:.875rem;max-width:580px}
+.saas-site .sm-duration-switch{display:inline-flex;gap:5px;padding:5px;border:1px solid var(--sm-line);border-radius:12px;background:var(--sm-soft);flex-shrink:0}
+.saas-site .sm-duration-switch button{border:1px solid transparent;background:transparent;color:var(--sm-muted);border-radius:8px;min-height:44px;padding:10px 21px;font:inherit;font-size:.9rem;font-weight:600;cursor:pointer}
+.saas-site .sm-duration-switch button[aria-pressed="true"]{background:var(--sm-surface);color:var(--sm-accent);border-color:var(--sm-line)}
+.saas-site .sm-duration-description{font-size:.9rem;line-height:1.7;margin:20px 0 28px}
+.saas-site .sm-pricing-separation{display:grid;grid-template-columns:1.15fr 1fr;gap:55px;margin-top:60px;padding-block:40px;border-block:1px solid var(--sm-line)}
+.saas-site .sm-pricing-separation h2{font-size:clamp(1.8rem,2.8vw,2.5rem);letter-spacing:-.04em;line-height:1.2;margin:15px 0 20px}
+.saas-site .sm-pricing-separation p{font-size:.95rem}
+.saas-site .sm-payment-note{padding:28px;background:var(--sm-soft);border:1px solid var(--sm-line);border-radius:16px}
+.saas-site .sm-payment-note h3{font-size:1.2rem;margin:22px 0 12px}
+.saas-site .sm-payment-note .sm-text-link{margin-top:17px;min-height:44px}
+.saas-site .sm-pricing-questions{max-width:820px;margin:52px 0 35px}
+.saas-site .sm-pricing-questions h2{font-size:1.8rem;letter-spacing:-.03em;margin-bottom:20px}
+.saas-site .sm-pricing-questions details{padding:18px 0;border-bottom:1px solid var(--sm-line)}
+.saas-site .sm-pricing-questions summary{font-size:1rem;font-weight:600;line-height:1.6;cursor:pointer}
+.saas-site .sm-pricing-questions details p{margin-top:9px;font-size:.95rem}
+.saas-site .sm-about-commitment{border-left:3px solid var(--sm-accent);padding:25px 35px;margin:10px 0 45px;background:var(--sm-soft)}
+.saas-site .sm-about-commitment h2{font-size:1.8rem;margin:12px 0 15px;letter-spacing:-.035em}
+.saas-site .sm-about-commitment p{font-size:1rem;max-width:760px}
+.saas-site .sm-marketing-main .sm-contact-grid{align-items:start}
+.saas-site .sm-marketing-main .sm-contact-card p{font-size:1rem}
+.saas-site .sm-marketing-main .sm-contact-card h2{font-size:clamp(1.7rem,2.7vw,2.35rem);line-height:1.2}
+.saas-site .sm-footer .sm-status{font-size:.8rem}
+.saas-site .sm-footer nav a{min-height:36px}
+.saas-site .sm-footer-bottom{font-size:.8rem}
+@media(max-width:1100px){
+  .saas-site .sm-marketing-main .sm-hero{gap:30px}
+  .saas-site .sm-nav-wrap{gap:20px}
+  .saas-site .sm-nav-panel nav{gap:16px}
+  .saas-site .sm-marketing-main .sm-preview aside>span{font-size:.7rem}
+  .saas-site .sm-workflow-story{gap:30px;padding:32px}
+}
+@media(max-width:960px){
+  .saas-site .sm-marketing-main .sm-hero{grid-template-columns:1fr;gap:20px;padding-block:55px}
+  .saas-site .sm-marketing-main .sm-hero-copy{max-width:750px}
+  .saas-site .sm-marketing-main .sm-hero h1{font-size:clamp(2.65rem,6.4vw,4rem)}
+  .saas-site .sm-marketing-main .sm-hero-lead{max-width:650px}
+  .saas-site .sm-marketing-main .sm-hero-visual{width:100%;max-width:600px;justify-self:center}
+  .saas-site .sm-marketing-main .sm-preview aside>span{font-size:.8rem}
+  .saas-site .sm-marketing-main .sm-preview-body{grid-template-columns:27% 73%}
+  .saas-site .sm-marketing-main .sm-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .saas-site .sm-marketing-main .sm-feature-grid-detailed{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+  .saas-site .sm-marketing-main .sm-pricing-grid{grid-template-columns:1fr;max-width:700px;margin-inline:auto}
+  .saas-site .sm-marketing-main .sm-plan-audience{min-height:0}
+  .saas-site .sm-workflow-story{grid-template-columns:1fr;gap:30px}
+  .saas-site .sm-workflow-learn .sm-workflow-copy{order:0}
+  .saas-site .sm-pricing-separation{grid-template-columns:1fr;gap:25px}
+  .saas-site .sm-group-heading{align-items:flex-start}
+  .saas-site .sm-group-heading>p{max-width:330px}
+  .saas-site .sm-footer nav a{min-height:44px}
+}
+@media(max-width:700px){
+  .saas-site .sm-marketing-main .sm-hero h1{font-size:clamp(2.35rem,7.8vw,3.4rem)}
+  .saas-site .sm-marketing-main .sm-hero .sm-actions{align-items:flex-start;flex-direction:column}
+  .saas-site .sm-marketing-main .sm-hero-disclosure{font-size:.875rem}
+  .saas-site .sm-marketing-main .sm-section{padding-block:58px}
+  .saas-site .sm-product-stories{padding-bottom:55px;gap:20px}
+  .saas-site .sm-workflow-story{padding:26px;gap:24px;border-radius:17px}
+  .saas-site .sm-marketing-main .sm-direction-grid{gap:30px}
+  .saas-site .sm-marketing-main .sm-page{padding-top:45px}
+  .saas-site .sm-group-heading{flex-direction:column;gap:12px}
+  .saas-site .sm-group-heading>p{max-width:none}
+  .saas-site .sm-pricing-duration{align-items:flex-start;flex-direction:column;gap:18px}
+  .saas-site .sm-marketing-main .sm-faq-section{gap:25px}
+  .saas-site .sm-about-commitment{padding:24px}
+  .saas-site .sm-nav-brand{padding-block:12px}
+}
+@media(max-width:480px){
+  .saas-site .sm-marketing-main .sm-hero{padding-block:38px 42px}
+  .saas-site .sm-marketing-main .sm-hero h1{font-size:2.35rem;line-height:1.12;letter-spacing:-.04em}
+  .saas-site .sm-marketing-main .sm-hero .sm-actions{width:100%;gap:12px}
+  .saas-site .sm-marketing-main .sm-hero .sm-button{width:100%}
+  .saas-site .sm-marketing-main .sm-hero .sm-text-link{min-height:44px}
+  .saas-site .sm-marketing-main .sm-preview-body{grid-template-columns:1fr}
+  .saas-site .sm-marketing-main .sm-preview aside{display:none}
+  .saas-site .sm-marketing-main .sm-preview-content{padding:22px}
+  .saas-site .sm-marketing-main .sm-preview figcaption{font-size:.8rem;padding:15px}
+  .saas-site .sm-marketing-main .sm-preview-caption{font-size:.75rem}
+  .saas-site .sm-marketing-main .sm-preview-lesson strong{font-size:.85rem}
+  .saas-site .sm-marketing-main .sm-preview-footnote{font-size:.8rem}
+  .saas-site .sm-marketing-main .sm-feature-grid{grid-template-columns:1fr}
+  .saas-site .sm-marketing-main .sm-page-heading h1{font-size:2.35rem}
+  .saas-site .sm-workflow-story{padding:22px}
+  .saas-site .sm-workflow-figure ol{padding-inline:17px}
+  .saas-site .sm-workflow-figure figcaption{padding:17px}
+  .saas-site .sm-marketing-main .sm-plan-card{padding:27px 24px}
+  .saas-site .sm-marketing-main .sm-pricing-notice{padding:20px}
+  .saas-site .sm-marketing-main .sm-pricing-notice>svg{flex-shrink:0}
+  .saas-site .sm-marketing-main .sm-solution-card{padding:25px}
+  .saas-site .sm-marketing-main .sm-contact-card{padding:25px}
+  .saas-site .sm-payment-note{padding:24px}
+  .saas-site .sm-footer-links{gap:25px}
+}
+@media(prefers-reduced-motion:reduce){
+  .saas-site .sm-marketing-main *{scroll-behavior:auto!important}
+}
+
+/* Learning in Focus: Owner-approved Navy / Royal Blue / Learning Teal refinement. */
+.saas-site .lf-header{border-bottom-color:var(--sm-line)}
+.saas-site .lf-header .sm-nav-wrap{min-height:88px;gap:24px}
+.saas-site .lf-header .sm-nav-brand{gap:5px}
+.saas-site .lf-header .sm-brand-caption{letter-spacing:.02em}
+.saas-site .lf-student-link{font-size:.8125rem;line-height:1.4;font-weight:600;color:var(--sm-muted);min-height:44px;display:inline-flex;align-items:center;white-space:nowrap}
+.saas-site .lf-student-link:hover{color:var(--sm-accent);text-decoration:underline;text-underline-offset:4px}
+.saas-site .sm-button-primary:hover{background:var(--sm-primary-hover);color:var(--sm-button-ink);filter:none;transform:none}
+.saas-site .sm-button-primary:active{background:var(--sm-primary-pressed)}
+[data-theme="dark"] .saas-site .sm-button-primary:hover{background:var(--sm-primary-hover);color:var(--sm-button-ink)}
+[data-theme="dark"] .saas-site .sm-button-primary:active{background:var(--sm-primary-pressed);color:var(--sm-button-ink)}
+.saas-site .sm-marketing-main{background:var(--sm-bg)}
+.saas-site .sm-marketing-main .sm-container{width:min(var(--sm-content),calc(100% - 80px))}
+.saas-site .sm-marketing-main .sm-page-heading h1{font-size:clamp(2rem,3.25vw,2.5rem);font-weight:700;line-height:1.15;letter-spacing:-.035em}
+.saas-site .sm-marketing-main .sm-page-heading>p{font-size:1.0625rem;line-height:1.7;max-width:680px}
+.saas-site .sm-marketing-main .sm-eyebrow{font-size:.75rem;font-weight:700;letter-spacing:.09em}
+.saas-site .sm-marketing-main .sm-tiny-label{font-size:.75rem;line-height:1.6;letter-spacing:.06em}
+.saas-site .sm-marketing-main .sm-text-link{min-height:44px;font-weight:600}
+.saas-site .sm-marketing-main .sm-section-heading h2,.saas-site .sm-marketing-main .sm-direction-grid h2,.saas-site .sm-marketing-main .sm-faq-section h2{font-size:clamp(1.5rem,2.5vw,1.875rem);line-height:1.2;letter-spacing:-.035em;font-weight:700}
+.saas-site .sm-marketing-main .sm-section-heading>p{font-size:1rem;max-width:390px}
+.saas-site .sm-marketing-main .sm-section{padding-block:80px}
+.saas-site .sm-marketing-main .sm-feature-card{border-radius:var(--sm-radius-card);transition:background .16s,border-color .16s,box-shadow .16s}
+.saas-site .sm-marketing-main .sm-feature-card:hover{border-color:var(--sm-line);box-shadow:0 8px 24px #11182708}
+.saas-site .sm-marketing-main .sm-feature-card h3{font-size:1.25rem;line-height:1.3;font-weight:600}
+.saas-site .sm-marketing-main .sm-feature-card>p{font-size:1rem}
+.saas-site .sm-marketing-main .sm-existing-label,.saas-site .sm-marketing-main .sm-planned-label{font-size:.875rem;line-height:1.55;font-weight:600}
+.saas-site .sm-marketing-main .sm-capability-label{font-size:.875rem}
+.saas-site .sm-marketing-main .sm-card-detail{font-size:.875rem;line-height:1.65}
+.saas-site .sm-marketing-main .lf-home .sm-hero{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:48px;padding-block:80px;align-items:center}
+.saas-site .sm-marketing-main .lf-home .sm-hero h1{font-size:clamp(2.625rem,3.65vw,3.25rem);line-height:1.14;letter-spacing:-.04em;font-weight:700;max-width:680px}
+.saas-site .sm-marketing-main .lf-home .sm-hero-lead{font-size:1.125rem;line-height:1.65;max-width:600px}
+.saas-site .sm-marketing-main .lf-home .sm-hero-disclosure{font-size:.875rem;line-height:1.6;max-width:600px}
+.saas-site .sm-marketing-main .lf-home .sm-hero-visual{padding:0;max-width:none}
+.saas-site .sm-marketing-main .lf-home .sm-visual-grid{display:none}
+.saas-site .sm-marketing-main .lf-hero-figure{margin:0;min-width:0}
+.saas-site .sm-marketing-main .lf-hero-figure>figcaption,.saas-site .sm-marketing-main .lf-perspective>figcaption,.saas-site .sm-marketing-main .lf-feature-concept>figcaption,.saas-site .sm-marketing-main .lf-audience-illustration>figcaption,.saas-site .sm-marketing-main .lf-about-illustration>figcaption,.saas-site .sm-marketing-main .lf-contact-path>figcaption{font-size:.875rem;line-height:1.55;color:var(--sm-muted);padding-top:16px}
+.saas-site .sm-marketing-main .lf-product-stage{position:relative;padding:18px 8px 0 0;isolation:isolate}
+.saas-site .sm-marketing-main .lf-product-stage:before{content:"";position:absolute;inset:0;border-radius:var(--sm-radius-card);background:radial-gradient(ellipse at 70% 25%,color-mix(in srgb,var(--sm-accent) 11%,transparent),transparent 70%);z-index:-1}
+.saas-site .sm-marketing-main .lf-product-frame{border:1px solid var(--sm-line);border-radius:var(--sm-radius-card);background:var(--sm-surface);box-shadow:0 12px 32px #142b4a0d;position:relative}
+.saas-site .sm-marketing-main .lf-frame-heading{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--sm-line);padding:18px 22px;font-size:.875rem;font-weight:600;color:var(--sm-muted);line-height:1.5}
+.saas-site .sm-marketing-main .lf-frame-mark{width:9px;height:9px;border:2px solid var(--sm-accent);border-radius:3px;flex-shrink:0}
+.saas-site .sm-marketing-main .lf-curriculum-sheet{padding:24px}
+.saas-site .sm-marketing-main .lf-curriculum-sheet h2{font-size:1.75rem;line-height:1.2;margin:14px 0 10px;letter-spacing:-.035em}
+.saas-site .sm-marketing-main .lf-curriculum-sheet>p{font-size:.9375rem}
+.saas-site .sm-marketing-main .lf-curriculum-list{list-style:none;margin:26px 0 0;padding:0}
+.saas-site .sm-marketing-main .lf-curriculum-list li{display:flex;align-items:flex-start;gap:13px;padding:18px 0;border-top:1px solid var(--sm-line)}
+.saas-site .sm-marketing-main .lf-curriculum-list li>svg{flex-shrink:0;color:var(--sm-accent);margin-top:3px}
+.saas-site .sm-marketing-main .lf-curriculum-list strong{display:block;font-size:.9375rem;font-weight:600;line-height:1.5}
+.saas-site .sm-marketing-main .lf-curriculum-list li span{display:block;font-size:.875rem;line-height:1.6;color:var(--sm-muted);margin-top:3px}
+.saas-site .sm-marketing-main .lf-review-inset{position:relative;z-index:1;margin:-6px 0 0 24px;padding:18px;display:flex;gap:13px;align-items:flex-start;border:1px solid var(--sm-line);border-radius:var(--sm-radius-card);background:var(--sm-soft);box-shadow:0 10px 24px #1118270a}
+.saas-site .sm-marketing-main .lf-assist-mark{display:grid;place-items:center;width:36px;height:36px;border:1px solid var(--sm-line);border-radius:10px;flex-shrink:0;color:var(--sm-accent);background:var(--sm-surface)}
+.saas-site .sm-marketing-main .lf-review-inset strong{font-size:.9375rem;line-height:1.5;font-weight:600}
+.saas-site .sm-marketing-main .lf-review-inset p{font-size:.875rem;line-height:1.6;margin-top:5px}
+.saas-site .sm-marketing-main .lf-stage-line{display:block;width:52px;height:2px;background:var(--sm-cyan);margin:18px 0 0 24px}
+.saas-site .sm-marketing-main .lf-perspectives{padding-block:80px 0}
+.saas-site .sm-marketing-main .lf-perspective-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.saas-site .sm-marketing-main .lf-perspective{margin:0;background:var(--sm-surface);border:1px solid var(--sm-line);border-radius:var(--sm-radius-card);padding:32px;min-width:0}
+.saas-site .sm-marketing-main .lf-learner-view{background:var(--sm-soft)}
+.saas-site .sm-marketing-main .lf-view-label{display:flex;align-items:center;gap:10px;font-size:.75rem;letter-spacing:.065em;font-weight:600;color:var(--sm-accent);line-height:1.6}
+.saas-site .sm-marketing-main .lf-perspective h3{font-size:1.5rem;line-height:1.25;margin:18px 0 13px;letter-spacing:-.025em;font-weight:600}
+.saas-site .sm-marketing-main .lf-perspective-copy p{font-size:1rem;max-width:440px}
+.saas-site .sm-marketing-main .lf-outline-visual,.saas-site .sm-marketing-main .lf-lesson-visual{position:relative;margin-top:26px;padding:24px;background:var(--sm-bg);border:1px solid var(--sm-line);border-radius:var(--sm-radius-card);min-height:240px;display:flex;align-items:center;justify-content:center}
+.saas-site .sm-marketing-main .lf-outline-paper,.saas-site .sm-marketing-main .lf-lesson-paper{position:relative;width:min(100%,340px);padding:24px;background:var(--sm-surface);border:1px solid var(--sm-line);border-radius:12px;box-shadow:0 12px 24px #11182708}
+.saas-site .sm-marketing-main .lf-outline-paper>span,.saas-site .sm-marketing-main .lf-lesson-paper>span{font-size:.875rem;font-weight:600;color:var(--sm-muted);display:block;margin-bottom:18px}
+.saas-site .sm-marketing-main .lf-outline-paper>i{display:block;height:9px;border-radius:3px;background:var(--sm-line);margin-top:13px;width:85%}
+.saas-site .sm-marketing-main .lf-outline-paper>i:nth-of-type(2){width:65%}
+.saas-site .sm-marketing-main .lf-outline-paper>i:nth-of-type(3){width:75%}
+.saas-site .sm-marketing-main .lf-paper-note{display:flex;gap:9px;align-items:center;font-size:.875rem;line-height:1.5;color:var(--sm-accent);padding-top:18px;margin-top:20px;border-top:1px solid var(--sm-line)}
+.saas-site .sm-marketing-main .lf-outline-rail{position:absolute;left:16px;top:42px;width:3px;height:100px;background:var(--sm-cyan);border-radius:2px}
+.saas-site .sm-marketing-main .lf-lesson-line{display:flex;gap:12px;align-items:center;padding:14px 0;border-top:1px solid var(--sm-line);font-size:.9375rem;color:var(--sm-ink)}
+.saas-site .sm-marketing-main .lf-lesson-line>svg{color:var(--sm-accent)}
+.saas-site .sm-marketing-main .lf-capabilities .sm-feature-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.saas-site .sm-marketing-main .lf-capabilities .sm-feature-card{box-shadow:none;padding:24px;background:var(--sm-surface)}
+.saas-site .sm-marketing-main .lf-capabilities .lf-capability-ai,.saas-site .sm-marketing-main .lf-capabilities .lf-capability-tutor{background:var(--sm-soft)}
+.saas-site .sm-marketing-main .lf-workflow-stories{gap:0;padding-bottom:80px}
+.saas-site .sm-marketing-main .lf-workflow-stories .sm-workflow-story{background:transparent;border:0;border-top:1px solid var(--sm-line);border-radius:0;padding:52px 0;gap:72px}
+.saas-site .sm-marketing-main .lf-workflow-stories .sm-workflow-story:last-child{border-bottom:1px solid var(--sm-line)}
+.saas-site .sm-marketing-main .lf-workflow-stories .sm-workflow-copy h2{font-size:1.875rem;line-height:1.25;letter-spacing:-.025em}
+.saas-site .sm-marketing-main .lf-workflow-stories .sm-workflow-copy>p{font-size:1rem}
+.saas-site .sm-marketing-main .lf-workflow-stories .sm-workflow-figure{background:var(--sm-surface);border-radius:var(--sm-radius-card)}
+.saas-site .sm-marketing-main .lf-workflow-stories .sm-workflow-figure figcaption{font-size:.875rem;line-height:1.6;align-items:flex-start}
+.saas-site .sm-marketing-main .lf-workflow-stories .sm-workflow-figure figcaption>svg{flex-shrink:0}
+.saas-site .sm-marketing-main .lf-workflow-stories .sm-workflow-figure p{font-size:.9375rem}
+.saas-site .sm-marketing-main .lf-direction{background:var(--sm-soft);padding-block:72px}
+.saas-site .sm-marketing-main .lf-direction .sm-direction-cards article{box-shadow:none;border-radius:var(--sm-radius-card)}
+.saas-site .sm-marketing-main .lf-path-section .sm-steps{gap:32px}
+.saas-site .sm-marketing-main .sm-final-cta{background:var(--sm-soft);border-radius:var(--sm-radius-card);padding:48px}
+.saas-site .sm-marketing-main .sm-final-cta h2{font-size:2.375rem;line-height:1.2}
+.saas-site .sm-marketing-main .sm-faq-list summary{padding-block:8px}
+.saas-site .sm-marketing-main .lf-capability-map{display:flex;flex-wrap:wrap;gap:12px 24px;margin:24px 0 0;padding:20px 0;border-top:1px solid var(--sm-line);border-bottom:1px solid var(--sm-line);color:var(--sm-muted);font-size:.875rem;line-height:1.6}
+.saas-site .sm-marketing-main .lf-feature-section{margin-top:48px}
+.saas-site .sm-marketing-main .lf-feature-section .sm-group-heading{border-top:0;padding-top:0}
+.saas-site .sm-marketing-main .lf-capability-item{min-width:0;background:var(--sm-surface)}
+.saas-site .sm-marketing-main .lf-feature-copy{min-width:0}
+.saas-site .sm-marketing-main .lf-feature-copy h3{font-size:1.25rem;line-height:1.3;font-weight:600}
+.saas-site .sm-marketing-main .lf-feature-copy>p{font-size:1rem;line-height:1.7}
+.saas-site .sm-marketing-main .lf-feature-copy .sm-card-detail{font-size:.875rem;line-height:1.65}
+.saas-site .sm-marketing-main .lf-feature-primary{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px;padding:32px}
+.saas-site .sm-marketing-main .lf-feature-concept{margin:0;min-width:0}
+.saas-site .sm-marketing-main .lf-feature-concept>div{background:var(--sm-soft);border:1px solid var(--sm-line);border-radius:var(--sm-radius-card);padding:24px}
+.saas-site .sm-marketing-main .lf-concept-kicker{display:block;font-size:.75rem;line-height:1.6;letter-spacing:.045em;font-weight:600;color:var(--sm-muted)}
+.saas-site .sm-marketing-main .lf-curriculum-heading{display:flex;gap:12px;align-items:center;margin:20px 0;color:var(--sm-accent)}
+.saas-site .sm-marketing-main .lf-curriculum-heading strong{font-size:1.0625rem;color:var(--sm-ink);line-height:1.5}
+.saas-site .sm-marketing-main .lf-curriculum-papers{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px}
+.saas-site .sm-marketing-main .lf-curriculum-papers>div{background:var(--sm-surface);border:1px solid var(--sm-line);border-radius:10px;padding:16px}
+.saas-site .sm-marketing-main .lf-curriculum-papers span{font-size:.875rem;font-weight:600;color:var(--sm-ink)}
+.saas-site .sm-marketing-main .lf-curriculum-papers i{display:block;width:85%;height:6px;border-radius:3px;background:var(--sm-line);margin-top:13px}
+.saas-site .sm-marketing-main .lf-curriculum-papers i:nth-of-type(2){width:60%}
+.saas-site .sm-marketing-main .lf-concept-curriculum>p{font-size:.875rem}
+.saas-site .sm-marketing-main .lf-ai-feature-section{margin-top:48px}
+.saas-site .sm-marketing-main .lf-ai-pair{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.saas-site .sm-marketing-main .lf-ai-panel{display:flex;flex-direction:column;padding:24px}
+.saas-site .sm-marketing-main .lf-ai-panel .lf-feature-concept{margin-top:auto;padding-top:24px}
+.saas-site .sm-marketing-main .lf-draft-title{font-size:1.25rem;font-weight:600;color:var(--sm-ink);margin-top:15px}
+.saas-site .sm-marketing-main .lf-concept-draft ol{list-style:none;margin:20px 0 0;padding:0}
+.saas-site .sm-marketing-main .lf-concept-draft li{padding:14px 0;border-top:1px solid var(--sm-line);display:flex;align-items:center;gap:12px;font-size:.9375rem;line-height:1.6;color:var(--sm-ink)}
+.saas-site .sm-marketing-main .lf-concept-draft i{height:6px;flex:1;max-width:60px;border-radius:3px;background:var(--sm-line)}
+.saas-site .sm-marketing-main .lf-question{background:var(--sm-surface);padding:18px;border:1px solid var(--sm-line);border-radius:12px;margin-top:18px}
+.saas-site .sm-marketing-main .lf-question>span,.saas-site .sm-marketing-main .lf-explanation span{font-size:.75rem;line-height:1.6;font-weight:600;color:var(--sm-accent)}
+.saas-site .sm-marketing-main .lf-question p,.saas-site .sm-marketing-main .lf-explanation p{font-size:.9375rem;line-height:1.65;margin-top:8px}
+.saas-site .sm-marketing-main .lf-explanation{display:flex;gap:12px;margin-top:18px;padding-top:18px;border-top:1px solid var(--sm-line)}
+.saas-site .sm-marketing-main .lf-explanation>svg{flex-shrink:0;color:var(--sm-violet);margin-top:4px}
+.saas-site .sm-marketing-main .lf-learning-ribbon{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border:1px solid var(--sm-line);border-radius:12px;padding:20px 24px;background:var(--sm-teal-soft);margin-bottom:22px;font-size:.9375rem;color:var(--sm-teal-ink)}
+.saas-site .sm-marketing-main .lf-learning-ribbon>svg{color:var(--sm-teal-ink);flex-shrink:0}
+.saas-site .sm-marketing-main .lf-ribbon-line{width:26px;height:1px;background:var(--sm-line)}
+.saas-site .sm-marketing-main .lf-feature-section-future{padding:24px;background:var(--sm-soft);border:1px solid var(--sm-line);border-radius:var(--sm-radius-card);margin-top:48px}
+.saas-site .sm-marketing-main .lf-feature-section-future .sm-feature-card{box-shadow:none}
+
+.saas-site .sm-marketing-main .lf-audience-sections{border-top:1px solid var(--sm-line)}
+.saas-site .sm-marketing-main .lf-audience-section{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:64px;padding:56px 0;border-bottom:1px solid var(--sm-line);align-items:center}
+.saas-site .sm-marketing-main .lf-audience-section:nth-child(even){grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.saas-site .sm-marketing-main .lf-audience-section:nth-child(even) .lf-audience-copy{order:2}
+.saas-site .sm-marketing-main .lf-audience-copy{min-width:0}
+.saas-site .sm-marketing-main .lf-audience-copy h2{font-size:1.875rem;font-weight:600;line-height:1.2;letter-spacing:-.03em;margin:18px 0 12px}
+.saas-site .sm-marketing-main .lf-audience-copy h3{font-size:1.125rem;line-height:1.5;font-weight:600;margin-bottom:14px}
+.saas-site .sm-marketing-main .lf-audience-copy>p{font-size:1rem;line-height:1.7}
+.saas-site .sm-marketing-main .lf-audience-copy details{margin-top:20px;border-top:1px solid var(--sm-line);padding-top:12px}
+.saas-site .sm-marketing-main .lf-audience-copy summary{font-size:.9375rem;line-height:1.6;font-weight:600;color:var(--sm-accent);cursor:pointer;padding-block:8px}
+.saas-site .sm-marketing-main .lf-audience-future{border-left:2px solid var(--sm-line);padding-left:18px;margin:22px 0 14px}
+.saas-site .sm-marketing-main .lf-audience-future p{font-size:.875rem;line-height:1.65;margin-top:10px}
+.saas-site .sm-marketing-main .lf-audience-illustration{margin:0;min-width:0}
+.saas-site .sm-marketing-main .lf-audience-artboard{position:relative;border:1px solid var(--sm-line);border-radius:var(--sm-radius-card);background:var(--sm-soft);aspect-ratio:4/3;display:flex;align-items:center;padding:18px}
+.saas-site .sm-marketing-main .lf-audience-artboard>svg{display:block;width:100%;height:auto;min-width:0}
+.saas-site .sm-marketing-main .lf-audience-symbol{position:absolute;top:18px;left:20px;color:var(--sm-accent)}
+.saas-site .sm-marketing-main .lf-art-frame{fill:var(--sm-surface);stroke:var(--sm-line);stroke-width:1}
+.saas-site .sm-marketing-main .lf-art-path{stroke:var(--sm-accent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.saas-site .sm-marketing-main .lf-art-point{fill:var(--sm-cyan)}
+.saas-site .sm-marketing-main .lf-audience-art-1 .lf-art-path,.saas-site .sm-marketing-main .lf-audience-art-4 .lf-art-path{stroke:var(--sm-violet)}
+.saas-site .sm-marketing-main .lf-audience-art-2 .lf-audience-artboard,.saas-site .sm-marketing-main .lf-audience-art-3 .lf-audience-artboard{background:var(--sm-bg)}
+.saas-site .sm-marketing-main .lf-pricing-page .sm-pricing-notice{background:var(--sm-soft);border-radius:var(--sm-radius-card);padding:24px 24px}
+.saas-site .sm-marketing-main .lf-pricing-page .sm-pricing-grid{gap:24px}
+.saas-site .sm-marketing-main .lf-pricing-page .sm-plan-card{padding:24px;border-radius:var(--sm-radius-card);overflow:visible;box-shadow:none}
+.saas-site .sm-marketing-main .lf-plan-heading{margin:-24px -24px 0;padding:24px;border-bottom:1px solid var(--sm-line);border-radius:15px 15px 0 0;position:relative}
+.saas-site .sm-marketing-main .lf-pricing-page .sm-plan-card h2{font-size:1.25rem;line-height:1.3;font-weight:600}
+.saas-site .sm-marketing-main .lf-pricing-page .sm-plan-audience{font-size:1rem;min-height:0}
+.saas-site .sm-marketing-main .lf-plan-professional .lf-plan-heading{box-shadow:inset 0 2px var(--sm-accent)}
+.saas-site .sm-marketing-main .lf-plan-enterprise .lf-plan-heading{background:var(--sm-brand-surface)}
+.saas-site .sm-marketing-main .lf-plan-enterprise .lf-plan-heading h2{color:#ffffff}
+.saas-site .sm-marketing-main .lf-plan-enterprise .lf-plan-heading p,.saas-site .sm-marketing-main .lf-plan-enterprise .lf-plan-heading .sm-tiny-label{color:#d5e1f2}
+.saas-site .sm-marketing-main .lf-tier-mark{display:flex;gap:4px;width:24px;height:18px;align-items:center;margin-bottom:18px}
+.saas-site .sm-marketing-main .lf-tier-mark>i{display:block;width:5px;height:16px;background:var(--sm-accent);border-radius:2px}
+.saas-site .sm-marketing-main .lf-plan-enterprise .lf-tier-mark>i{background:#9bbdff}
+.saas-site .sm-marketing-main .lf-pricing-page .sm-plan-availability{font-size:1.0625rem;line-height:1.5;margin-top:0;padding-top:24px}
+.saas-site .sm-marketing-main .lf-pricing-page .sm-plan-availability span{font-size:.875rem}
+.saas-site .sm-marketing-main .lf-pricing-page .sm-plan-card li{font-size:1rem}
+.saas-site .sm-marketing-main .lf-pricing-page .sm-plan-card .sm-text-link{font-size:.9375rem}
+.saas-site .sm-marketing-main .lf-plan-boundaries{margin-top:48px;padding:32px 0;border-block:1px solid var(--sm-line)}
+.saas-site .sm-marketing-main .lf-plan-boundaries h2{font-size:1.5rem;line-height:1.3;font-weight:600;margin-bottom:24px;letter-spacing:-.02em}
+.saas-site .sm-marketing-main .lf-plan-boundaries dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin:0}
+.saas-site .sm-marketing-main .lf-plan-boundaries dt{font-size:.875rem;font-weight:600;color:var(--sm-ink);line-height:1.5;margin-bottom:8px}
+.saas-site .sm-marketing-main .lf-plan-boundaries dd{font-size:1rem;line-height:1.65;color:var(--sm-muted);margin:0}
+.saas-site .sm-marketing-main .lf-pricing-page .sm-pricing-separation{margin-top:0;border-top:0;gap:48px}
+.saas-site .sm-marketing-main .lf-pricing-page .sm-pricing-separation h2{font-size:1.875rem;line-height:1.2}
+.saas-site .sm-marketing-main .lf-pricing-page .sm-payment-note{border-radius:var(--sm-radius-card);box-shadow:none}
+.saas-site .sm-marketing-main .lf-about-foundation{display:grid;grid-template-columns:1.15fr 1fr;gap:64px;align-items:center;padding:20px 0 64px}
+.saas-site .sm-marketing-main .lf-about-copy h2{font-size:1.875rem;line-height:1.2;letter-spacing:-.035em;margin:18px 0 22px}
+.saas-site .sm-marketing-main .lf-about-copy p{font-size:1rem;line-height:1.75;margin-bottom:20px}
+.saas-site .sm-marketing-main .lf-about-illustration{margin:0;min-width:0}
+.saas-site .sm-marketing-main .lf-about-canvas{background:var(--sm-soft);border:1px solid var(--sm-line);border-radius:var(--sm-radius-card);padding:22px}
+.saas-site .sm-marketing-main .lf-about-canvas>svg{display:block;width:100%;height:auto}
+.saas-site .sm-marketing-main .lf-about-art-labels{display:flex;justify-content:space-around;flex-wrap:wrap;gap:12px;font-size:.875rem;color:var(--sm-muted);padding-bottom:16px}
+.saas-site .sm-marketing-main .lf-philosophy{padding:48px 0;border-block:1px solid var(--sm-line)}
+.saas-site .sm-marketing-main .lf-editorial-heading h2{font-size:1.875rem;line-height:1.25;letter-spacing:-.03em;margin-top:16px}
+.saas-site .sm-marketing-main .lf-principles{list-style:none;margin:34px 0 0;padding:0}
+.saas-site .sm-marketing-main .lf-principles li{display:grid;grid-template-columns:40px 1fr;gap:20px;padding:26px 0;border-top:1px solid var(--sm-line)}
+.saas-site .sm-marketing-main .lf-principles li>svg{color:var(--sm-accent);margin-top:4px}
+.saas-site .sm-marketing-main .lf-principles h3{font-size:1.25rem;font-weight:600;line-height:1.3;margin-bottom:10px}
+.saas-site .sm-marketing-main .lf-principles p{max-width:720px;font-size:1rem;line-height:1.7}
+.saas-site .sm-marketing-main .lf-present-future{padding:56px 0 0}
+.saas-site .sm-marketing-main .lf-present-future>h2{font-size:1.875rem;line-height:1.25;letter-spacing:-.03em;margin-bottom:24px}
+.saas-site .sm-marketing-main .lf-present-future-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+.saas-site .sm-marketing-main .lf-present-future-grid article{border-top:2px solid var(--sm-line);padding-top:24px}
+.saas-site .sm-marketing-main .lf-present-future-grid h3{font-size:1.25rem;line-height:1.3;margin:18px 0 14px;font-weight:600}
+.saas-site .sm-marketing-main .lf-present-future-grid p{font-size:1rem}
+.saas-site .sm-marketing-main .lf-contact-layout{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:32px;align-items:start}
+.saas-site .sm-marketing-main .lf-contact-notice{padding:36px;background:var(--sm-surface);border:1px solid var(--sm-line);border-radius:var(--sm-radius-card);min-width:0}
+.saas-site .sm-marketing-main .lf-contact-notice h2{font-size:1.875rem;line-height:1.25;letter-spacing:-.03em;margin:24px 0 18px}
+.saas-site .sm-marketing-main .lf-contact-notice>p{font-size:1rem;line-height:1.75}
+.saas-site .sm-marketing-main .lf-contact-path{margin:24px 0;padding-block:24px;border-block:1px solid var(--sm-line)}
+.saas-site .sm-marketing-main .lf-contact-path-nodes{display:flex;align-items:center;gap:12px}
+.saas-site .sm-marketing-main .lf-contact-path-nodes>span{display:flex;flex-direction:column;gap:10px;align-items:center;font-size:.875rem;line-height:1.5;color:var(--sm-ink)}
+.saas-site .sm-marketing-main .lf-contact-path-nodes svg{color:var(--sm-accent)}
+.saas-site .sm-marketing-main .lf-contact-path-nodes>i{height:1px;flex:1;background:var(--sm-line);min-width:8px}
+.saas-site .sm-marketing-main .lf-contact-destinations{display:grid;gap:0}
+.saas-site .sm-marketing-main .lf-contact-destinations article{display:flex;gap:18px;padding:24px 0;border-bottom:1px solid var(--sm-line)}
+.saas-site .sm-marketing-main .lf-contact-destinations article:first-child{padding-top:12px}
+.saas-site .sm-marketing-main .lf-destination-icon{color:var(--sm-accent);flex-shrink:0;margin-top:3px}
+.saas-site .sm-marketing-main .lf-contact-destinations h2{font-size:1.25rem;font-weight:600;line-height:1.3;margin-bottom:12px}
+.saas-site .sm-marketing-main .lf-contact-destinations p{font-size:1rem}
+.saas-site .sm-marketing-main .lf-contact-destinations .sm-text-link{font-size:.9375rem;margin-top:10px}
+.saas-site .sm-marketing-main .lf-account-note{margin-top:48px;padding-top:32px}
+.saas-site .lf-footer{background:var(--sm-surface)}
+.saas-site .lf-footer .sm-footer-top{padding-bottom:40px}
+.saas-site .lf-footer .sm-footer-brand>p{font-size:1rem;line-height:1.65}
+.saas-site .lf-footer .sm-footer-links{gap:72px}
+.saas-site .lf-footer nav{font-size:.9375rem;gap:8px}
+.saas-site .lf-footer nav h2{font-size:.875rem;line-height:1.5}
+.saas-site .lf-footer .sm-footer-bottom{font-size:.875rem;line-height:1.6}
+@media(max-width:1100px){
+  .saas-site .lf-header .sm-nav-wrap{flex-wrap:wrap;gap:0;min-height:82px;justify-content:space-between}
+  .saas-site .lf-header .sm-nav-tools{margin-left:auto}
+  .saas-site .lf-header .sm-menu-toggle{display:inline-flex}
+  .saas-site .lf-header .sm-nav-panel{display:none;order:3;flex-basis:100%;padding:20px 0;gap:20px;border-top:1px solid var(--sm-line)}
+  .saas-site .lf-header .sm-nav-panel[data-open="true"]{display:flex;flex-direction:column;align-items:stretch}
+  .saas-site .lf-header .sm-nav-panel nav{display:flex;flex-direction:column;align-items:stretch;gap:0}
+  .saas-site .lf-header .sm-nav-panel nav a{padding:12px 4px}
+  .saas-site .lf-header .sm-nav-actions{flex-wrap:wrap;gap:16px}
+  .saas-site .lf-header .sm-nav-catalog{display:inline-flex}
+  .saas-site .sm-marketing-main .lf-home .sm-hero{gap:32px}
+  .saas-site .sm-marketing-main .lf-audience-section{gap:36px}
+}
+@media(max-width:1024px){
+  .saas-site .sm-marketing-main .sm-container{width:calc(100% - 64px)}
+  .saas-site .sm-marketing-main .lf-home .sm-hero{grid-template-columns:1fr;padding-block:56px;gap:32px}
+  .saas-site .sm-marketing-main .lf-home .sm-hero h1{font-size:3rem;max-width:720px}
+  .saas-site .sm-marketing-main .lf-home .sm-hero-visual{width:100%;max-width:620px;justify-self:center}
+  .saas-site .sm-marketing-main .lf-perspectives{padding-top:56px}
+  .saas-site .sm-marketing-main .lf-workflow-stories .sm-workflow-story{gap:36px}
+  .saas-site .sm-marketing-main .lf-audience-section,.saas-site .sm-marketing-main .lf-audience-section:nth-child(even){grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}
+  .saas-site .sm-marketing-main .lf-pricing-page .sm-pricing-grid{grid-template-columns:repeat(3,minmax(0,1fr));max-width:none}
+  .saas-site .sm-marketing-main .lf-pricing-page .sm-plan-card{padding:24px}
+  .saas-site .sm-marketing-main .lf-plan-heading{padding:24px;margin:-24px -24px 0}
+  .saas-site .sm-marketing-main .lf-about-foundation{gap:32px}
+  .saas-site .sm-marketing-main .lf-contact-layout{gap:24px}
+  .saas-site .sm-marketing-main .lf-contact-notice{padding:24px}
+}
+@media(max-width:960px){
+  .saas-site .sm-marketing-main .lf-workflow-stories .sm-workflow-story{grid-template-columns:1fr}
+  .saas-site .sm-marketing-main .lf-workflow-stories .sm-workflow-learn .sm-workflow-copy{order:0}
+}
+@media(max-width:900px){
+  .saas-site .sm-marketing-main .lf-perspective-grid,.saas-site .sm-marketing-main .lf-ai-pair,.saas-site .sm-marketing-main .lf-feature-primary{grid-template-columns:1fr}
+  .saas-site .sm-marketing-main .lf-pricing-page .sm-pricing-grid{grid-template-columns:1fr;max-width:700px}
+  .saas-site .sm-marketing-main .lf-audience-section,.saas-site .sm-marketing-main .lf-audience-section:nth-child(even){grid-template-columns:1fr;gap:24px}
+  .saas-site .sm-marketing-main .lf-audience-section:nth-child(even) .lf-audience-copy{order:0}
+  .saas-site .sm-marketing-main .lf-audience-illustration{max-width:520px;width:100%;justify-self:center}
+  .saas-site .sm-marketing-main .lf-contact-layout,.saas-site .sm-marketing-main .lf-about-foundation{grid-template-columns:1fr}
+  .saas-site .sm-marketing-main .lf-about-illustration{max-width:580px;width:100%;justify-self:center}
+  .saas-site .sm-marketing-main .lf-capabilities .sm-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:768px){
+  .saas-site .sm-marketing-main .sm-container{width:calc(100% - 48px)}
+  .saas-site .sm-marketing-main .lf-home .sm-hero h1{font-size:2.625rem}
+  .saas-site .sm-marketing-main .sm-section{padding-block:56px}
+  .saas-site .sm-marketing-main .lf-workflow-stories .sm-workflow-story{grid-template-columns:1fr;padding-block:36px;gap:24px}
+  .saas-site .sm-marketing-main .lf-workflow-stories .sm-workflow-learn .sm-workflow-copy{order:0}
+  .saas-site .sm-marketing-main .lf-perspective{padding:24px}
+  .saas-site .sm-marketing-main .lf-direction{padding-block:56px}
+  .saas-site .sm-marketing-main .lf-plan-boundaries dl,.saas-site .sm-marketing-main .lf-present-future-grid{grid-template-columns:1fr}
+  .saas-site .sm-marketing-main .lf-about-foundation{padding-bottom:40px}
+  .saas-site .sm-marketing-main .lf-about-copy h2{font-size:2rem}
+  .saas-site .sm-marketing-main .lf-present-future-grid{gap:24px}
+  .saas-site .sm-marketing-main .lf-pricing-page .sm-pricing-separation{grid-template-columns:1fr}
+  .saas-site .sm-marketing-main .lf-contact-destinations article{padding-block:24px}
+  .saas-site .sm-marketing-main .sm-final-cta{padding:32px}
+}
+@media(max-width:480px){
+  .saas-site .sm-marketing-main .sm-container{width:calc(100% - 40px)}
+  .saas-site .lf-header .sm-nav-wrap{min-height:78px}
+  .saas-site .sm-marketing-main .lf-home .sm-hero{padding-block:40px;gap:24px}
+  .saas-site .sm-marketing-main .lf-home .sm-hero h1{font-size:2.25rem;line-height:1.16}
+  .saas-site .sm-marketing-main .lf-home .sm-hero-lead{font-size:1.0625rem}
+  .saas-site .sm-marketing-main .sm-page-heading h1{font-size:2.125rem;line-height:1.18}
+  .saas-site .sm-marketing-main .sm-section-heading h2,.saas-site .sm-marketing-main .sm-direction-grid h2,.saas-site .sm-marketing-main .sm-faq-section h2{font-size:1.75rem}
+  .saas-site .sm-marketing-main .sm-section{padding-block:44px}
+  .saas-site .sm-marketing-main .lf-product-stage{padding:0}
+  .saas-site .sm-marketing-main .lf-curriculum-sheet{padding:22px}
+  .saas-site .sm-marketing-main .lf-curriculum-sheet h2{font-size:1.5rem}
+  .saas-site .sm-marketing-main .lf-review-inset{margin:16px 0 0;box-shadow:none}
+  .saas-site .sm-marketing-main .lf-frame-heading{padding:16px 20px}
+  .saas-site .sm-marketing-main .lf-perspectives{padding-top:44px}
+  .saas-site .sm-marketing-main .lf-perspective{padding:24px}
+  .saas-site .sm-marketing-main .lf-outline-visual,.saas-site .sm-marketing-main .lf-lesson-visual{padding:18px;min-height:0}
+  .saas-site .sm-marketing-main .lf-outline-paper,.saas-site .sm-marketing-main .lf-lesson-paper{padding:18px}
+  .saas-site .sm-marketing-main .lf-capabilities .sm-feature-grid{grid-template-columns:1fr}
+  .saas-site .sm-marketing-main .lf-workflow-stories .sm-workflow-copy h2{font-size:1.75rem}
+  .saas-site .sm-marketing-main .lf-feature-primary,.saas-site .sm-marketing-main .lf-ai-panel{padding:24px;gap:24px}
+  .saas-site .sm-marketing-main .lf-feature-concept>div{padding:20px}
+  .saas-site .sm-marketing-main .lf-curriculum-papers{gap:10px}
+  .saas-site .sm-marketing-main .lf-curriculum-papers>div{padding:12px}
+  .saas-site .sm-marketing-main .lf-feature-section-future{padding:20px}
+  .saas-site .sm-marketing-main .lf-learning-ribbon{gap:10px;padding:18px}
+  .saas-site .sm-marketing-main .lf-ribbon-line{width:12px}
+  .saas-site .sm-marketing-main .lf-audience-section{padding-block:36px}
+  .saas-site .sm-marketing-main .lf-audience-copy h2{font-size:1.75rem}
+  .saas-site .sm-marketing-main .lf-pricing-page .sm-pricing-notice{padding:22px}
+  .saas-site .sm-marketing-main .lf-plan-boundaries{padding-block:24px}
+  .saas-site .sm-marketing-main .lf-pricing-page .sm-pricing-separation h2{font-size:1.75rem}
+  .saas-site .sm-marketing-main .lf-about-copy h2,.saas-site .sm-marketing-main .lf-editorial-heading h2,.saas-site .sm-marketing-main .lf-present-future>h2{font-size:1.75rem}
+  .saas-site .sm-marketing-main .lf-principles li{gap:12px;grid-template-columns:24px 1fr}
+  .saas-site .sm-marketing-main .lf-contact-notice{padding:24px}
+  .saas-site .sm-marketing-main .lf-contact-notice h2{font-size:1.75rem}
+  .saas-site .sm-marketing-main .lf-contact-destinations article{gap:14px}
+  .saas-site .sm-marketing-main .sm-final-cta{padding:24px}
+  .saas-site .sm-marketing-main .sm-final-cta h2{font-size:1.875rem}
+  .saas-site .lf-footer .sm-footer-links{gap:32px}
+}
+/* Small-phone treatment covers 375px, 360px and 320px. */
+@media(max-width:375px){
+  .saas-site .sm-marketing-main .sm-container{width:calc(100% - 32px)}
+  .saas-site .sm-marketing-main .lf-home .sm-hero h1{font-size:2.125rem}
+  .saas-site .sm-marketing-main .lf-curriculum-sheet,.saas-site .sm-marketing-main .lf-perspective,.saas-site .sm-marketing-main .lf-feature-primary,.saas-site .sm-marketing-main .lf-ai-panel,.saas-site .sm-marketing-main .lf-contact-notice{padding:20px}
+  .saas-site .sm-marketing-main .lf-curriculum-papers{grid-template-columns:1fr}
+}
+@media(min-width:1440px){
+  .saas-site .sm-marketing-main .lf-home .sm-hero h1{font-size:3.25rem}
+}
+@media(min-width:1920px){
+  .saas-site .sm-marketing-main .lf-home .sm-hero{padding-block:88px}
+}
+@media(prefers-reduced-motion:reduce){
+  .saas-site .lf-header *,.saas-site .lf-footer *,.saas-site .sm-marketing-main *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+}
+
+/* Owner-approved marketing motion. Account content and workspaces are excluded.
+   Essential content is visible by default; no reveal-ready/hidden state is used. */
+.saas-site .sm-marketing-main{
+  --sm-motion-fast:170ms;
+  --sm-motion-card:220ms;
+  --sm-motion-ease:cubic-bezier(.2,.7,.2,1);
+}
+.saas-site .sm-marketing-main :is(.sm-button,.sm-text-link,.sm-feature-link){
+  transition:background-color var(--sm-motion-fast),border-color var(--sm-motion-fast),color var(--sm-motion-fast),box-shadow var(--sm-motion-fast);
+}
+.saas-site .sm-marketing-main :is(.sm-button,.sm-text-link,.sm-feature-link)>svg{
+  flex-shrink:0;
+  transition:transform var(--sm-motion-fast) var(--sm-motion-ease);
+}
+.saas-site .sm-marketing-main :is(.sm-button,.sm-text-link,.sm-feature-link):focus-visible>svg{
+  transform:translateX(2px);
+}
+.saas-site .sm-marketing-main :is(.sm-filter-row,.sm-duration-switch) button{
+  transition:background-color var(--sm-motion-fast),border-color var(--sm-motion-fast),color var(--sm-motion-fast),box-shadow var(--sm-motion-fast);
+}
+.saas-site .sm-marketing-main :is(.sm-filter-row,.sm-duration-switch) button:active{
+  box-shadow:inset 0 0 0 1px currentColor;
+}
+.saas-site .sm-marketing-main .sm-feature-card{
+  transition:border-color var(--sm-motion-card),box-shadow var(--sm-motion-card);
+}
+.saas-site .sm-marketing-main .sm-feature-card:focus-within{
+  border-color:var(--sm-accent);
+}
+.saas-site .sm-marketing-main summary{
+  transition:color var(--sm-motion-fast),background-color var(--sm-motion-fast);
+}
+.saas-site .sm-marketing-main summary:focus-visible{
+  outline:3px solid var(--sm-focus);
+  outline-offset:5px;
+}
+.saas-site .sm-marketing-main details[open]>summary{
+  color:var(--sm-accent);
+}
+.saas-site[data-marketing-motion] .sm-nav-panel nav a{
+  transition:color 170ms,border-color 170ms;
+}
+.saas-site[data-marketing-motion] .sm-nav-panel[data-open="true"]{
+  animation:sm-menu-enter 200ms cubic-bezier(.2,.7,.2,1);
+}
+@media(hover:hover) and (pointer:fine){
+  .saas-site .sm-marketing-main :is(.sm-button,.sm-text-link,.sm-feature-link):hover>svg{transform:translateX(2px)}
+  .saas-site .sm-marketing-main summary:hover{color:var(--sm-accent)}
+}
+@media(prefers-reduced-motion:no-preference){
+  .saas-site .sm-marketing-main .lf-product-stage{
+    animation:sm-hero-art-enter 580ms cubic-bezier(.2,.7,.2,1);
+  }
+  .saas-site .sm-marketing-main details[open]>:is(p,.sm-solution-workflow){
+    animation:sm-disclosure-enter 180ms ease-out;
+  }
+}
+@keyframes sm-hero-art-enter{from{transform:translateY(8px)}to{transform:translateY(0)}}
+@keyframes sm-menu-enter{from{transform:translateY(-4px)}to{transform:translateY(0)}}
+@keyframes sm-disclosure-enter{from{opacity:.92}to{opacity:1}}
+@media(max-width:480px){
+  .saas-site .sm-marketing-main .lf-product-stage{animation:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .saas-site[data-marketing-motion] .sm-nav-panel,
+  .saas-site[data-marketing-motion] .sm-nav-panel nav a,
+  .saas-site .sm-marketing-main *,
+  .saas-site .sm-marketing-main *::before,
+  .saas-site .sm-marketing-main *::after{
+    animation:none!important;
+    transition:none!important;
+    scroll-behavior:auto!important;
+  }
+  .saas-site .sm-marketing-main :is(.sm-button,.sm-text-link,.sm-feature-link):is(:hover,:focus-visible)>svg{transform:none}
+}
+
+/* Owner-approved visible marketing refinement. Existing content and destinations stay intact. */
+.saas-site .sm-marketing-main{
+  --sm-control-line:#7c8da5;
+  --sm-editorial-shadow:0 12px 32px #142b4a0a;
+}
+[data-theme="dark"] .saas-site .sm-marketing-main{
+  --sm-control-line:#6986a6;
+  --sm-editorial-shadow:0 12px 32px #00000026;
+}
+.saas-site[data-marketing-motion] .lf-header{
+  background:var(--sm-surface);
+  box-shadow:0 4px 20px #142b4a06;
+}
+.saas-site[data-marketing-motion] .lf-header .sm-nav-wrap{min-height:80px}
+.saas-site[data-marketing-motion] .sm-nav-panel nav{gap:20px}
+.saas-site[data-marketing-motion] .sm-nav-panel nav a{font-size:.9375rem}
+.saas-site[data-marketing-motion] .sm-nav-panel nav a.active{font-weight:700}
+.saas-site .sm-marketing-main .lf-home .sm-hero{
+  margin-top:32px;margin-bottom:40px;padding:56px 48px;
+  min-height:0;gap:40px;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);
+  background:#142b4a;
+  background-image:radial-gradient(ellipse at 100% 0%,#2457d645,transparent 58%);
+  border:1px solid #294564;border-radius:24px;
+}
+.saas-site .sm-marketing-main .lf-home .sm-hero-copy h1{
+  color:#ffffff;font-size:clamp(2.5rem,3.65vw,3.25rem);line-height:1.15;
+  letter-spacing:-.035em;max-width:650px;margin:22px 0;
+}
+.saas-site .sm-marketing-main .lf-home .sm-hero-copy h1 em{color:#9bbdff}
+.saas-site .sm-marketing-main .lf-home .sm-hero-copy .sm-eyebrow{color:#9bbdff;font-size:.75rem;letter-spacing:.08em}
+.saas-site .sm-marketing-main .lf-home .sm-hero-lead{color:#d5e1f2;font-size:1.0625rem;line-height:1.75;max-width:580px}
+.saas-site .sm-marketing-main .lf-home .sm-hero-disclosure{color:#c2d2e7;font-size:.875rem;line-height:1.65;padding-top:20px;border-top:1px solid #415773;margin-top:28px}
+.saas-site .sm-marketing-main .lf-home .sm-hero-copy .sm-text-link{color:#dce8ff}
+.saas-site .sm-marketing-main .lf-home .sm-hero-copy .sm-status-dot{background:#62d8cd}
+.saas-site .sm-marketing-main .lf-home .sm-hero-copy :is(a,button):focus-visible{outline-color:#9bbdff}
+.saas-site .sm-marketing-main .lf-home .sm-hero .sm-actions{gap:16px}
+.saas-site .sm-marketing-main .lf-home .sm-hero .sm-button-primary{box-shadow:0 8px 20px #0000001a}
+.saas-site .sm-marketing-main .lf-home .sm-hero .lf-hero-figure>figcaption{color:#c2d2e7}
+.saas-site .sm-marketing-main .lf-product-stage{padding:0}
+.saas-site .sm-marketing-main .lf-product-frame{box-shadow:0 24px 48px #00000024;overflow:hidden}
+.saas-site .sm-marketing-main .lf-frame-heading{background:var(--sm-soft);color:var(--sm-ink);padding:16px 24px}
+.saas-site .sm-marketing-main .lf-frame-mark{width:12px;height:12px;background:var(--sm-accent);border:0;border-radius:4px}
+.saas-site .sm-marketing-main .lf-curriculum-list li{background:var(--sm-bg);border:1px solid var(--sm-line);border-radius:12px;padding:16px;margin-top:10px}
+.saas-site .sm-marketing-main .lf-review-inset{margin:16px 0 0 20px;background:var(--sm-surface);border-left:3px solid var(--sm-teal);box-shadow:0 12px 24px #00000014}
+.saas-site .sm-marketing-main .lf-stage-line{display:none}
+.saas-site .sm-marketing-main .sm-foundation-band{background:var(--sm-surface);border-block:1px solid var(--sm-line)}
+.saas-site .sm-marketing-main .sm-foundation-band .sm-container{padding-block:22px}
+.saas-site .sm-marketing-main .sm-feature-card{border-color:var(--sm-line);box-shadow:0 2px 6px #142b4a03}
+.saas-site .sm-marketing-main .sm-feature-card:focus-within{border-color:var(--sm-control-line);box-shadow:var(--sm-editorial-shadow)}
+.saas-site .sm-marketing-main .sm-icon-tile{width:48px;height:48px;border-radius:14px;border:1px solid color-mix(in srgb,var(--sm-accent) 16%,var(--sm-line))}
+.saas-site .sm-marketing-main .sm-feature-link{display:inline-flex;gap:8px;align-items:center;min-height:44px;font-size:.9375rem;font-weight:600;color:var(--sm-accent)}
+.saas-site .sm-marketing-main .lf-perspective{border-top:3px solid var(--sm-primary);box-shadow:var(--sm-editorial-shadow)}
+.saas-site .sm-marketing-main .lf-learner-view{border-top-color:var(--sm-teal);background:var(--sm-surface)}
+.saas-site .sm-marketing-main .lf-workflow-stories .sm-workflow-story{padding-block:48px;gap:48px}
+.saas-site .sm-marketing-main .lf-workflow-stories .sm-workflow-figure{border:1px solid var(--sm-line);box-shadow:var(--sm-editorial-shadow)}
+.saas-site .sm-marketing-main .lf-direction{background:var(--sm-soft);border-block:1px solid var(--sm-line)}
+.saas-site .sm-marketing-main .sm-faq-list details{padding:0;margin-bottom:12px;background:var(--sm-surface);border:1px solid var(--sm-line);border-radius:12px}
+.saas-site .sm-marketing-main .sm-faq-list summary{padding:20px 24px;font-size:1rem}
+.saas-site .sm-marketing-main .sm-faq-list details>p{padding:0 24px 24px;margin:0}
+.saas-site .sm-marketing-main .sm-faq-list details[open]{border-color:var(--sm-control-line)}
+.saas-site .sm-marketing-main .sm-final-cta{background:var(--sm-surface);border:1px solid var(--sm-line);border-left:4px solid var(--sm-accent);box-shadow:var(--sm-editorial-shadow)}
+.saas-site .sm-marketing-main .sm-page-heading{padding-block:48px 36px;margin-bottom:32px;border-bottom:1px solid var(--sm-line)}
+.saas-site .sm-marketing-main .sm-page-heading h1{font-size:clamp(2.125rem,3.5vw,2.75rem);line-height:1.18;max-width:800px}
+.saas-site .sm-marketing-main .sm-page-heading>p{max-width:740px;margin-top:20px}
+.saas-site .sm-marketing-main .lf-features-page .sm-filter-row{display:flex;flex-wrap:wrap;gap:8px}
+.saas-site .sm-marketing-main .sm-filter-row button,
+.saas-site .sm-marketing-main .sm-duration-switch button{min-height:44px;border:1px solid var(--sm-control-line);border-radius:10px;padding:10px 16px;background:var(--sm-surface);color:var(--sm-ink)}
+.saas-site .sm-marketing-main .sm-filter-row button[aria-pressed="true"],
+.saas-site .sm-marketing-main .sm-duration-switch button[aria-pressed="true"]{background:var(--sm-primary);border-color:var(--sm-primary);color:var(--sm-button-ink);box-shadow:0 3px 8px #142b4a12}
+.saas-site .sm-marketing-main .lf-capability-map{gap:12px;padding-block:24px}
+.saas-site .sm-marketing-main .lf-capability-map>span{padding:7px 12px;border-radius:8px;background:var(--sm-surface);border:1px solid var(--sm-line)}
+.saas-site .sm-marketing-main .lf-feature-primary{border-top:3px solid var(--sm-primary);box-shadow:var(--sm-editorial-shadow)}
+.saas-site .sm-marketing-main .lf-ai-panel{background:var(--sm-surface);border-left:3px solid var(--sm-accent)}
+.saas-site .sm-marketing-main .lf-feature-concept>div{background:var(--sm-bg)}
+.saas-site .sm-marketing-main .lf-audience-section{padding-block:48px;gap:48px}
+.saas-site .sm-marketing-main .lf-audience-section:nth-child(even){background:var(--sm-surface);padding:40px;border:1px solid var(--sm-line);border-radius:20px}
+.saas-site .sm-marketing-main .lf-audience-artboard{box-shadow:var(--sm-editorial-shadow);border-radius:20px}
+.saas-site .sm-marketing-main .lf-audience-copy details{background:var(--sm-surface);border:1px solid var(--sm-line);border-radius:12px;margin-top:20px}
+.saas-site .sm-marketing-main .lf-audience-copy details>summary{padding:16px 20px}
+.saas-site .sm-marketing-main .lf-audience-copy .sm-solution-workflow{padding:0 20px 20px}
+.saas-site .sm-marketing-main .lf-pricing-page .sm-pricing-notice{border:1px solid var(--sm-line);border-left:4px solid var(--sm-primary)}
+.saas-site .sm-marketing-main .lf-pricing-page .sm-plan-card{border:1px solid var(--sm-line);box-shadow:var(--sm-editorial-shadow)}
+.saas-site .sm-marketing-main .lf-plan-professional{border-color:var(--sm-primary)!important}
+.saas-site .sm-marketing-main .lf-plan-professional .lf-plan-heading{background:var(--sm-soft);box-shadow:inset 0 3px var(--sm-primary)}
+.saas-site .sm-marketing-main .lf-plan-heading{padding-block:28px}
+.saas-site .sm-marketing-main .lf-plan-boundaries{background:var(--sm-surface);border:1px solid var(--sm-line);border-radius:16px;padding:28px}
+.saas-site .sm-marketing-main .sm-duration-switch{gap:8px;background:transparent;border:0;padding:0}
+.saas-site .sm-marketing-main .lf-about-foundation{gap:48px}
+.saas-site .sm-marketing-main .lf-about-canvas{border-radius:24px;box-shadow:var(--sm-editorial-shadow);padding:28px}
+.saas-site .sm-marketing-main .lf-principles{counter-reset:lf-principle}
+.saas-site .sm-marketing-main .lf-principles li{padding:28px 24px;background:var(--sm-surface);border:1px solid var(--sm-line);border-radius:14px;margin-bottom:16px}
+.saas-site .sm-marketing-main .lf-present-future-grid{gap:24px}
+.saas-site .sm-marketing-main .lf-present-future-grid article{padding:28px;border:1px solid var(--sm-line);border-top:3px solid var(--sm-primary);border-radius:16px;background:var(--sm-surface)}
+.saas-site .sm-marketing-main .lf-present-future-grid article:last-child{border-top-color:var(--sm-amber)}
+.saas-site .sm-marketing-main .lf-contact-notice{background:#142b4a;border-color:#294564;padding:36px}
+.saas-site .sm-marketing-main .lf-contact-notice h2{color:#ffffff}
+.saas-site .sm-marketing-main .lf-contact-notice>p,
+.saas-site .sm-marketing-main .lf-contact-notice figcaption{color:#d5e1f2}
+.saas-site .sm-marketing-main .lf-contact-notice .sm-text-link{color:#9bbdff}
+.saas-site .sm-marketing-main .lf-contact-notice a:focus-visible{outline-color:#9bbdff}
+.saas-site .sm-marketing-main .lf-contact-path{border-color:#415773}
+.saas-site .sm-marketing-main .lf-contact-path-nodes>span{color:#edf3fc}
+.saas-site .sm-marketing-main .lf-contact-path-nodes svg{color:#9bbdff}
+.saas-site .sm-marketing-main .lf-contact-path-nodes>i{background:#6986a6}
+.saas-site .sm-marketing-main .lf-contact-destinations{gap:16px}
+.saas-site .sm-marketing-main .lf-contact-destinations article{padding:24px;background:var(--sm-surface);border:1px solid var(--sm-line);border-radius:16px}
+.saas-site .sm-marketing-main .lf-contact-destinations article:first-child{padding-top:24px}
+.saas-site .sm-marketing-main .lf-destination-icon{display:grid;place-items:center;width:44px;height:44px;background:var(--sm-soft);border-radius:12px}
+.saas-site[data-marketing-motion] .lf-footer{background:var(--sm-soft)}
+@media(hover:hover) and (pointer:fine){
+  .saas-site .sm-marketing-main .sm-feature-card:has(a):hover{border-color:var(--sm-control-line);box-shadow:var(--sm-editorial-shadow)}
+  .saas-site .sm-marketing-main .lf-contact-destinations article:hover{border-color:var(--sm-control-line)}
+}
+@media(max-width:1100px){
+  .saas-site .sm-marketing-main .lf-home .sm-hero{grid-template-columns:1fr;padding:40px;gap:36px}
+  .saas-site .sm-marketing-main .lf-home .sm-hero-visual{width:min(100%,560px);justify-self:center}
+  .saas-site .sm-marketing-main .lf-home .sm-hero-copy h1{max-width:720px}
+}
+@media(max-width:900px){
+  .saas-site .sm-marketing-main .lf-audience-section:nth-child(even){padding:28px}
+}
+@media(max-width:768px){
+  .saas-site .sm-marketing-main .sm-section-heading{flex-direction:column;align-items:flex-start;gap:16px}
+  .saas-site .sm-marketing-main .lf-home .sm-hero{padding:28px;margin-top:20px;margin-bottom:24px}
+  .saas-site .sm-marketing-main .lf-home .sm-hero-copy h1{font-size:2.5rem}
+  .saas-site .sm-marketing-main .sm-page-heading{padding-block:32px 28px}
+  .saas-site .sm-marketing-main .lf-audience-section{padding-block:32px;gap:24px}
+  .saas-site .sm-marketing-main .lf-about-foundation{gap:28px}
+}
+@media(max-width:480px){
+  .saas-site .sm-marketing-main .lf-home .sm-hero{padding:24px 20px;border-radius:18px;gap:28px}
+  .saas-site .sm-marketing-main .lf-home .sm-hero-copy h1{font-size:2.125rem;line-height:1.2}
+  .saas-site .sm-marketing-main .lf-home .sm-hero-copy .sm-actions{align-items:stretch;flex-direction:column;gap:8px}
+  .saas-site .sm-marketing-main .lf-home .sm-hero-copy .sm-actions>a{justify-content:center}
+  .saas-site .sm-marketing-main .lf-review-inset{margin-left:0}
+  .saas-site .sm-marketing-main .lf-curriculum-sheet{padding:20px}
+  .saas-site .sm-marketing-main .lf-frame-heading{padding:14px 20px}
+  .saas-site .sm-marketing-main .lf-audience-section:nth-child(even){padding:24px 20px}
+  .saas-site .sm-marketing-main .lf-plan-boundaries{padding:24px 20px}
+  .saas-site .sm-marketing-main .lf-contact-notice{padding:28px 24px}
+  .saas-site .sm-marketing-main .lf-contact-destinations article{padding:20px;gap:12px}
+  .saas-site .sm-marketing-main .lf-contact-destinations article:first-child{padding-top:20px}
+  .saas-site .sm-marketing-main .sm-page-heading h1{font-size:2rem}
+  .saas-site .sm-marketing-main .lf-present-future-grid article{padding:24px}
+}
+@media(max-width:375px){
+  .saas-site .sm-marketing-main .lf-home .sm-hero-copy h1{font-size:2rem}
+  .saas-site .sm-marketing-main .lf-home .sm-hero{padding-inline:16px}
+  .saas-site .sm-marketing-main .lf-curriculum-sheet{padding:16px}
+  .saas-site .sm-marketing-main .lf-curriculum-list li{padding:12px;gap:10px}
+}
+
+/* Selectable conceptual workflows: no backend action or fabricated completion. */
+.saas-site .sm-marketing-main .workflow-step-picker li{transition:background-color 180ms,border-color 180ms;border-radius:10px;padding:16px}
+.saas-site .sm-marketing-main .workflow-step-picker li[data-selected="true"]{background:var(--sm-soft);box-shadow:inset 3px 0 var(--sm-accent)}
+.saas-site .sm-marketing-main .workflow-step-button{border:0;background:transparent;padding:8px 0;cursor:pointer;font:inherit;font-size:.875rem;min-height:44px;text-align:left}
+.saas-site .sm-marketing-main .workflow-step-button[aria-pressed="true"]{font-weight:700}
+.saas-site .sm-marketing-main .workflow-selection{font-size:.875rem;border-top:1px solid var(--sm-line);padding-top:16px;margin-top:16px}
+@media(prefers-reduced-motion:reduce){.saas-site .sm-marketing-main .workflow-step-picker li{transition:none}}
+
+/* Complete marketing compositions; account screens intentionally excluded. */
+.saas-site .sm-marketing-main .lf-home .sm-hero{background:transparent;border:0;border-radius:0;box-shadow:none;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:64px;padding:64px 0 72px;margin:0 auto;color:var(--sm-ink)}
+.saas-site .sm-marketing-main .lf-home .sm-hero-copy h1{font-size:clamp(36px,4.05vw,52px);line-height:1.12;letter-spacing:-.045em;font-weight:650;max-width:13ch;color:var(--sm-ink)}
+.saas-site .sm-marketing-main .lf-home .sm-hero-copy h1 em{color:var(--sm-accent);font-style:normal}
+.saas-site .sm-marketing-main .lf-home .sm-hero-copy .sm-eyebrow{color:var(--sm-accent)}
+.saas-site .sm-marketing-main .lf-home .sm-hero-copy .sm-hero-lead{color:var(--sm-muted);font-size:17px;line-height:1.7;max-width:48ch;margin-block:24px}
+.saas-site .sm-marketing-main .lf-home .sm-hero-copy .sm-hero-disclosure{color:var(--sm-muted);font-size:13px;line-height:1.6;background:var(--sm-soft);padding:16px;border-left:3px solid var(--sm-accent);border-radius:0 10px 10px 0;max-width:55ch}
+.saas-site .sm-marketing-main .lf-home .sm-hero-copy .sm-text-link{color:var(--sm-accent)}
+.saas-site .sm-marketing-main .lf-home .sm-hero-visual{min-width:0;align-self:center;padding:0;background:none;width:100%}
+.saas-site .sm-marketing-main .lf-home .sm-visual-grid{display:none}
+.saas-site .sm-marketing-main .lf-hero-figure{margin:0;display:block}
+.saas-site .sm-marketing-main .vd-hero-photo{position:relative;border-radius:110px 22px 22px 22px;overflow:hidden;height:280px;background:var(--sm-soft);margin-left:30px}
+.saas-site .sm-marketing-main .vd-hero-photo img{width:100%;height:100%;object-fit:cover;object-position:center 36%;display:block}
+.saas-site .sm-marketing-main .vd-hero-photo>span{position:absolute;bottom:15px;left:16px;background:#142b4ae8;color:#fff;padding:8px 10px;font-size:9px;letter-spacing:.06em;border-radius:6px}
+.saas-site .sm-marketing-main .lf-product-stage{min-height:0;padding:0 28px 0 0;margin-top:-38px;position:relative}
+.saas-site .sm-marketing-main .lf-product-frame{width:100%;transform:none;background:var(--sm-surface);border-radius:16px;border:1px solid var(--sm-line);box-shadow:0 20px 42px #142b4a15;position:relative}
+.saas-site .sm-marketing-main .lf-frame-heading{padding:13px 20px;font-size:12px;background:var(--sm-soft);border-bottom:1px solid var(--sm-line)}
+.saas-site .sm-marketing-main .lf-curriculum-sheet{padding:20px}
+.saas-site .sm-marketing-main .lf-curriculum-sheet h2{font-size:22px}
+.saas-site .sm-marketing-main .lf-curriculum-sheet>p{font-size:13px}
+.saas-site .sm-marketing-main .lf-curriculum-list{gap:8px;margin-top:14px}
+.saas-site .sm-marketing-main .lf-curriculum-list li{padding:10px 12px;gap:12px;background:var(--sm-soft);border:0;border-radius:8px}
+.saas-site .sm-marketing-main .lf-curriculum-list strong{font-size:13px}
+.saas-site .sm-marketing-main .lf-curriculum-list span{font-size:12px}
+.saas-site .sm-marketing-main .lf-review-inset{position:relative;inset:auto;width:auto;margin:14px 0 0 24px;transform:none;box-shadow:none;background:var(--sm-surface);border:1px solid var(--sm-line);border-radius:12px;padding:15px;display:flex}
+.saas-site .sm-marketing-main .lf-review-inset strong{font-size:13px}
+.saas-site .sm-marketing-main .lf-review-inset p{font-size:12px}
+.saas-site .sm-marketing-main .lf-stage-line{display:none}
+.saas-site .sm-marketing-main .lf-hero-figure>figcaption{font-size:12px;color:var(--sm-muted);margin-top:14px;text-align:left}
+.saas-site .sm-marketing-main .sm-foundation-band{background:#142b4a;color:#fff;border:0;padding-block:24px}
+.saas-site .sm-marketing-main .sm-foundation-band svg{color:#83e5db}
+.saas-site .sm-marketing-main .lf-perspectives{padding-block:80px}
+.saas-site .sm-marketing-main .lf-perspective-grid{gap:28px}
+.saas-site .sm-marketing-main .lf-perspective{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;border:1px solid var(--sm-line);border-radius:20px;background:var(--sm-surface);padding:32px;min-height:280px}
+.saas-site .sm-marketing-main .lf-perspective figcaption{grid-column:1/-1}
+.saas-site .sm-marketing-main .lf-perspective h3{font-size:25px;line-height:1.2}
+.saas-site .sm-marketing-main .lf-perspective p{font-size:14px}
+.saas-site .sm-marketing-main .lf-home .lf-capabilities .sm-feature-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:1px solid var(--sm-line);border-left:1px solid var(--sm-line)}
+.saas-site .sm-marketing-main .lf-home .lf-capabilities .sm-feature-card{border:0;border-right:1px solid var(--sm-line);border-bottom:1px solid var(--sm-line);border-radius:0;box-shadow:none;background:var(--sm-surface);padding:32px}
+.saas-site .sm-marketing-main .lf-home .lf-capabilities .sm-feature-card h3{font-size:21px;margin-top:22px}
+.saas-site .sm-marketing-main .lf-home .lf-capabilities .sm-icon-tile{background:var(--sm-soft);color:var(--sm-accent);border-radius:10px}
+.saas-site .sm-marketing-main .lf-workflow-stories{display:grid;gap:48px;padding-block:64px}
+.saas-site .sm-marketing-main .sm-workflow-story{padding:36px;gap:48px;border:1px solid var(--sm-line);border-radius:22px;background:var(--sm-surface)}
+.saas-site .sm-marketing-main .sm-workflow-story:nth-child(even){background:var(--sm-soft)}
+.saas-site .sm-marketing-main .sm-workflow-ai{border-left:4px solid var(--sm-accent)}
+.saas-site .sm-marketing-main .sm-final-cta{background:#142b4a;color:#fff;padding:48px;border-radius:24px;margin-block:64px}
+.saas-site .sm-marketing-main .sm-final-cta h2{color:#fff}
+.saas-site .sm-marketing-main .sm-final-cta p,.saas-site .sm-marketing-main .sm-final-cta .sm-eyebrow{color:#cbdcf4}
+.saas-site .sm-marketing-main .sm-final-cta .sm-button-primary{background:#fff;color:#142b4a}
+.saas-site .sm-marketing-main .sm-final-cta .sm-button-secondary{background:transparent;color:#fff;border-color:#6986a6}
+.saas-site .sm-marketing-main .vd-feature-intro,.saas-site .sm-marketing-main .vd-about-intro{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:72px;max-width:none;align-items:center;padding-block:56px 64px}
+.saas-site .sm-marketing-main .vd-feature-intro h1,.saas-site .sm-marketing-main .vd-about-intro h1{font-size:clamp(34px,3.4vw,44px);letter-spacing:-.04em}
+.saas-site .sm-marketing-main .vd-capability-index{display:grid;gap:12px;border-left:1px solid var(--sm-line);padding:18px 0 18px 40px}
+.saas-site .sm-marketing-main .vd-capability-index>span{font-size:10px;letter-spacing:.12em;color:var(--sm-accent);font-weight:700;margin-top:10px}
+.saas-site .sm-marketing-main .vd-capability-index>strong{font-size:23px;letter-spacing:-.025em;font-weight:550}
+.saas-site .sm-marketing-main .vd-capability-index small{color:var(--sm-muted);font-size:12px;margin-top:16px}
+.saas-site .sm-marketing-main .lf-features-page .lf-capability-item{padding:28px;border-radius:18px}
+.saas-site .sm-marketing-main .lf-features-page .lf-feature-primary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px;padding:36px;background:var(--sm-soft)}
+.saas-site .sm-marketing-main .lf-solutions-page>.sm-page-heading{max-width:760px;margin:auto;text-align:center;padding-block:56px}
+.saas-site .sm-marketing-main .lf-audience-sections{gap:0}
+.saas-site .sm-marketing-main .lf-audience-section{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:72px;padding:56px 0;border-top:1px solid var(--sm-line);border-radius:0}
+.saas-site .sm-marketing-main .lf-audience-section:nth-child(even){background:transparent;padding:56px 0}
+.saas-site .sm-marketing-main .vd-audience-number{font-size:48px;font-weight:400;letter-spacing:-.07em;color:var(--sm-accent);display:block;margin-bottom:18px;opacity:.8}
+.saas-site .sm-marketing-main .lf-audience-illustration{background:var(--sm-soft);border:1px solid var(--sm-line);border-radius:24px;padding:28px;align-self:center;min-width:0}
+.saas-site .sm-marketing-main .lf-audience-section:nth-child(even) .lf-audience-illustration{background:var(--sm-surface)}
+.saas-site .sm-marketing-main .lf-audience-artboard{min-height:260px}
+.saas-site .sm-marketing-main .vd-centered-intro{max-width:820px;text-align:center;margin-inline:auto;padding-block:56px 40px}
+.saas-site .sm-marketing-main .sm-pricing-notice{border-radius:12px;border:1px solid var(--sm-line);border-left:4px solid var(--sm-accent);background:var(--sm-soft)}
+.saas-site .sm-marketing-main .sm-pricing-grid{gap:24px}
+.saas-site .sm-marketing-main .sm-plan-card{padding:0;overflow:hidden;border-radius:20px;box-shadow:0 12px 32px #142b4a08}
+.saas-site .sm-marketing-main .sm-plan-card>h3,.saas-site .sm-marketing-main .sm-plan-card>ul,.saas-site .sm-marketing-main .sm-plan-card>.sm-text-link{margin-inline:28px}
+.saas-site .sm-marketing-main .sm-plan-card>.sm-text-link{margin-bottom:28px}
+.saas-site .sm-marketing-main .lf-plan-heading{padding:28px;background:var(--sm-soft);min-height:230px}
+.saas-site .sm-marketing-main .lf-plan-professional .lf-plan-heading{background:#142b4a;color:#fff}
+.saas-site .sm-marketing-main .lf-plan-professional .lf-plan-heading h2{color:#fff}
+.saas-site .sm-marketing-main .lf-plan-professional .sm-plan-audience,.saas-site .sm-marketing-main .lf-plan-professional .sm-tiny-label{color:#cbdcf4}
+.saas-site .sm-marketing-main .sm-plan-availability{padding:24px 28px;border-block:1px solid var(--sm-line);margin:0 0 26px;font-size:21px}
+.saas-site .sm-marketing-main .sm-plan-availability span{font-size:12px}
+.saas-site .sm-marketing-main .vd-brand-statement{background:#142b4a;color:#fff;padding:40px;border-radius:18px 70px 18px 18px;position:relative;overflow:hidden}
+.saas-site .sm-marketing-main .vd-brand-statement>span{font-size:10px;letter-spacing:.15em;color:#b4c4d9}
+.saas-site .sm-marketing-main .vd-brand-statement strong{display:block;font-size:clamp(36px,4vw,52px);font-weight:500;line-height:1.05;letter-spacing:-.045em;margin-block:40px}
+.saas-site .sm-marketing-main .vd-brand-statement strong span{color:#83e5db}
+.saas-site .sm-marketing-main .vd-brand-statement i{height:6px;background:#83e5db;display:block;width:60px;border-radius:3px}
+.saas-site .sm-marketing-main .lf-about-foundation{padding-block:48px;border-block:1px solid var(--sm-line)}
+.saas-site .sm-marketing-main .lf-principles{grid-template-columns:minmax(0,1fr);gap:0}
+.saas-site .sm-marketing-main .lf-principles li{display:grid;grid-template-columns:48px minmax(0,1fr);padding:28px 0;border-bottom:1px solid var(--sm-line);border-radius:0;background:transparent}
+.saas-site .sm-marketing-main .lf-principles h3{font-size:23px}
+.saas-site .sm-marketing-main .lf-principles p{max-width:65ch}
+.saas-site .sm-marketing-main .lf-contact-layout{grid-template-columns:minmax(0,1fr);gap:28px}
+.saas-site .sm-marketing-main .lf-contact-notice{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);column-gap:56px;padding:44px;border-radius:22px}
+.saas-site .sm-marketing-main .lf-contact-notice>.sm-planned-label,.saas-site .sm-marketing-main .lf-contact-notice>h2,.saas-site .sm-marketing-main .lf-contact-notice>p,.saas-site .sm-marketing-main .lf-contact-notice>.sm-text-link{grid-column:1}
+.saas-site .sm-marketing-main .lf-contact-notice>.lf-contact-path{grid-column:2;grid-row:1/5;align-self:center;min-width:0}
+.saas-site .sm-marketing-main .lf-contact-destinations{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.saas-site .sm-marketing-main .lf-contact-destinations article{display:flex;flex-direction:column;align-items:start;gap:20px;padding:28px}
+.saas-site[data-marketing-motion] .lf-header{background:var(--sm-surface);border-bottom:1px solid var(--sm-line);box-shadow:0 3px 18px #142b4a05}
+.saas-site[data-marketing-motion] .lf-footer{background:#142b4a;color:#edf3fc;margin-top:64px}
+.saas-site[data-marketing-motion] .lf-footer p,.saas-site[data-marketing-motion] .lf-footer a,.saas-site[data-marketing-motion] .lf-footer .sm-footer-bottom,.saas-site[data-marketing-motion] .lf-footer .sm-status{color:#cbdcf4}
+.saas-site[data-marketing-motion] .lf-footer .brand,.saas-site[data-marketing-motion] .lf-footer h2{color:#fff}
+.saas-site[data-marketing-motion] .lf-footer a:focus-visible{outline-color:#9bbdff}
+.saas-site[data-marketing-motion] .lf-footer .sm-footer-bottom{border-color:#415773}
+@media(max-width:1100px){
+.saas-site .sm-marketing-main .lf-home .sm-hero{gap:40px;padding:48px 0;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.saas-site .sm-marketing-main .lf-home .sm-hero-visual{width:100%}
+.saas-site .sm-marketing-main .lf-home .sm-hero-copy h1{max-width:13ch}
+.saas-site .sm-marketing-main .lf-perspective-grid{grid-template-columns:minmax(0,1fr)}
+.saas-site .sm-marketing-main .vd-feature-intro,.saas-site .sm-marketing-main .vd-about-intro{gap:36px}
+.saas-site .sm-marketing-main .lf-audience-section{gap:36px}
+}
+@media(max-width:767px){
+.saas-site .sm-marketing-main .lf-home .sm-hero{grid-template-columns:minmax(0,1fr);padding:36px 0 48px;margin:0 auto;gap:36px}
+.saas-site .sm-marketing-main .lf-home .sm-hero-copy h1{font-size:36px;max-width:22ch}
+.saas-site .sm-marketing-main .lf-home .sm-hero-visual{width:min(100%,520px)}
+.saas-site .sm-marketing-main .lf-home .lf-capabilities .sm-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.saas-site .sm-marketing-main .lf-perspectives{padding-block:48px}
+.saas-site .sm-marketing-main .sm-workflow-story{padding:24px;gap:28px}
+.saas-site .sm-marketing-main .vd-feature-intro,.saas-site .sm-marketing-main .vd-about-intro,.saas-site .sm-marketing-main .lf-features-page .lf-feature-primary,.saas-site .sm-marketing-main .lf-audience-section{grid-template-columns:minmax(0,1fr);gap:28px}
+.saas-site .sm-marketing-main .vd-capability-index{border-left:0;border-top:1px solid var(--sm-line);padding:24px 0}
+.saas-site .sm-marketing-main .lf-contact-destinations{grid-template-columns:minmax(0,1fr)}
+.saas-site .sm-marketing-main .lf-contact-notice{display:block;padding:28px}
+.saas-site .sm-marketing-main .lf-contact-path{margin-block:24px}
+.saas-site .sm-marketing-main .sm-final-cta{padding:28px;margin-block:40px}
+.saas-site .sm-marketing-main .lf-audience-section:nth-child(even){padding-block:40px}
+.saas-site .sm-marketing-main .lf-audience-section:nth-child(even) .lf-audience-copy{order:0}
+.saas-site .sm-marketing-main .lf-audience-artboard{min-height:190px}
+.saas-site .sm-marketing-main .vd-centered-intro{padding-block:36px}
+}
+@media(max-width:480px){
+.saas-site .sm-marketing-main .lf-home .lf-capabilities .sm-feature-grid{grid-template-columns:minmax(0,1fr)}
+.saas-site .sm-marketing-main .lf-perspective{grid-template-columns:minmax(0,1fr);padding:24px}
+.saas-site .sm-marketing-main .lf-perspective figcaption{grid-column:auto}
+.saas-site .sm-marketing-main .vd-hero-photo{margin-left:16px;height:220px;border-top-left-radius:70px}
+.saas-site .sm-marketing-main .lf-product-stage{padding-right:12px}
+.saas-site .sm-marketing-main .lf-review-inset{margin-left:0}
+.saas-site .sm-marketing-main .lf-home .sm-hero-copy h1{font-size:34px}
+.saas-site .sm-marketing-main .lf-home .sm-hero-copy .sm-actions{align-items:stretch;flex-direction:column}
+.saas-site .sm-marketing-main .lf-audience-section,.saas-site .sm-marketing-main .lf-audience-section:nth-child(even){padding:32px 0}
+.saas-site .sm-marketing-main .vd-brand-statement{padding:28px}
+}
+@media(prefers-reduced-motion:reduce){.saas-site .sm-marketing-main .vd-hero-photo,.saas-site .sm-marketing-main .lf-product-frame{animation:none!important;transition:none!important}}
+
+.saas-site .sm-marketing-main .lf-home .sm-hero .lf-hero-figure>figcaption{color:var(--sm-muted)}
+.saas-site .sm-marketing-main .lf-home .sm-hero-copy .sm-hero-disclosure{border-top:0}
+.saas-site .sm-marketing-main .lf-home .sm-hero-copy :is(a,button):focus-visible{outline-color:var(--sm-focus)}
+.saas-site .sm-marketing-main .sm-final-cta :is(a,button):focus-visible{outline-color:#9bbdff}
+
+/* Higher-specificity legacy pricing rules retain their contracts, with the new composition. */
+.saas-site .sm-marketing-main .lf-pricing-page .sm-plan-card{padding:0;border-radius:20px;overflow:hidden;box-shadow:0 12px 32px #142b4a08}
+.saas-site .sm-marketing-main .lf-pricing-page .lf-plan-heading{margin:0;padding:28px;border-radius:0}
+.saas-site .sm-marketing-main .lf-pricing-page .sm-plan-availability{padding:24px 28px;margin:0 0 26px;font-size:21px}
+.saas-site .sm-marketing-main .lf-pricing-page .sm-plan-availability span{font-size:12px}
+.saas-site .sm-marketing-main .lf-pricing-page .sm-plan-card h2{font-size:26px}
+.saas-site .sm-marketing-main .lf-plan-professional .lf-tier-mark>i{background:#9bbdff}
+.saas-site .sm-marketing-main .lf-plan-enterprise .lf-plan-heading{background:var(--sm-soft)}
+.saas-site .sm-marketing-main .lf-plan-enterprise .lf-plan-heading h2{color:var(--sm-ink)}
+.saas-site .sm-marketing-main .lf-plan-enterprise .lf-plan-heading p,.saas-site .sm-marketing-main .lf-plan-enterprise .lf-plan-heading .sm-tiny-label{color:var(--sm-muted)}
+.course-art.course-cover:after{display:none}
+
+/* Interactive landing experience: scoped to the actual homepage, not account pages. */
+.saas-site .sm-marketing-main .nx-landing{--nx-navy:#142b4a;--nx-teal:#08766d;--nx-shadow:0 22px 60px #142b4a14;color:var(--sm-ink)}
+[data-theme="dark"] .saas-site .sm-marketing-main .nx-landing{--nx-teal:#83e5db;--nx-shadow:0 22px 60px #0004}
+.nx-landing :is(.nx-hero,.nx-role-layout,.nx-feature-panel,.nx-journey-panel,.nx-workspace-body)>*{min-width:0}
+.saas-site .sm-marketing-main .nx-landing .nx-hero{display:grid;grid-template-columns:minmax(0,.88fr) minmax(0,1.25fr);gap:48px;align-items:center;padding-block:64px 72px;position:relative;isolation:isolate}
+.nx-hero:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 85% 30%,color-mix(in srgb,var(--sm-accent) 9%,transparent),transparent 60%)}
+.saas-site .sm-marketing-main .nx-landing .nx-hero h1{font-size:clamp(36px,3.8vw,52px);line-height:1.13;letter-spacing:-.048em;font-weight:650;max-width:15ch;margin:22px 0;color:var(--sm-ink)}
+.nx-landing .nx-hero h1 em{color:var(--sm-accent);font-style:normal}
+.nx-landing .nx-hero .sm-eyebrow{font-size:11px;letter-spacing:.09em;color:var(--sm-accent)}
+.nx-landing .nx-hero .sm-hero-lead{font-size:17px;line-height:1.75;color:var(--sm-muted);max-width:46ch}
+.nx-landing .nx-hero .sm-actions{gap:20px;flex-wrap:wrap;margin-block:28px}
+.nx-landing .nx-hero .sm-hero-disclosure{border-top:1px solid var(--sm-line);padding-top:20px;font-size:12px;line-height:1.7;color:var(--sm-muted);max-width:55ch}
+.nx-landing .nx-hero .sm-status-dot{background:var(--nx-teal)}
+.nx-hero-visual{position:relative;min-width:0}
+.nx-hero-product{margin:0;position:relative}
+.nx-hero-product>figcaption{font-size:11px;line-height:1.6;margin-top:16px;color:var(--sm-muted);text-align:center}
+.nx-view-picker{display:flex;flex-wrap:wrap;gap:6px;padding:6px;background:var(--sm-surface);border:1px solid var(--sm-line);border-radius:13px;width:fit-content;max-width:100%;margin-bottom:18px}
+.nx-view-picker button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:9px 12px;color:var(--sm-muted);background:transparent;border:1px solid transparent;border-radius:9px;font:inherit;font-size:12px;cursor:pointer;transition:background-color .18s,color .18s}
+.nx-view-picker button[aria-pressed="true"]{background:var(--sm-primary);color:var(--sm-button-ink);font-weight:650}
+.nx-selected-mark{width:10px;display:inline-block;font-weight:700}
+.nx-view-picker button:hover:not([aria-pressed="true"]){background:var(--sm-soft);color:var(--sm-ink)}
+.nx-hero-product>.nx-view-picker{margin-inline:auto}
+.nx-workspace-preview{border:1px solid var(--sm-control-line,var(--sm-line));border-radius:16px;overflow:hidden;background:var(--sm-surface);box-shadow:var(--nx-shadow);min-width:0;text-align:left}
+.nx-window-bar{display:flex;gap:12px;align-items:center;padding:13px 16px;border-bottom:1px solid var(--sm-line);font-size:10px;color:var(--sm-muted);background:var(--sm-surface);flex-wrap:wrap}
+.nx-window-dots{display:flex;gap:4px;flex-shrink:0}.nx-window-dots i{width:5px;height:5px;background:var(--sm-control-line,#7c8da5);border-radius:50%}
+.nx-preview-tag{margin-left:auto;border:1px solid var(--sm-line);border-radius:5px;padding:4px 6px;font-size:9px}
+.nx-workspace-body{display:grid;grid-template-columns:118px minmax(0,1fr);min-height:355px}
+.nx-preview-sidebar{background:#142b4a;color:#d6e4f4;padding:20px 12px;display:flex;flex-direction:column;gap:25px}
+.nx-preview-brand{display:flex;align-items:center;gap:7px;color:#fff;font-size:15px}.nx-preview-brand svg{color:#83e5db;flex-shrink:0}
+.nx-sidebar-kicker{font-size:7px;line-height:1.6;letter-spacing:.12em;color:#b4c4d9}
+.nx-preview-sidebar ul{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.nx-preview-sidebar li{font-size:9px;line-height:1.5;padding:9px 7px;border-radius:6px;display:flex;gap:6px}
+.nx-preview-sidebar li[data-selected="true"]{background:#fff;color:#142b4a;font-weight:650}
+.nx-preview-person{display:flex;align-items:center;gap:7px;margin-top:auto;font-size:9px;line-height:1.5}
+.nx-preview-person>span{background:#315b83;width:25px;height:25px;display:grid;place-items:center;border-radius:8px;flex-shrink:0;color:#fff}
+.nx-preview-person small{display:block;color:#b4c4d9;font-size:8px}
+.nx-preview-content{padding:24px 20px;background:var(--sm-bg);min-width:0}
+.nx-preview-heading .nx-mini-label{font-size:8px}
+.nx-landing .nx-preview-heading h3{font-size:22px;font-weight:600;letter-spacing:-.04em;line-height:1.25;margin-block:9px}
+.nx-preview-heading p{font-size:11px;color:var(--sm-muted);line-height:1.6;margin-bottom:20px}
+.nx-mini-label{display:block;font-size:10px;font-weight:650;letter-spacing:.1em;line-height:1.6;color:var(--nx-teal)}
+.nx-preview-courses{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.nx-course-tile{border:1px solid var(--sm-line);border-radius:11px;background:var(--sm-surface);overflow:hidden;min-width:0}
+.nx-course-picture{height:104px;position:relative;background:#142b4a;overflow:hidden}
+.nx-course-picture img{height:100%;width:100%;object-fit:cover;object-position:center 40%;display:block}
+.nx-image-label{position:absolute;bottom:8px;left:8px;background:#142b4aeb;color:#fff;font-size:8px;border-radius:4px;padding:4px 6px}
+.nx-code-picture{display:grid;place-content:center;justify-items:center;gap:8px;background:linear-gradient(130deg,#142b4a,#185b65);color:#83e5db}
+.nx-code-picture>span:not(.nx-image-label){font-size:8px;letter-spacing:.1em;color:#fff}
+.nx-course-info{padding:14px}
+.nx-course-info .nx-mini-label{font-size:7px}
+.nx-landing .nx-course-info h4{font-size:13px;line-height:1.4;letter-spacing:-.015em;font-weight:650;margin:7px 0}
+.nx-course-info p{font-size:9px;color:var(--sm-muted);line-height:1.5;margin:0 0 14px}
+.nx-progress-caption{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:8px;color:var(--sm-muted);margin-bottom:8px}
+.nx-landing progress{display:block;width:100%;height:5px;border:0;border-radius:6px;overflow:hidden;accent-color:var(--nx-teal)}
+.nx-landing progress::-webkit-progress-bar{background:var(--sm-line);border-radius:6px}
+.nx-landing progress::-webkit-progress-value{background:var(--nx-teal);border-radius:6px}
+.nx-landing progress::-moz-progress-bar{background:var(--nx-teal)}
+.nx-activity-strip{display:flex;align-items:center;gap:10px;margin-top:16px;padding:14px 12px;background:var(--sm-surface);border:1px solid var(--sm-line);border-radius:10px;min-width:0}
+.nx-activity-strip>svg{color:var(--sm-accent);flex-shrink:0}
+.nx-activity-strip strong{display:block;font-size:10px;font-weight:650}
+.nx-activity-strip span{display:block;font-size:8px;line-height:1.5;color:var(--sm-muted);margin-top:5px}
+.nx-spark-bars{height:45px;min-width:62px;display:flex;align-items:end;justify-content:space-between;gap:4px;margin-left:auto}
+.nx-spark-bars i{flex:1;max-width:12px;min-width:4px;background:var(--sm-accent);border-radius:3px 3px 0 0;opacity:.75}
+.nx-spark-bars i:nth-child(3n){background:var(--nx-teal)}
+.nx-preview-disclosure{font-size:9px!important;color:var(--sm-muted);background:var(--sm-surface);padding:12px 16px;margin:0!important;border-top:1px solid var(--sm-line);line-height:1.6}
+.nx-editor-layout{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:14px}
+.nx-editor-cover{background:#142b4a;color:#fff;padding:22px 15px;border-radius:11px;display:flex;flex-direction:column;justify-content:center;align-items:start;gap:13px;min-width:0}
+.nx-editor-cover>svg{color:#83e5db}.nx-editor-cover>span{font-size:7px;letter-spacing:.08em}.nx-editor-cover>strong{font-size:20px;line-height:1.2;letter-spacing:-.035em}.nx-editor-cover>small{font-size:9px;color:#cbdcf4}
+.nx-lesson-list{padding:18px 14px;border:1px solid var(--sm-line);background:var(--sm-surface);border-radius:11px;min-width:0}
+.nx-landing .nx-lesson-list h4{font-size:14px;line-height:1.4;margin:0 0 20px;font-weight:600}
+.nx-lesson-list>div{display:flex;align-items:center;gap:9px;padding:13px 0;border-top:1px solid var(--sm-line);font-size:10px;line-height:1.5}
+.nx-lesson-list>div>span{font-size:9px;color:var(--sm-muted)}.nx-lesson-list>div>strong{font-weight:500;flex:1}.nx-lesson-list>div>svg{flex-shrink:0;color:var(--nx-teal)}
+.nx-review-note{padding:15px 0 0;display:flex;gap:10px;font-size:11px;line-height:1.6;color:var(--sm-muted)}
+.nx-review-note svg{color:var(--nx-teal);flex-shrink:0}
+.nx-admin-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.nx-admin-summary>div{background:var(--sm-surface);border:1px solid var(--sm-line);padding:16px 10px;border-radius:10px;min-width:0}
+.nx-admin-summary svg{color:var(--sm-accent);margin-bottom:15px}.nx-admin-summary strong{display:block;font-size:12px}.nx-admin-summary span{display:block;font-size:9px;line-height:1.5;color:var(--sm-muted);margin-top:5px}
+.nx-review-table{background:var(--sm-surface);border:1px solid var(--sm-line);border-radius:11px;margin-top:18px;padding:0 14px}
+.nx-review-table>div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--sm-line);font-size:10px;flex-wrap:wrap}
+.nx-review-table>div:last-child{border:0}.nx-review-table>div:first-child>span{color:var(--sm-muted);font-size:9px}
+.nx-state-label{background:var(--sm-soft);color:var(--sm-accent);padding:5px 7px;border-radius:5px;font-size:9px}
+.nx-section{padding-block:80px}
+.nx-section-heading{max-width:700px;margin-bottom:32px}
+.saas-site .sm-marketing-main .nx-landing .nx-section-heading h2{font-size:clamp(28px,3.3vw,42px);line-height:1.14;letter-spacing:-.04em;margin:16px 0 20px;font-weight:600}
+.nx-section-heading>p{font-size:16px;line-height:1.75;color:var(--sm-muted);max-width:58ch}
+.nx-role-layout{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.4fr);gap:56px;align-items:center;margin-top:28px}
+.nx-role-story{padding-block:16px}
+.nx-landing .nx-role-story h3,.nx-landing .nx-feature-panel h3,.nx-landing .nx-journey-copy h3{font-size:30px;line-height:1.2;font-weight:550;letter-spacing:-.035em;margin:18px 0}
+.nx-role-story>p,.nx-feature-panel>div>p,.nx-journey-copy>p{color:var(--sm-muted);font-size:15px;line-height:1.75}
+.nx-role-story ul,.nx-feature-panel ul{list-style:none;display:grid;gap:15px;margin:24px 0;padding:0}
+.nx-role-story li,.nx-feature-panel li{display:flex;gap:11px;align-items:start;font-size:14px;line-height:1.65}
+.nx-role-story li svg,.nx-feature-panel li svg{flex-shrink:0;color:var(--nx-teal);margin-top:3px}
+.nx-role-story .nx-role-status,.nx-selection-status{display:block;font-size:11px!important;color:var(--sm-muted);margin-top:20px;line-height:1.65}
+.nx-feature-section{background:var(--sm-soft);border-block:1px solid var(--sm-line)}
+.nx-feature-picker{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:32px}
+.nx-feature-picker button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;padding:18px 20px;min-height:62px;font:inherit;font-size:14px;font-weight:550;border:1px solid var(--sm-control-line,var(--sm-line));border-radius:12px;background:var(--sm-surface);color:var(--sm-ink);cursor:pointer}
+.nx-feature-picker button svg{flex-shrink:0}
+.nx-feature-picker button[aria-pressed="true"]{background:var(--sm-primary);color:var(--sm-button-ink);border-color:var(--sm-primary);box-shadow:inset 0 -4px #142b4a40}
+.nx-feature-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:72px;align-items:center;padding:40px;background:var(--sm-surface);border:1px solid var(--sm-line);border-radius:22px}
+.nx-feature-visual{margin:0;border:1px solid var(--sm-line);border-radius:16px;padding:24px;background:var(--sm-bg);min-width:0}
+.nx-visual-caption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-bottom:24px}
+.nx-visual-caption>span:last-child{color:var(--sm-muted);font-size:10px}
+.nx-feature-visual figcaption{color:var(--sm-muted);font-size:11px;line-height:1.6;margin-top:18px}
+.nx-feature-visual .nx-course-picture{height:180px}.nx-feature-visual .nx-course-info h4{font-size:20px}.nx-feature-visual .nx-course-info p{font-size:12px}.nx-feature-visual .nx-course-info .nx-mini-label{font-size:9px}.nx-feature-visual .nx-progress-caption{font-size:11px}
+.nx-analytics-illustration,.nx-outline-illustration{background:var(--sm-surface);border:1px solid var(--sm-line);border-radius:12px;padding:24px}
+.nx-analytics-illustration>svg,.nx-outline-illustration>svg{color:var(--nx-teal)}
+.nx-landing :is(.nx-analytics-illustration,.nx-outline-illustration) h4{font-size:22px;line-height:1.3;letter-spacing:-.025em;margin:18px 0 24px;font-weight:550}
+.nx-analytics-illustration .nx-spark-bars{height:120px;gap:12px;margin:20px 0;border-bottom:1px solid var(--sm-line)}
+.nx-analytics-illustration .nx-spark-bars i{max-width:32px}
+.nx-analytics-illustration>p{font-size:11px;line-height:1.6;color:var(--sm-muted)}
+.nx-outline-illustration>div{display:flex;gap:12px;align-items:center;padding:16px 0;border-top:1px solid var(--sm-line);font-size:13px}
+.nx-outline-illustration>div>span{color:var(--sm-muted);font-size:10px}.nx-outline-illustration>div>strong{flex:1;font-weight:500}.nx-outline-illustration>div>svg{color:var(--nx-teal);flex-shrink:0}
+.nx-journey-picker{list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;padding:0;margin:32px 0 24px}
+.nx-journey-picker button{width:100%;height:100%;display:flex;gap:12px;align-items:center;padding:20px 16px;min-height:90px;text-align:left;font:inherit;font-size:13px;font-weight:550;line-height:1.6;background:var(--sm-surface);color:var(--sm-ink);border:1px solid var(--sm-control-line,var(--sm-line));border-radius:12px;cursor:pointer}
+.nx-step-number{font-size:22px;color:var(--sm-accent);letter-spacing:-.05em;flex-shrink:0}.nx-journey-picker button>svg{margin-left:auto;flex-shrink:0}
+.nx-journey-picker button[aria-pressed="true"]{background:#142b4a;color:#fff;border-color:#142b4a}
+.nx-journey-picker button[aria-pressed="true"] .nx-step-number{color:#83e5db}
+.nx-journey-panel{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:72px;padding:40px;border-radius:22px;background:var(--sm-soft);border:1px solid var(--sm-line);align-items:center}
+.nx-journey-detail{border-left:2px solid var(--sm-control-line,var(--sm-line));padding-left:16px;font-size:13px!important;margin-block:20px}
+.nx-journey-art{background:var(--sm-surface);border:1px solid var(--sm-line);border-radius:16px;padding:24px;min-width:0}
+.nx-journey-art>.nx-mini-label{margin-bottom:20px}.nx-journey-art>small{display:block;font-size:11px;color:var(--sm-muted);margin-top:18px}
+.nx-journey-art .nx-course-picture{height:150px}
+.nx-enrollment-illustration,.nx-completion-illustration{padding:24px 0}
+.nx-enrollment-illustration>svg,.nx-completion-illustration>svg{color:var(--nx-teal)}
+.nx-landing :is(.nx-enrollment-illustration,.nx-completion-illustration) h4{font-size:24px;font-weight:550;line-height:1.3;letter-spacing:-.035em;margin:20px 0}
+.nx-enrollment-illustration p,.nx-completion-illustration p{color:var(--sm-muted);font-size:14px;line-height:1.7}
+.nx-enrollment-illustration>span{display:block;font-size:11px;color:var(--sm-muted);border-top:1px solid var(--sm-line);padding-top:16px;margin-top:20px}
+.nx-completion-illustration progress{height:9px;margin-bottom:18px}
+.saas-site .sm-marketing-main .nx-landing .lf-capabilities .sm-feature-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-left:1px solid var(--sm-line);border-top:1px solid var(--sm-line)}
+.saas-site .sm-marketing-main .nx-landing .lf-capabilities .sm-feature-card{border:0;border-right:1px solid var(--sm-line);border-bottom:1px solid var(--sm-line);border-radius:0;box-shadow:none;padding:30px}
+.saas-site .sm-marketing-main .nx-landing .lf-capabilities .sm-feature-card:first-child{grid-column:span 2;background:var(--sm-soft)}
+.saas-site .sm-marketing-main .nx-landing .lf-capabilities .sm-feature-card:last-child{grid-column:span 2}
+.nx-landing .lf-path-section{padding-top:40px}
+.nx-landing .sm-faq-section{border-top:1px solid var(--sm-line);padding-top:64px}
+.nx-landing :is(button,a):focus-visible{outline:3px solid var(--sm-focus);outline-offset:4px}
+.nx-workspace-preview :is(button,a):focus-visible{outline-offset:-4px}
+.nx-landing button:active{transform:translateY(1px)}
+@keyframes nx-content-in{from{opacity:.7;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:no-preference){.nx-preview-content,.nx-role-story,.nx-feature-panel,.nx-journey-panel{animation:nx-content-in 220ms ease-out}.nx-hero-copy{animation:nx-content-in .45s ease-out}.nx-hero-product{animation:nx-content-in .5s ease-out}.nx-course-picture img{transition:transform .25s ease-out}}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.nx-course-tile:hover .nx-course-picture img{transform:scale(1.035)}}
+@media(max-width:1100px){
+.saas-site .sm-marketing-main .nx-landing .nx-hero{grid-template-columns:minmax(0,1fr);gap:40px;padding-block:44px}
+.saas-site .sm-marketing-main .nx-landing .nx-hero h1{max-width:22ch;font-size:48px}
+.nx-hero-copy{max-width:760px}.nx-hero-visual{width:min(100%,780px);justify-self:center}
+.nx-role-layout{grid-template-columns:minmax(0,1fr);gap:28px}.nx-role-story{max-width:700px}
+.nx-feature-panel,.nx-journey-panel{gap:32px;padding:28px}
+.nx-feature-picker,.nx-journey-picker{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:767px){
+.nx-section{padding-block:48px}
+.saas-site .sm-marketing-main .nx-landing .nx-hero h1{font-size:38px}
+.nx-feature-panel,.nx-journey-panel{grid-template-columns:minmax(0,1fr);padding:24px;gap:28px}
+.nx-landing .nx-role-story h3,.nx-landing .nx-feature-panel h3,.nx-landing .nx-journey-copy h3{font-size:27px}
+.nx-view-picker{width:100%}.nx-view-picker button{flex:1;padding-inline:8px}
+.nx-workspace-body{grid-template-columns:100px minmax(0,1fr)}
+.nx-preview-sidebar{padding:18px 9px}.nx-preview-content{padding:20px 14px}
+.saas-site .sm-marketing-main .nx-landing .lf-capabilities .sm-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.nx-feature-picker button{padding:14px;font-size:13px}
+}
+@media(max-width:520px){
+.nx-workspace-body{grid-template-columns:minmax(0,1fr)}
+.nx-preview-sidebar{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px}
+.nx-preview-sidebar ul,.nx-sidebar-kicker{display:none}
+.nx-preview-person{margin:0}.nx-preview-person>div{font-size:8px}
+.nx-preview-brand{font-size:14px}
+.nx-window-bar{padding:10px 12px;font-size:9px;gap:8px}.nx-window-dots{display:none}
+.nx-preview-tag{font-size:8px}
+.nx-preview-courses{grid-template-columns:minmax(0,1fr)}.nx-course-picture{height:130px}
+.nx-course-info{padding:16px}.nx-landing .nx-course-info h4{font-size:16px}.nx-course-info p{font-size:11px}.nx-course-info .nx-mini-label{font-size:9px}.nx-progress-caption{font-size:10px}
+.nx-activity-strip{flex-wrap:wrap}.nx-activity-strip .nx-spark-bars{height:30px;flex-basis:100%;max-width:none;margin:8px 0 0}
+.nx-activity-strip strong{font-size:12px}.nx-activity-strip span{font-size:10px}
+.nx-editor-layout{grid-template-columns:minmax(0,1fr)}.nx-editor-cover{padding:20px;gap:10px}
+.nx-editor-cover>span{font-size:9px}.nx-editor-cover>strong{font-size:22px}
+.nx-admin-summary{grid-template-columns:minmax(0,1fr)}.nx-admin-summary>div{display:grid;grid-template-columns:30px minmax(0,1fr);column-gap:10px}.nx-admin-summary svg{grid-row:1/3;margin:0}.nx-admin-summary span{grid-column:2}
+.nx-lesson-list>div{font-size:12px}
+.nx-feature-picker,.nx-journey-picker{gap:10px}
+.nx-journey-picker button{flex-wrap:wrap;padding:16px 12px;gap:8px;font-size:12px}.nx-journey-picker button>span:nth-child(2){flex-basis:100%;order:2}.nx-journey-picker button>svg{width:14px}
+.nx-feature-panel,.nx-journey-panel,.nx-feature-visual,.nx-journey-art{padding:20px;border-radius:16px}
+.saas-site .sm-marketing-main .nx-landing .lf-capabilities .sm-feature-grid{grid-template-columns:minmax(0,1fr)}
+.saas-site .sm-marketing-main .nx-landing .lf-capabilities .sm-feature-card:first-child,.saas-site .sm-marketing-main .nx-landing .lf-capabilities .sm-feature-card:last-child{grid-column:auto}
+.nx-landing .nx-hero .sm-actions{align-items:stretch;flex-direction:column;gap:14px}.nx-landing .nx-hero .sm-actions>a{justify-content:center}
+.nx-landing .nx-hero .sm-hero-lead{font-size:16px}
+}
+@media(max-width:374px){
+.saas-site .sm-marketing-main .nx-landing .nx-hero h1{font-size:34px}
+.nx-view-picker{gap:3px;padding:4px}.nx-view-picker button{font-size:11px;padding:10px 6px;gap:5px}.nx-selected-mark{width:7px}
+.nx-view-picker button svg{width:13px}
+.nx-feature-picker{grid-template-columns:minmax(0,1fr)}.nx-feature-picker button{min-height:48px}
+}
+@media(prefers-reduced-motion:reduce){.nx-landing *,.nx-landing *:before,.nx-landing *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.nx-landing button:active{transform:none}}
+
+/* Expanded local demo navigation and course discovery. */
+.nx-demo-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:18px}
+.nx-demo-toolbar .nx-view-picker{margin:0}
+.nx-demo-reset{min-height:44px;border:1px solid var(--sm-control-line,var(--sm-line));border-radius:9px;background:var(--sm-surface);color:var(--sm-ink);padding:10px 13px;font:inherit;font-size:12px;cursor:pointer}
+.nx-preview-sidebar li{padding:0}
+.nx-preview-sidebar li button{width:100%;display:flex;gap:7px;align-items:start;text-align:left;min-height:44px;background:transparent;color:inherit;border:0;padding:10px 7px;font:inherit;font-size:10px;line-height:1.5;border-radius:6px;cursor:pointer}
+.nx-preview-sidebar li button:focus-visible{outline-color:#9bbdff;outline-offset:2px}
+.nx-preview-sidebar li[data-selected="true"] button:focus-visible{outline-color:#142b4a;outline-offset:-3px}
+.nx-demo-subview{display:grid;gap:16px}
+.nx-demo-subview>h4{font-size:21px;line-height:1.3;font-weight:550}
+.nx-demo-progress{padding:16px;background:var(--sm-surface);border:1px solid var(--sm-line);border-radius:10px;display:grid;gap:12px;font-size:12px}
+.nx-demo-note{font-size:11px;line-height:1.6;color:var(--sm-muted)}
+.nx-demo-options{display:flex;flex-wrap:wrap;gap:6px}
+.nx-demo-options button{font:inherit;text-transform:capitalize;font-size:11px;min-height:40px;border:1px solid var(--sm-control-line,var(--sm-line));border-radius:8px;background:var(--sm-surface);color:var(--sm-ink);padding:8px 10px;cursor:pointer}
+.nx-demo-options button[aria-pressed="true"]{background:var(--sm-primary);color:var(--sm-button-ink)}
+.nx-demo-field{display:grid;gap:8px;font-size:12px;color:var(--sm-ink)}
+.nx-demo-field select{width:100%;min-width:0;min-height:44px;background:var(--sm-surface);color:var(--sm-ink);border:1px solid var(--sm-control-line,var(--sm-line));border-radius:8px;padding:10px;font:inherit}
+.nx-demo-upcoming{display:flex;gap:9px;margin-top:12px;border:1px solid var(--sm-line);background:var(--sm-surface);padding:13px;border-radius:10px;font-size:10px}
+.nx-demo-upcoming>svg{flex-shrink:0;color:var(--nx-teal)}
+.nx-demo-upcoming span,.nx-demo-upcoming small{display:block;font-size:9px;line-height:1.6;margin-top:4px;color:var(--sm-muted)}
+.nx-assessment-illustration,.nx-certificate-illustration{padding:24px;border:1px solid var(--sm-line);border-radius:12px;background:var(--sm-surface)}
+.nx-assessment-illustration>svg,.nx-certificate-illustration>svg{color:var(--nx-teal)}
+.nx-assessment-illustration h4,.nx-certificate-illustration h4{font-size:24px;font-weight:550;line-height:1.3;letter-spacing:-.035em;margin:20px 0}
+.nx-assessment-illustration ol{padding-left:20px;display:grid;gap:16px;font-size:14px;margin-block:24px}
+.nx-assessment-illustration>p,.nx-certificate-illustration>p{font-size:13px;color:var(--sm-muted);line-height:1.7}
+.nx-certificate-illustration>span{display:block;font-size:9px;letter-spacing:.1em;margin-top:20px;color:var(--sm-muted)}
+.nx-certificate-illustration{border:1px solid var(--sm-control-line,var(--sm-line));box-shadow:inset 0 0 0 6px var(--sm-soft);text-align:center}
+.nx-certificate-illustration .sm-text-link{margin-top:18px;justify-content:center;font-size:13px}
+.nx-journey-navigation{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:24px}
+.nx-journey-navigation>span{font-size:12px;color:var(--sm-muted)}
+.nx-landing button:disabled{cursor:not-allowed;opacity:.55;transform:none;box-shadow:none}
+.nx-discovery-heading{display:flex;align-items:end;justify-content:space-between;gap:32px;margin-bottom:28px}
+.nx-discovery-heading .nx-section-heading{margin:0}
+.nx-discovery-heading>.sm-button{flex-shrink:0}
+.nx-gallery-disclosure{display:flex;gap:14px;padding:20px 24px;background:var(--sm-soft);border:1px solid var(--sm-line);border-radius:12px;margin-bottom:24px}
+.nx-gallery-disclosure>svg{color:var(--nx-teal);flex-shrink:0;margin-top:3px}
+.nx-gallery-disclosure p{font-size:13px;line-height:1.75;color:var(--sm-muted);margin:0}
+.nx-gallery-disclosure strong{color:var(--sm-ink)}
+.nx-discovery-controls{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) auto;gap:16px;align-items:end}
+.nx-discovery-controls label{display:grid;gap:9px;font-size:13px;font-weight:550}
+.nx-discovery-controls :is(input,select){width:100%;min-width:0;min-height:48px;padding:12px 14px;border:1px solid var(--sm-control-line,var(--sm-line));border-radius:9px;background:var(--sm-surface);color:var(--sm-ink);font:inherit;font-weight:400}
+.nx-discovery-count{font-size:12px;color:var(--sm-muted);margin:20px 0}
+.nx-discovery-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.nx-discovery-card{border:1px solid var(--sm-line);border-radius:16px;overflow:hidden;background:var(--sm-surface);min-width:0;display:flex;flex-direction:column}
+.nx-discovery-cover{height:165px;position:relative;isolation:isolate;background:#142b4a;overflow:hidden;display:grid;place-content:center;justify-items:center;gap:15px;color:#83e5db}
+.nx-discovery-cover img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+.nx-discovery-cover-photo{display:block}
+.nx-discovery-cover>span:not(.nx-image-label){font-size:11px;letter-spacing:.08em;color:#fff;z-index:1}
+.nx-discovery-cover-code{background:linear-gradient(135deg,#142b4a,#2457d6)}
+.nx-discovery-cover-teach{background:linear-gradient(135deg,#142b4a,#185b65)}
+.nx-discovery-cover-data{background:#173b56}
+.nx-discovery-cover>i{position:absolute;width:100px;height:100px;border:1px solid #ffffff35;border-radius:24px;transform:rotate(-14deg);z-index:-1;right:20px;top:20px}
+.nx-discovery-copy{padding:22px;display:flex;flex-direction:column;gap:14px;flex:1;min-width:0}
+.nx-discovery-copy h3{font-size:21px;line-height:1.3;letter-spacing:-.03em;font-weight:600;overflow-wrap:anywhere}
+.nx-discovery-copy>p{font-size:13px;line-height:1.75;color:var(--sm-muted)}
+.nx-discovery-copy .sm-text-link{background:transparent;border:0;padding:10px 0;cursor:pointer;text-align:left;justify-content:space-between;font-size:12px;font-family:inherit;margin-top:auto;min-height:44px}
+.nx-catalog-search-link{display:block;font-size:11px;line-height:1.6;color:var(--sm-accent);border-top:1px solid var(--sm-line);padding-top:14px;text-decoration:underline;text-underline-offset:3px}
+.nx-sample-detail{margin-top:24px;padding:20px 24px;background:var(--sm-soft);border:1px solid var(--sm-line);border-radius:16px}
+.nx-sample-detail>p{font-size:13px;color:var(--sm-muted)}
+.nx-sample-detail-open{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;padding:32px}
+.nx-sample-detail h3{font-size:26px;letter-spacing:-.035em;line-height:1.3;margin:14px 0;font-weight:550}
+.nx-sample-detail>div>p{font-size:14px;line-height:1.75;color:var(--sm-muted);margin-bottom:18px}
+.nx-sample-detail ol{list-style:none;margin:0;padding:0;align-self:center}
+.nx-sample-detail li{display:flex;gap:16px;padding:16px 0;border-bottom:1px solid var(--sm-line);font-size:14px;line-height:1.6}
+.nx-sample-detail li>span{color:var(--sm-accent)}
+.nx-sample-detail>.nx-demo-reset{justify-self:start}
+.nx-discovery-empty{text-align:center;padding:48px 24px;border:1px dashed var(--sm-control-line,var(--sm-line));border-radius:16px;background:var(--sm-surface)}
+.nx-discovery-empty svg{color:var(--nx-teal)}
+.nx-discovery-empty h3{font-size:24px;margin-block:18px 12px}
+.nx-discovery-empty p{font-size:14px;color:var(--sm-muted);margin-bottom:22px}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.nx-discovery-card{transition:transform .2s ease-out,box-shadow .2s ease-out}.nx-discovery-card:hover{transform:translateY(-3px);box-shadow:0 14px 30px #142b4a12}.nx-discovery-cover img{transition:transform .25s ease-out}.nx-discovery-card:hover .nx-discovery-cover img{transform:scale(1.03)}}
+@media(max-width:1100px){.nx-discovery-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.nx-discovery-heading{align-items:start;flex-direction:column}.nx-journey-picker{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:767px){.nx-discovery-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.nx-discovery-controls>button{grid-column:1/-1;justify-self:start}.nx-feature-picker,.nx-journey-picker{grid-template-columns:repeat(2,minmax(0,1fr))}.nx-journey-picker li:last-child{grid-column:1/-1}.nx-sample-detail-open{grid-template-columns:minmax(0,1fr);padding:24px;gap:20px}}
+@media(max-width:600px){.nx-discovery-grid{grid-template-columns:minmax(0,1fr)}.nx-discovery-cover{height:190px}.nx-discovery-controls{grid-template-columns:minmax(0,1fr)}.nx-journey-navigation{flex-wrap:wrap}.nx-journey-navigation>span{order:-1;flex-basis:100%;text-align:center}.nx-journey-navigation button{flex:1;font-size:12px;padding:12px 10px}.nx-gallery-disclosure{padding:18px}}
+@media(max-width:520px){.nx-preview-sidebar{flex-wrap:wrap}.nx-preview-sidebar ul{display:flex;order:3;flex-basis:100%;gap:5px}.nx-preview-sidebar li{flex:1;min-width:0}.nx-preview-sidebar li button{font-size:10px;padding:9px 7px;min-height:44px;overflow-wrap:anywhere}.nx-demo-toolbar .nx-view-picker{width:100%}.nx-demo-toolbar .nx-demo-reset{margin-left:auto}.nx-assessment-illustration,.nx-certificate-illustration{padding:18px}}
+@media(max-width:374px){.nx-feature-picker{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.nx-discovery-card,.nx-discovery-cover img{transition:none!important;transform:none!important}}
+
+/* Informational integration and plan exploration; no activation or provider traffic. */
+.product-integration-tabs{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:24px}
+.product-integration-tabs button{min-height:46px;background:var(--sm-surface);color:var(--sm-ink);padding:12px 18px;border:1px solid var(--sm-control-line,var(--sm-line));border-radius:10px;font:inherit;font-size:14px;cursor:pointer}
+.product-integration-tabs button[aria-pressed="true"]{background:var(--sm-primary);color:var(--sm-button-ink)}
+.product-integration-panel{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.5fr);align-items:center;gap:48px;padding:40px;background:var(--sm-soft);border:1px solid var(--sm-line);border-radius:22px}
+.product-integration-panel>div{min-width:0}
+.product-integration-symbol{display:grid;place-content:center;justify-items:center;gap:26px;min-height:240px;border:1px solid var(--sm-line);border-radius:18px;background:var(--sm-surface);color:var(--sm-accent)}
+.product-integration-symbol span{font-size:10px;letter-spacing:.1em;text-align:center;padding-inline:12px}
+.product-integration-panel h3{font-size:29px;line-height:1.25;letter-spacing:-.035em;font-weight:550;margin-block:20px}
+.product-integration-panel p{font-size:15px;line-height:1.75;color:var(--sm-muted);margin-block:16px}
+.product-integration-panel .product-integration-note{font-size:13px;border-left:3px solid var(--sm-control-line,var(--sm-line));padding-left:16px}
+.product-integration-panel p[role="status"]{font-size:12px}
+.saas-site .sm-marketing-main .sm-plan-card .sm-plan-inspect{margin:0 24px 18px;white-space:normal;font-size:13px;min-height:46px}
+.saas-site .sm-marketing-main .sm-plan-card[data-inspected="true"]{outline:2px solid var(--sm-accent);outline-offset:3px}
+.saas-site .sm-marketing-main .sm-plan-inspect[aria-pressed="true"]{background:var(--sm-soft);color:var(--sm-accent)}
+.sm-plan-comparison{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px;padding:32px;background:var(--sm-soft);border:1px solid var(--sm-line);border-radius:18px;margin-top:32px}
+.sm-plan-comparison h2{font-size:26px;line-height:1.3;letter-spacing:-.03em;margin-block:18px}
+.sm-plan-comparison p,.sm-plan-comparison li{font-size:14px;line-height:1.75;color:var(--sm-muted)}
+.sm-plan-comparison p[role="status"]{margin-top:18px;font-size:12px}
+.sm-plan-comparison ul{padding-left:20px;display:grid;gap:14px;margin:0;align-content:center}
+@media(max-width:767px){.product-integration-panel,.sm-plan-comparison{grid-template-columns:minmax(0,1fr);padding:24px;gap:24px}.product-integration-symbol{min-height:160px}.product-integration-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.product-integration-tabs button{font-size:12px;padding:12px}}
+@media(max-width:374px){.product-integration-tabs{grid-template-columns:minmax(0,1fr)}}
+
+/* Selection indicator for the informational billing duration comparison. */
+.saas-site .sm-marketing-main .sm-duration-switch[data-duration] {
+  display: inline-grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  isolation: isolate;
+  position: relative;
+  gap: 0;
+  padding: 4px;
+  border: 1px solid var(--sm-line);
+  border-radius: 12px;
+  background: var(--sm-soft);
+}
+.saas-site .sm-marketing-main .sm-duration-switch[data-duration]::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset-block: 4px;
+  inset-inline-start: 4px;
+  width: calc((100% - 8px) / 2);
+  border-radius: 9px;
+  background: var(--sm-primary);
+  pointer-events: none;
+}
+.saas-site .sm-marketing-main .sm-duration-switch[data-duration="yearly"]::before { inset-inline-start: 50%; }
+.saas-site .sm-marketing-main .sm-duration-switch[data-duration] button { border-color: transparent; background: transparent; box-shadow: none; }
+.saas-site .sm-marketing-main .sm-duration-switch[data-duration] button[aria-pressed="true"] { color: var(--sm-button-ink); }
+.saas-site .sm-marketing-main .sm-duration-switch[data-duration] button[aria-pressed="false"]:hover { color: var(--sm-accent); }
+.sm-duration-transition { display: inline-block; }
+@media (prefers-reduced-motion: no-preference) {
+  .saas-site .sm-marketing-main .sm-duration-switch[data-duration]::before { transition: inset-inline-start .24s cubic-bezier(.2,.76,.23,1); }
+  .sm-duration-transition { animation: sm-duration-in .28s ease-out both; }
+}
+@keyframes sm-duration-in { from { opacity: .6; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+

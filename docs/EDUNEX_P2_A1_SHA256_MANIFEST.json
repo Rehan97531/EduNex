@@ -1,0 +1,1448 @@
+{
+  "schemaVersion": 1,
+  "package": "P2-A1",
+  "environment": "synthetic-only",
+  "date": "2026-11-24",
+  "timezone": "Asia/Karachi",
+  "projectRoot": "C:\\Users\\ALAM PC\\OneDrive\\Documents\\LMSs\\my-lms",
+  "sourceSnapshot": "C:\\Users\\ALAMPC~1\\AppData\\Local\\Temp\\edunex-p2a1-157e22956e2b4c2cba216e7bc34acd96",
+  "existingFiles": [
+    {
+      "path": ".gitignore",
+      "before": "4a2be6f7f18591ef2ab3601f4b898e21e6ae6db008c95bb5bc2b9fe76e25354a",
+      "after": "4a2be6f7f18591ef2ab3601f4b898e21e6ae6db008c95bb5bc2b9fe76e25354a",
+      "unchanged": true
+    },
+    {
+      "path": "README.md",
+      "before": "c82e33ccde25eebfb9319cc94f39109a78fb263399e046486341e03327db8f8f",
+      "after": "c82e33ccde25eebfb9319cc94f39109a78fb263399e046486341e03327db8f8f",
+      "unchanged": true
+    },
+    {
+      "path": "docs/EDUNEX_AI_COURSE_CREATOR.md",
+      "before": "32ec32cec9943f8e4c1e45db9c7411c3510ab4f4fedcf7b2bf152973e635ce7d",
+      "after": "32ec32cec9943f8e4c1e45db9c7411c3510ab4f4fedcf7b2bf152973e635ce7d",
+      "unchanged": true
+    },
+    {
+      "path": "docs/EDUNEX_CURRENT_SYSTEM_AUDIT.md",
+      "before": "1ddb46e1277be1377d64f9982759202eec0369027330f528b065e3c723c5a3b1",
+      "after": "1ddb46e1277be1377d64f9982759202eec0369027330f528b065e3c723c5a3b1",
+      "unchanged": true
+    },
+    {
+      "path": "docs/EDUNEX_ENTERPRISE_LMS_PHASE_1_IMPLEMENTATION.md",
+      "before": "93075383f302c01643e7c3a79d7e2761247c70d0613d1a77de9bb0eebd91225a",
+      "after": "93075383f302c01643e7c3a79d7e2761247c70d0613d1a77de9bb0eebd91225a",
+      "unchanged": true
+    },
+    {
+      "path": "docs/EDUNEX_FUNCTIONALITY_PRESERVATION_PLAN.md",
+      "before": "325e1fdc9568b8b4763dac13d85b866176053d68a1d5f4c7a25445742e57cc97",
+      "after": "325e1fdc9568b8b4763dac13d85b866176053d68a1d5f4c7a25445742e57cc97",
+      "unchanged": true
+    },
+    {
+      "path": "docs/EDUNEX_IMPLEMENTATION_ROADMAP.md",
+      "before": "0210a4872899e93ee345a07382370d9d353b53a007372eb3f3f146da278a934f",
+      "after": "0210a4872899e93ee345a07382370d9d353b53a007372eb3f3f146da278a934f",
+      "unchanged": true
+    },
+    {
+      "path": "docs/EDUNEX_INSTRUCTOR_SAAS_IMPLEMENTATION.md",
+      "before": "19840c194a1c34e56947db9fc5ba0d6ef1bfccd69ac7233f659560df689f0ded",
+      "after": "19840c194a1c34e56947db9fc5ba0d6ef1bfccd69ac7233f659560df689f0ded",
+      "unchanged": true
+    },
+    {
+      "path": "docs/EDUNEX_PHASE_1_APPROVAL_DECISIONS.md",
+      "before": "f37f5a8f7bf2351c9568a62615924446dc787ee39c5009384d9bc486838fbdd0",
+      "after": "f37f5a8f7bf2351c9568a62615924446dc787ee39c5009384d9bc486838fbdd0",
+      "unchanged": true
+    },
+    {
+      "path": "docs/EDUNEX_PHASE_1_FINAL_CLOSURE_REVIEW.md",
+      "before": "1853b0dbf3dc661086939db260c5162ad42e5090e59f7ec5a9be060717a87922",
+      "after": "1853b0dbf3dc661086939db260c5162ad42e5090e59f7ec5a9be060717a87922",
+      "unchanged": true
+    },
+    {
+      "path": "docs/EDUNEX_PHASE_1_FOUNDATION_IMPLEMENTATION.md",
+      "before": "c6f248155ac60257374b013a2502fe1f49c65919aac67b70b5ada1306513845c",
+      "after": "c6f248155ac60257374b013a2502fe1f49c65919aac67b70b5ada1306513845c",
+      "unchanged": true
+    },
+    {
+      "path": "docs/EDUNEX_PHASE_1_P1B_IMPLEMENTATION.md",
+      "before": "692407cf04a08140284fc27d5095059e795411dab3f04bac6d0cf991fc3690e9",
+      "after": "692407cf04a08140284fc27d5095059e795411dab3f04bac6d0cf991fc3690e9",
+      "unchanged": true
+    },
+    {
+      "path": "docs/EDUNEX_PHASE_1_RUNTIME_INTEGRATION_PLAN.md",
+      "before": "259279ed87d068c005ac2825bd652c3ab9b240a3a861ef22dcd8d3d833b05489",
+      "after": "259279ed87d068c005ac2825bd652c3ab9b240a3a861ef22dcd8d3d833b05489",
+      "unchanged": true
+    },
+    {
+      "path": "docs/EDUNEX_PHASE_1_SECURITY_DESIGN.md",
+      "before": "2d25aab2fd283267e11a002ae0e9e4d7af4869a88556d3181d43f434f69c68cd",
+      "after": "2d25aab2fd283267e11a002ae0e9e4d7af4869a88556d3181d43f434f69c68cd",
+      "unchanged": true
+    },
+    {
+      "path": "docs/EDUNEX_PHASE_2_IMPLEMENTATION_PROPOSAL.md",
+      "before": "1d473b565ff3a842433c81ac3172077c019d2a51f5e479e3910662043846ca7a",
+      "after": "1d473b565ff3a842433c81ac3172077c019d2a51f5e479e3910662043846ca7a",
+      "unchanged": true
+    },
+    {
+      "path": "docs/EDUNEX_SAAS_ARCHITECTURE.md",
+      "before": "9951cd3aa7ec1b38b2ae484b45906cae7162815b57e05f31f3fd8718ec9c6cf4",
+      "after": "9951cd3aa7ec1b38b2ae484b45906cae7162815b57e05f31f3fd8718ec9c6cf4",
+      "unchanged": true
+    },
+    {
+      "path": "docs/EDUNEX_SAAS_REMOVAL.md",
+      "before": "06fd73e62c32d56d548cd4343e08a59bd2cdac5aa6cb393af3d8a1dbdd18e85f",
+      "after": "06fd73e62c32d56d548cd4343e08a59bd2cdac5aa6cb393af3d8a1dbdd18e85f",
+      "unchanged": true
+    },
+    {
+      "path": "docs/EDUNEX_TENANT_FOUNDATION_IMPLEMENTATION.md",
+      "before": "318786dadebd103445f90d505b6b8cdcd715bcf65cf012d5a2f39999e5540b29",
+      "after": "318786dadebd103445f90d505b6b8cdcd715bcf65cf012d5a2f39999e5540b29",
+      "unchanged": true
+    },
+    {
+      "path": "docs/MASTER-DEVELOPMENT-PROMPT.md",
+      "before": "407734caf874351019e37ff7eaf4cc32d7e7750041862ae3f416d83288854020",
+      "after": "407734caf874351019e37ff7eaf4cc32d7e7750041862ae3f416d83288854020",
+      "unchanged": true
+    },
+    {
+      "path": "docs/PROJECT-DOCUMENTATION.md",
+      "before": "f20f412a26ab00d76f8b1af3b1a4b1614de127e193cc571804a748b7a9e73217",
+      "after": "f20f412a26ab00d76f8b1af3b1a4b1614de127e193cc571804a748b7a9e73217",
+      "unchanged": true
+    },
+    {
+      "path": "docs/SKILL-ECOSYSTEM.md",
+      "before": "398d80136cec5ab75bdb8aa5c803ec25cb8b9b5e8ac3ff470009b7249a9445d9",
+      "after": "398d80136cec5ab75bdb8aa5c803ec25cb8b9b5e8ac3ff470009b7249a9445d9",
+      "unchanged": true
+    },
+    {
+      "path": "docs/SMART-VIDEO-OFFLINE.md",
+      "before": "8539d84622158d1cb0fa762b025681ffc9dd457bee5aa4fde7c1da9237b3b8c9",
+      "after": "8539d84622158d1cb0fa762b025681ffc9dd457bee5aa4fde7c1da9237b3b8c9",
+      "unchanged": true
+    },
+    {
+      "path": "docs/UI-UX-INNOVATION.md",
+      "before": "f9b3a825dc3e4b3eb219f60da4b405bba2de4765c85172beb649fc38b114ab4e",
+      "after": "f9b3a825dc3e4b3eb219f60da4b405bba2de4765c85172beb649fc38b114ab4e",
+      "unchanged": true
+    },
+    {
+      "path": "docs/WORKSPACE-UPGRADE.md",
+      "before": "c6e686b7a2da8905398caefe42ff892799ff177e0ada858491571d0d5f46dab7",
+      "after": "c6e686b7a2da8905398caefe42ff892799ff177e0ada858491571d0d5f46dab7",
+      "unchanged": true
+    },
+    {
+      "path": "docs/YOUTUBE-DISCOVERY.md",
+      "before": "717cde0f6751a08d80863f4dfd22a56be84cee7418672bb8b358bdcb262d6794",
+      "after": "717cde0f6751a08d80863f4dfd22a56be84cee7418672bb8b358bdcb262d6794",
+      "unchanged": true
+    },
+    {
+      "path": "docs/enterprise-12-role-audit/EDUNEX_12_ROLE_PERMISSION_MATRIX.md",
+      "before": "3c57c978a8ddc235f7196ceeed965cf44556f57c31b28cef5c98e8d199804f0d",
+      "after": "3c57c978a8ddc235f7196ceeed965cf44556f57c31b28cef5c98e8d199804f0d",
+      "unchanged": true
+    },
+    {
+      "path": "docs/enterprise-12-role-audit/EDUNEX_API_IMPACT_ASSESSMENT.md",
+      "before": "d256894be01700f021459c3f2b9dfd14ca6d7c4709101d77780ebc5dfaf49d29",
+      "after": "d256894be01700f021459c3f2b9dfd14ca6d7c4709101d77780ebc5dfaf49d29",
+      "unchanged": true
+    },
+    {
+      "path": "docs/enterprise-12-role-audit/EDUNEX_BACKWARD_COMPATIBILITY_PLAN.md",
+      "before": "eb476542be6bb7d3725dda17faf5376e362ea36979be5dde5429614ae8c6e69f",
+      "after": "eb476542be6bb7d3725dda17faf5376e362ea36979be5dde5429614ae8c6e69f",
+      "unchanged": true
+    },
+    {
+      "path": "docs/enterprise-12-role-audit/EDUNEX_DASHBOARD_IMPACT_ASSESSMENT.md",
+      "before": "bf3dbc7d94099b0bb1f60f7aa65a1f605b83cbb93a0ac260b4ece1a04fd392e2",
+      "after": "bf3dbc7d94099b0bb1f60f7aa65a1f605b83cbb93a0ac260b4ece1a04fd392e2",
+      "unchanged": true
+    },
+    {
+      "path": "docs/enterprise-12-role-audit/EDUNEX_DATABASE_IMPACT_ASSESSMENT.md",
+      "before": "2d44b61b9fcb4dbb7756153020c62fe003ced43570412a07cffd7202844e8522",
+      "after": "2d44b61b9fcb4dbb7756153020c62fe003ced43570412a07cffd7202844e8522",
+      "unchanged": true
+    },
+    {
+      "path": "docs/enterprise-12-role-audit/EDUNEX_EXISTING_ROLE_INVENTORY.md",
+      "before": "d900731579b6783f720bdd623a5a5fa0aa5a451f4da803e59c58f8617e43154a",
+      "after": "d900731579b6783f720bdd623a5a5fa0aa5a451f4da803e59c58f8617e43154a",
+      "unchanged": true
+    },
+    {
+      "path": "docs/enterprise-12-role-audit/EDUNEX_EXISTING_SYSTEM_AUDIT.md",
+      "before": "35bfb6bf9424fa07ec1bc6cff2cc438446435aa38a1df64d0bdf2a031ae84632",
+      "after": "35bfb6bf9424fa07ec1bc6cff2cc438446435aa38a1df64d0bdf2a031ae84632",
+      "unchanged": true
+    },
+    {
+      "path": "docs/enterprise-12-role-audit/EDUNEX_IMPLEMENTATION_ROADMAP.md",
+      "before": "334f8ca2c1b9fe8fa41dbf30bc02692eda557720f9534d67d0f55d955c0669f7",
+      "after": "334f8ca2c1b9fe8fa41dbf30bc02692eda557720f9534d67d0f55d955c0669f7",
+      "unchanged": true
+    },
+    {
+      "path": "docs/enterprise-12-role-audit/EDUNEX_RBAC_ABAC_ARCHITECTURE.md",
+      "before": "61ba0bd0063813277d6b8f7e2609b96fee51735e1e24420aa8752ace89374bd6",
+      "after": "61ba0bd0063813277d6b8f7e2609b96fee51735e1e24420aa8752ace89374bd6",
+      "unchanged": true
+    },
+    {
+      "path": "docs/enterprise-12-role-audit/EDUNEX_SECURITY_THREAT_ASSESSMENT.md",
+      "before": "56f8bde4415ede2a499ad40c8cfc4c7022f63852a150458970c86820e28aec8e",
+      "after": "56f8bde4415ede2a499ad40c8cfc4c7022f63852a150458970c86820e28aec8e",
+      "unchanged": true
+    },
+    {
+      "path": "docs/enterprise-lms-single-platform/EDUNEX_BACKWARD_COMPATIBILITY_PLAN.md",
+      "before": "ccbcc90b0f9170ec062be5ff50704c3247e1131cbbaff2f85b76ee3ded52888f",
+      "after": "ccbcc90b0f9170ec062be5ff50704c3247e1131cbbaff2f85b76ee3ded52888f",
+      "unchanged": true
+    },
+    {
+      "path": "docs/enterprise-lms-single-platform/EDUNEX_ENTERPRISE_LMS_ARCHITECTURE.md",
+      "before": "6dfdac4f2dcb1fd8f62d44afd93e43b4d0cee9e101a2949f506c4ceb7ef22715",
+      "after": "6dfdac4f2dcb1fd8f62d44afd93e43b4d0cee9e101a2949f506c4ceb7ef22715",
+      "unchanged": true
+    },
+    {
+      "path": "docs/enterprise-lms-single-platform/EDUNEX_ENTERPRISE_LMS_IMPLEMENTATION_ROADMAP.md",
+      "before": "bbdea83f3fb4a457fb4b30eb8df6a439f14340a6028984f6deb2b2672686d216",
+      "after": "bbdea83f3fb4a457fb4b30eb8df6a439f14340a6028984f6deb2b2672686d216",
+      "unchanged": true
+    },
+    {
+      "path": "docs/enterprise-lms-single-platform/EDUNEX_REVISED_API_IMPACT.md",
+      "before": "87a9abdd8051b56efd4afd5bc7d4ec9c933e9fdf0a53f2e6c13ddbbdd469ed4b",
+      "after": "87a9abdd8051b56efd4afd5bc7d4ec9c933e9fdf0a53f2e6c13ddbbdd469ed4b",
+      "unchanged": true
+    },
+    {
+      "path": "docs/enterprise-lms-single-platform/EDUNEX_REVISED_APPROVAL_GOVERNANCE.md",
+      "before": "e8b37a1e55b02be1ae439bf41f13d9970d904ddacc42ece4664afa65ad9dc641",
+      "after": "e8b37a1e55b02be1ae439bf41f13d9970d904ddacc42ece4664afa65ad9dc641",
+      "unchanged": true
+    },
+    {
+      "path": "docs/enterprise-lms-single-platform/EDUNEX_REVISED_DASHBOARD_PLAN.md",
+      "before": "a769fa0cb89a19fd1375bab288063ee26d5a1aa512fd6c5c86d084b7e473bb65",
+      "after": "a769fa0cb89a19fd1375bab288063ee26d5a1aa512fd6c5c86d084b7e473bb65",
+      "unchanged": true
+    },
+    {
+      "path": "docs/enterprise-lms-single-platform/EDUNEX_REVISED_DATABASE_IMPACT.md",
+      "before": "fdaf84054f8176847f6cd170d0075133e6b69991d50ed988f6adea9cffc92aa8",
+      "after": "fdaf84054f8176847f6cd170d0075133e6b69991d50ed988f6adea9cffc92aa8",
+      "unchanged": true
+    },
+    {
+      "path": "docs/enterprise-lms-single-platform/EDUNEX_REVISED_RBAC_ABAC_ARCHITECTURE.md",
+      "before": "079137b8ccdfd759d3122f7649ed9a6dd3b1e6cc50431fa6fcf3b3fafccb547f",
+      "after": "079137b8ccdfd759d3122f7649ed9a6dd3b1e6cc50431fa6fcf3b3fafccb547f",
+      "unchanged": true
+    },
+    {
+      "path": "docs/enterprise-lms-single-platform/EDUNEX_REVISED_ROLE_PERMISSION_MATRIX.md",
+      "before": "5d49fd84f000a96f7314f7fa993d1db534abf6f28d1b8705581fa8e5c33ad5bb",
+      "after": "5d49fd84f000a96f7314f7fa993d1db534abf6f28d1b8705581fa8e5c33ad5bb",
+      "unchanged": true
+    },
+    {
+      "path": "docs/enterprise-lms-single-platform/EDUNEX_REVISED_SECURITY_ASSESSMENT.md",
+      "before": "b95972ce2014c0897611b2cb9d86a6546214a3b0fd036bf438f4e1126342ee9f",
+      "after": "b95972ce2014c0897611b2cb9d86a6546214a3b0fd036bf438f4e1126342ee9f",
+      "unchanged": true
+    },
+    {
+      "path": "docs/saas-phase-0-5/DEMO-PAYMENT-ARCHITECTURE.md",
+      "before": "96e82e22d5bed0959aa12318eb6b3a0b9d1ec89643e90e47d274d144cdf34f53",
+      "after": "96e82e22d5bed0959aa12318eb6b3a0b9d1ec89643e90e47d274d144cdf34f53",
+      "unchanged": true
+    },
+    {
+      "path": "docs/saas-phase-0-5/PAYMENT-PROVIDER-DECISION.md",
+      "before": "8b51caf469b857841e9790b1b041bc10320894513bd57a8a55c0f178b56c34a5",
+      "after": "8b51caf469b857841e9790b1b041bc10320894513bd57a8a55c0f178b56c34a5",
+      "unchanged": true
+    },
+    {
+      "path": "docs/saas-phase-0-5/PHASE-0-5-DECISION-REGISTER.md",
+      "before": "865c97604eb2bf1dfd0cbeaeb68646d4ed63cda906b1c5e979aeec71e5220015",
+      "after": "865c97604eb2bf1dfd0cbeaeb68646d4ed63cda906b1c5e979aeec71e5220015",
+      "unchanged": true
+    },
+    {
+      "path": "docs/saas-phase-0-5/Payment-Architecture.md",
+      "before": "2f34c5efeb7c5cebf257095ee1aac094acecd35fddb3600e4d20b3822546c5fb",
+      "after": "2f34c5efeb7c5cebf257095ee1aac094acecd35fddb3600e4d20b3822546c5fb",
+      "unchanged": true
+    },
+    {
+      "path": "docs/saas-phase-0-5/SAAS-PRICING-AND-QUOTAS.md",
+      "before": "55a53db25cbd141869f33a06c97a90c7c896ce7866bb4bdc6942f857a912c932",
+      "after": "55a53db25cbd141869f33a06c97a90c7c896ce7866bb4bdc6942f857a912c932",
+      "unchanged": true
+    },
+    {
+      "path": "docs/saas-phase-0-5/Security-Plan.md",
+      "before": "3a6eb5d48a5f873f3f6900afb89103a4ed2e68e996e68854724582dfe213d4f8",
+      "after": "3a6eb5d48a5f873f3f6900afb89103a4ed2e68e996e68854724582dfe213d4f8",
+      "unchanged": true
+    },
+    {
+      "path": "docs/saas-phase-0/Approval-Record.md",
+      "before": "e503e84f5fe7c7565db9061a9bbaf900f5ba2cb987448c0e6d2686cd87ca6136",
+      "after": "e503e84f5fe7c7565db9061a9bbaf900f5ba2cb987448c0e6d2686cd87ca6136",
+      "unchanged": true
+    },
+    {
+      "path": "docs/saas-phase-0/Architecture.md",
+      "before": "3c6caa07fbbaf6507578918271d309b916bf0eabc2171af85398fdd45a581b5f",
+      "after": "3c6caa07fbbaf6507578918271d309b916bf0eabc2171af85398fdd45a581b5f",
+      "unchanged": true
+    },
+    {
+      "path": "docs/saas-phase-0/Database-Design-Proposal.md",
+      "before": "d998b030fa344e7855d858bf3acd00d1c6fa88db12b169a5fe6514336c1d2c69",
+      "after": "d998b030fa344e7855d858bf3acd00d1c6fa88db12b169a5fe6514336c1d2c69",
+      "unchanged": true
+    },
+    {
+      "path": "docs/saas-phase-0/Existing-Project-Audit.md",
+      "before": "0f03a1a799660fb443fc89be43a8f10ac78aca3fca9ea876194a6b0733c41750",
+      "after": "0f03a1a799660fb443fc89be43a8f10ac78aca3fca9ea876194a6b0733c41750",
+      "unchanged": true
+    },
+    {
+      "path": "docs/saas-phase-0/Implementation-Roadmap.md",
+      "before": "e0fd0d1a5da56f51fe5d5c65504c2681ca108a3329b7b610412c5e0d31bc6507",
+      "after": "e0fd0d1a5da56f51fe5d5c65504c2681ca108a3329b7b610412c5e0d31bc6507",
+      "unchanged": true
+    },
+    {
+      "path": "docs/saas-phase-0/PRD.md",
+      "before": "86c8cfbea5e5d29627b6efc1ce169596a7c929ff3894f2cb4967a0e798e88b2d",
+      "after": "86c8cfbea5e5d29627b6efc1ce169596a7c929ff3894f2cb4967a0e798e88b2d",
+      "unchanged": true
+    },
+    {
+      "path": "docs/saas-phase-0/Payment-Provider-Feasibility.md",
+      "before": "8f2cbe4fb66b205c96abeaaeee48ae039cb9f29c5e05787dead26980bad63c07",
+      "after": "8f2cbe4fb66b205c96abeaaeee48ae039cb9f29c5e05787dead26980bad63c07",
+      "unchanged": true
+    },
+    {
+      "path": "docs/saas-phase-0/README.md",
+      "before": "061177faf461029729c2ff8f5db5fcd201b4cf759e448a577dcd3c611c136cb9",
+      "after": "061177faf461029729c2ff8f5db5fcd201b4cf759e448a577dcd3c611c136cb9",
+      "unchanged": true
+    },
+    {
+      "path": "docs/saas-phase-0/SaaS-Admin-Navigation-Specification.md",
+      "before": "674337ed97470cf501c33932e28607cee7e58d43553e19b94bdf7ed41ca95be6",
+      "after": "674337ed97470cf501c33932e28607cee7e58d43553e19b94bdf7ed41ca95be6",
+      "unchanged": true
+    },
+    {
+      "path": "docs/saas-phase-0/SaaS-Requirements.md",
+      "before": "123bf162b7c5fba18da543c25672886edd76157c25eb400ceecc2ee5a9785b1e",
+      "after": "123bf162b7c5fba18da543c25672886edd76157c25eb400ceecc2ee5a9785b1e",
+      "unchanged": true
+    },
+    {
+      "path": "docs/saas-phase-0/Security-Risk-Assessment.md",
+      "before": "92c3d7b327bb03cf3f34fca3836e6f4930cdb765435816635a4d6be35b824605",
+      "after": "92c3d7b327bb03cf3f34fca3836e6f4930cdb765435816635a4d6be35b824605",
+      "unchanged": true
+    },
+    {
+      "path": "docs/saas-phase-0/Source-Inventory.md",
+      "before": "f3e7b19d60cf9cd170221ee1473a9417024a643918813516310c27a861fb68dc",
+      "after": "f3e7b19d60cf9cd170221ee1473a9417024a643918813516310c27a861fb68dc",
+      "unchanged": true
+    },
+    {
+      "path": "docs/saas-phase-0/Subscription-and-Payment-Flow.md",
+      "before": "0fd0d2a98458cfbf92ceb76ad13ff1a6c020f5b4adaa18130d3ce292af97da10",
+      "after": "0fd0d2a98458cfbf92ceb76ad13ff1a6c020f5b4adaa18130d3ce292af97da10",
+      "unchanged": true
+    },
+    {
+      "path": "docs/saas-phase-0/Tenant-Isolation-Strategy.md",
+      "before": "50f91d7c2d988e7448d02ad41da4e7a641108830936da4bcf76dc6c5f606a4b0",
+      "after": "50f91d7c2d988e7448d02ad41da4e7a641108830936da4bcf76dc6c5f606a4b0",
+      "unchanged": true
+    },
+    {
+      "path": "docs/saas-phase-0/Testing-Plan.md",
+      "before": "dfb6e09dcd4fc99b88a12c758af96989ddbc29baa8cc03997189265314f9efdc",
+      "after": "dfb6e09dcd4fc99b88a12c758af96989ddbc29baa8cc03997189265314f9efdc",
+      "unchanged": true
+    },
+    {
+      "path": "docs/saas-phase-0/UI-UX-Design-Specification.md",
+      "before": "b97f60c9a60f309dcfdb00bd86a482a7dce8b13902f150ebe9ade20e4faa7de9",
+      "after": "b97f60c9a60f309dcfdb00bd86a482a7dce8b13902f150ebe9ade20e4faa7de9",
+      "unchanged": true
+    },
+    {
+      "path": "index.html",
+      "before": "8aa32d560546d98db796bfd00803308866c04b61644720a8642c127a7dd78e8a",
+      "after": "8aa32d560546d98db796bfd00803308866c04b61644720a8642c127a7dd78e8a",
+      "unchanged": true
+    },
+    {
+      "path": "offline-public/offline-shell.css",
+      "before": "cc5c0fa4272e47f14e5459291577c9860cea5b09ded1ea4b680fd1b4f17014b3",
+      "after": "cc5c0fa4272e47f14e5459291577c9860cea5b09ded1ea4b680fd1b4f17014b3",
+      "unchanged": true
+    },
+    {
+      "path": "offline-public/offline-shell.js",
+      "before": "3b492c1e2a4527588d7d128e2610cf78d43c4dad987d5f93ac24e29b28147d97",
+      "after": "3b492c1e2a4527588d7d128e2610cf78d43c4dad987d5f93ac24e29b28147d97",
+      "unchanged": true
+    },
+    {
+      "path": "offline-public/offline-store.js",
+      "before": "6df1cf29a4b89fb0cdfb6e835bac3b26a84ee969bb38e9b9e22fe7edec024600",
+      "after": "6df1cf29a4b89fb0cdfb6e835bac3b26a84ee969bb38e9b9e22fe7edec024600",
+      "unchanged": true
+    },
+    {
+      "path": "offline-public/offline-worker.js",
+      "before": "351b3896d439a771dbee722c2faec9017b45a96ba2be2848e2fb8812bbc79407",
+      "after": "351b3896d439a771dbee722c2faec9017b45a96ba2be2848e2fb8812bbc79407",
+      "unchanged": true
+    },
+    {
+      "path": "offline-public/offline.html",
+      "before": "e2b355ef4d760aa6cbc15daf394e352290a54fccec2793757fb110a738b33df5",
+      "after": "e2b355ef4d760aa6cbc15daf394e352290a54fccec2793757fb110a738b33df5",
+      "unchanged": true
+    },
+    {
+      "path": "package-lock.json",
+      "before": "fc3d6de20819aaa797d47e39cf16dc79af1f2c4712d76b340555e7f9a86640cb",
+      "after": "fc3d6de20819aaa797d47e39cf16dc79af1f2c4712d76b340555e7f9a86640cb",
+      "unchanged": true
+    },
+    {
+      "path": "package.json",
+      "before": "6a557924c6032eb9f0c774b13cc3c0a36d71f3a3fc5d5ce7fbaad3c56c8e7cff",
+      "after": "6a557924c6032eb9f0c774b13cc3c0a36d71f3a3fc5d5ce7fbaad3c56c8e7cff",
+      "unchanged": true
+    },
+    {
+      "path": "public/index.html",
+      "before": "bdfcbde9e63675c54e4bcd8cd600cd20d4ae60fab437451877575a4776161caf",
+      "after": "bdfcbde9e63675c54e4bcd8cd600cd20d4ae60fab437451877575a4776161caf",
+      "unchanged": true
+    },
+    {
+      "path": "server/add-foundation-courses.js",
+      "before": "9d0a69d73ff7ec5769f3c2bdc8993e09a8159648b626d6695f4bae5adf8cef01",
+      "after": "9d0a69d73ff7ec5769f3c2bdc8993e09a8159648b626d6695f4bae5adf8cef01",
+      "unchanged": true
+    },
+    {
+      "path": "server/additional-learning.js",
+      "before": "829de4215b7fbff469eb8a30643a4e0aca69d2d35ec6377bea6f955588378152",
+      "after": "829de4215b7fbff469eb8a30643a4e0aca69d2d35ec6377bea6f955588378152",
+      "unchanged": true
+    },
+    {
+      "path": "server/admin.js",
+      "before": "28a4d01622e70ed3d8b36b877bafda18bfc52be055db346f7e4a645d3454509f",
+      "after": "28a4d01622e70ed3d8b36b877bafda18bfc52be055db346f7e4a645d3454509f",
+      "unchanged": true
+    },
+    {
+      "path": "server/ai-course-content.js",
+      "before": "e0c28ede18c473e76e1e4b670d1a9a5c8aaf10d5367680420cdc56012bfdb3a5",
+      "after": "e0c28ede18c473e76e1e4b670d1a9a5c8aaf10d5367680420cdc56012bfdb3a5",
+      "unchanged": true
+    },
+    {
+      "path": "server/ai-course-creator.js",
+      "before": "4cce2d2da5c7adc6228a291f4a84862b92407e496713863341a8fb374a3474c6",
+      "after": "4cce2d2da5c7adc6228a291f4a84862b92407e496713863341a8fb374a3474c6",
+      "unchanged": true
+    },
+    {
+      "path": "server/ai-course.test.js",
+      "before": "796bbbfa089ed5f4d928048e17a328d999229bbf5014eac2ec247d67baa8223a",
+      "after": "796bbbfa089ed5f4d928048e17a328d999229bbf5014eac2ec247d67baa8223a",
+      "unchanged": true
+    },
+    {
+      "path": "server/ai-providers.js",
+      "before": "e02a5f2b7f49805cbabd92dab262ee83742cdd7c0c38443ce81242cf95210605",
+      "after": "e02a5f2b7f49805cbabd92dab262ee83742cdd7c0c38443ce81242cf95210605",
+      "unchanged": true
+    },
+    {
+      "path": "server/app.js",
+      "before": "029c9c6e2a29982b17990c940ec8b9fcb2024837e74561acb29554fceaa31a7c",
+      "after": "029c9c6e2a29982b17990c940ec8b9fcb2024837e74561acb29554fceaa31a7c",
+      "unchanged": true
+    },
+    {
+      "path": "server/auth.js",
+      "before": "089162ad6cb8fa882b091c14d00797a58676d93f4e6d110e4fe660f32616a47d",
+      "after": "089162ad6cb8fa882b091c14d00797a58676d93f4e6d110e4fe660f32616a47d",
+      "unchanged": true
+    },
+    {
+      "path": "server/authorization/authorize.js",
+      "before": "df010159575e44f364f13368d60e76afed100e3347e09dc02be0c666901fd51b",
+      "after": "df010159575e44f364f13368d60e76afed100e3347e09dc02be0c666901fd51b",
+      "unchanged": true
+    },
+    {
+      "path": "server/authorization/identifiers.js",
+      "before": "30a52464f1ad311ef62398bc0eb411192d2c098babc9a5cc822c03718bfbd4cc",
+      "after": "30a52464f1ad311ef62398bc0eb411192d2c098babc9a5cc822c03718bfbd4cc",
+      "unchanged": true
+    },
+    {
+      "path": "server/authorization/projections.js",
+      "before": "3f1e2e41ec3afca361c72a6ca93370af0770ca231b45aaea08f9159f1fe797f7",
+      "after": "3f1e2e41ec3afca361c72a6ca93370af0770ca231b45aaea08f9159f1fe797f7",
+      "unchanged": true
+    },
+    {
+      "path": "server/authorization/registry.js",
+      "before": "e32f8310666fd9bbcd83140303d56158c4a24f53071334cc45c88e368791bce2",
+      "after": "e32f8310666fd9bbcd83140303d56158c4a24f53071334cc45c88e368791bce2",
+      "unchanged": true
+    },
+    {
+      "path": "server/billing.js",
+      "before": "2c2a569b99406ba0d2ba960b81367b1c468513ee6895a9eb4dbe573fe5cc4c49",
+      "after": "2c2a569b99406ba0d2ba960b81367b1c468513ee6895a9eb4dbe573fe5cc4c49",
+      "unchanged": true
+    },
+    {
+      "path": "server/course-downloads.js",
+      "before": "dc36bcfa47670529cf99858ae0e5fa2ae59360ed2873b49f872db350376a85e5",
+      "after": "dc36bcfa47670529cf99858ae0e5fa2ae59360ed2873b49f872db350376a85e5",
+      "unchanged": true
+    },
+    {
+      "path": "server/course-models.js",
+      "before": "008a341aead1b1191831d54cbf5b47fe860a0a42b1faddf4fd47a2cbbf400b57",
+      "after": "008a341aead1b1191831d54cbf5b47fe860a0a42b1faddf4fd47a2cbbf400b57",
+      "unchanged": true
+    },
+    {
+      "path": "server/course-price.test.js",
+      "before": "d6a9593900a102cfd7455aaa44ffad76492c676c038fc0487493e288b0392ed2",
+      "after": "d6a9593900a102cfd7455aaa44ffad76492c676c038fc0487493e288b0392ed2",
+      "unchanged": true
+    },
+    {
+      "path": "server/course-videos.js",
+      "before": "a0e45073a83f6603d9539845b60cf51766c93b135dd2ca036e79f5eb580f0762",
+      "after": "a0e45073a83f6603d9539845b60cf51766c93b135dd2ca036e79f5eb580f0762",
+      "unchanged": true
+    },
+    {
+      "path": "server/courses.js",
+      "before": "abf247024aa142e6164362ebb811fb5b7b047034bcdc483b95678729c7e400da",
+      "after": "abf247024aa142e6164362ebb811fb5b7b047034bcdc483b95678729c7e400da",
+      "unchanged": true
+    },
+    {
+      "path": "server/curriculum-readings.js",
+      "before": "1c6cbefb7e2e3994c7b688d5bd78103aa72898642db675afa4e5fa1e5675ff6b",
+      "after": "1c6cbefb7e2e3994c7b688d5bd78103aa72898642db675afa4e5fa1e5675ff6b",
+      "unchanged": true
+    },
+    {
+      "path": "server/curriculum-templates.js",
+      "before": "0e30d5e44c3376b29ab58ebf731ed215ccfa4df8acdf8718ae82e7530a5a4f6c",
+      "after": "0e30d5e44c3376b29ab58ebf731ed215ccfa4df8acdf8718ae82e7530a5a4f6c",
+      "unchanged": true
+    },
+    {
+      "path": "server/curriculum.js",
+      "before": "a9dd6e1d4327791edf348d5024c49cf04adb3f15afca2eae31c14b9ed8f9be0f",
+      "after": "a9dd6e1d4327791edf348d5024c49cf04adb3f15afca2eae31c14b9ed8f9be0f",
+      "unchanged": true
+    },
+    {
+      "path": "server/db.js",
+      "before": "f5f8dfa5ca362c64be27e065615b1cfb261bfe94b3aad6e2beff86ed998d2114",
+      "after": "f5f8dfa5ca362c64be27e065615b1cfb261bfe94b3aad6e2beff86ed998d2114",
+      "unchanged": true
+    },
+    {
+      "path": "server/demo-payments.js",
+      "before": "282f1b98e1232d1893554c2d4f7984c42d7a3ab24b38d5c1a2642d135ff485d2",
+      "after": "282f1b98e1232d1893554c2d4f7984c42d7a3ab24b38d5c1a2642d135ff485d2",
+      "unchanged": true
+    },
+    {
+      "path": "server/dev.js",
+      "before": "b79314b39be296c2f97c204ad1b7d7029abe951d611c13774dcf3487fe686ee2",
+      "after": "b79314b39be296c2f97c204ad1b7d7029abe951d611c13774dcf3487fe686ee2",
+      "unchanged": true
+    },
+    {
+      "path": "server/discovery.js",
+      "before": "1afc79455d5c559b692ba2fa67bb275346f418a16da8bcbca7c1af9f77d7bef8",
+      "after": "1afc79455d5c559b692ba2fa67bb275346f418a16da8bcbca7c1af9f77d7bef8",
+      "unchanged": true
+    },
+    {
+      "path": "server/download-zip.js",
+      "before": "a9697d930a7a5fcfaa26542ec06e8d18be4c10893b67542aaf7b35f7e43c4844",
+      "after": "a9697d930a7a5fcfaa26542ec06e8d18be4c10893b67542aaf7b35f7e43c4844",
+      "unchanged": true
+    },
+    {
+      "path": "server/flows.test.js",
+      "before": "c781991b87670bf7cc25222e262c584e8b935075a4ac36da5ef825479cd6f6d5",
+      "after": "c781991b87670bf7cc25222e262c584e8b935075a4ac36da5ef825479cd6f6d5",
+      "unchanged": true
+    },
+    {
+      "path": "server/foundation-courses.js",
+      "before": "09240a16db92a7d22c1cf4e2cc981b30f2ca1cede9b4de380c64bab81857a4f8",
+      "after": "09240a16db92a7d22c1cf4e2cc981b30f2ca1cede9b4de380c64bab81857a4f8",
+      "unchanged": true
+    },
+    {
+      "path": "server/insights.js",
+      "before": "39f041f065d9fe62cf0f648aa40f412bc10cc3dc31546f10ec7f52a9ac4a1148",
+      "after": "39f041f065d9fe62cf0f648aa40f412bc10cc3dc31546f10ec7f52a9ac4a1148",
+      "unchanged": true
+    },
+    {
+      "path": "server/learning.js",
+      "before": "c9bcd0ca825060da92156da17ee10f51417584bc8f8bf06c9b718ec3dc576269",
+      "after": "c9bcd0ca825060da92156da17ee10f51417584bc8f8bf06c9b718ec3dc576269",
+      "unchanged": true
+    },
+    {
+      "path": "server/lms-authorization-http.test.js",
+      "before": "50131348abfbdf1f9a419d92abebca9e6ceb44fc5e1a51fa96887fbefb53ed07",
+      "after": "50131348abfbdf1f9a419d92abebca9e6ceb44fc5e1a51fa96887fbefb53ed07",
+      "unchanged": true
+    },
+    {
+      "path": "server/lms-authorization.test.js",
+      "before": "2b1860843b7da549fb26b3ffdc0fd6c088e034a1f3d0a5da7f987203658f2353",
+      "after": "2b1860843b7da549fb26b3ffdc0fd6c088e034a1f3d0a5da7f987203658f2353",
+      "unchanged": true
+    },
+    {
+      "path": "server/local.js",
+      "before": "a92268018dadd854a35da0a6f1a8a920fb66c4f9697eec488227f710ffc04093",
+      "after": "a92268018dadd854a35da0a6f1a8a920fb66c4f9697eec488227f710ffc04093",
+      "unchanged": true
+    },
+    {
+      "path": "server/openai-tutor.cjs",
+      "before": "f7bb13bdddbecafd071262a5ead60ca3a87db7ade7edc872529d777db0216831",
+      "after": "f7bb13bdddbecafd071262a5ead60ca3a87db7ade7edc872529d777db0216831",
+      "unchanged": true
+    },
+    {
+      "path": "server/payment-config.js",
+      "before": "888f5bfc14c7706918c26cabd602e52a02a8b7a464473c4b409c06dcb6b6649f",
+      "after": "888f5bfc14c7706918c26cabd602e52a02a8b7a464473c4b409c06dcb6b6649f",
+      "unchanged": true
+    },
+    {
+      "path": "server/playlists.js",
+      "before": "6d334f4f93aa0571e9902f07503b113e86890ff4faf5e22f45b1a70fbb54759c",
+      "after": "6d334f4f93aa0571e9902f07503b113e86890ff4faf5e22f45b1a70fbb54759c",
+      "unchanged": true
+    },
+    {
+      "path": "server/practice.js",
+      "before": "25516efdaea09f3733534a2b2a3bcf20f79c3be2ba34586735c78646637deb3e",
+      "after": "25516efdaea09f3733534a2b2a3bcf20f79c3be2ba34586735c78646637deb3e",
+      "unchanged": true
+    },
+    {
+      "path": "server/seed.js",
+      "before": "afeaf5fb4695a2a34f3f2c43b546f62ed42c180ba9b2856a0d88c6460725684b",
+      "after": "afeaf5fb4695a2a34f3f2c43b546f62ed42c180ba9b2856a0d88c6460725684b",
+      "unchanged": true
+    },
+    {
+      "path": "server/skill-activity.js",
+      "before": "1cc771f51331eb24171f625541395c260776aedbfc98b6f68942220ca04d2e16",
+      "after": "1cc771f51331eb24171f625541395c260776aedbfc98b6f68942220ca04d2e16",
+      "unchanged": true
+    },
+    {
+      "path": "server/tenancy/context.js",
+      "before": "76080d8fb92bc3569a32a5ce3f794fc224dd6fe513a1cbabb4c3f9e73ab5bc83",
+      "after": "76080d8fb92bc3569a32a5ce3f794fc224dd6fe513a1cbabb4c3f9e73ab5bc83",
+      "unchanged": true
+    },
+    {
+      "path": "server/tenancy/legacy-boundary.js",
+      "before": "d72b1e9f8bc5343fd9b056f3daa3f4c687765cad09166e09eed60e0d81e30734",
+      "after": "d72b1e9f8bc5343fd9b056f3daa3f4c687765cad09166e09eed60e0d81e30734",
+      "unchanged": true
+    },
+    {
+      "path": "server/tenancy/models.js",
+      "before": "4c4bd4d6bb7328ab3d8746129bf356c759aff628e28dbb14633802f652e4e2d9",
+      "after": "4c4bd4d6bb7328ab3d8746129bf356c759aff628e28dbb14633802f652e4e2d9",
+      "unchanged": true
+    },
+    {
+      "path": "server/tenancy/mongo-adapters.js",
+      "before": "9410519dc4c6e8f0df16028a233973fa7d88ec5eef52ef08dcd83cace5ad82d4",
+      "after": "9410519dc4c6e8f0df16028a233973fa7d88ec5eef52ef08dcd83cace5ad82d4",
+      "unchanged": true
+    },
+    {
+      "path": "server/tenancy/own-reads.js",
+      "before": "6d5a5ef8e77443baaa8231c901c8fa6d2fbe27156697e86e713706a21802150d",
+      "after": "6d5a5ef8e77443baaa8231c901c8fa6d2fbe27156697e86e713706a21802150d",
+      "unchanged": true
+    },
+    {
+      "path": "server/tenancy/platform-policy.js",
+      "before": "c57b5b6b9c3529a2ea6265b303ceb677f15b4466d07a3427f06f060b4800d31d",
+      "after": "c57b5b6b9c3529a2ea6265b303ceb677f15b4466d07a3427f06f060b4800d31d",
+      "unchanged": true
+    },
+    {
+      "path": "server/tenancy/policy.js",
+      "before": "49d04d582f5127b67d4a5f619843bb0383dcf07ec7345f9ab28e836cdb501330",
+      "after": "49d04d582f5127b67d4a5f619843bb0383dcf07ec7345f9ab28e836cdb501330",
+      "unchanged": true
+    },
+    {
+      "path": "server/tenancy/read-services.js",
+      "before": "fe2b6f50542f525a08cfa78433ee639a8f962a45dcf4999e563c875eb7c95136",
+      "after": "fe2b6f50542f525a08cfa78433ee639a8f962a45dcf4999e563c875eb7c95136",
+      "unchanged": true
+    },
+    {
+      "path": "server/tenancy/references.js",
+      "before": "3632e601a4bdc038ec0e5349b264e4563341b722639dd4fbb9746a4ecca897be",
+      "after": "3632e601a4bdc038ec0e5349b264e4563341b722639dd4fbb9746a4ecca897be",
+      "unchanged": true
+    },
+    {
+      "path": "server/tenancy/repository.js",
+      "before": "8002481a23906ff4c822f8a2d9b7722cf735cf53c6a1283ce80e229819cdad80",
+      "after": "8002481a23906ff4c822f8a2d9b7722cf735cf53c6a1283ce80e229819cdad80",
+      "unchanged": true
+    },
+    {
+      "path": "server/tenancy/route-context.js",
+      "before": "70cb3088b70c668c66919ef8c991f32f51c173a7594188eae048ed9e1c0ea947",
+      "after": "70cb3088b70c668c66919ef8c991f32f51c173a7594188eae048ed9e1c0ea947",
+      "unchanged": true
+    },
+    {
+      "path": "server/tenant-foundation.test.js",
+      "before": "3ee3c6988d1dc803d403f5e6de2718263b1316629a5f5c735edb661514fb9885",
+      "after": "3ee3c6988d1dc803d403f5e6de2718263b1316629a5f5c735edb661514fb9885",
+      "unchanged": true
+    },
+    {
+      "path": "server/tenant-mongo.test.js",
+      "before": "3ba1d198bcc21a226f00bae3eb2f148b5eccdc8d38b2e9f172a2958e28c1faea",
+      "after": "3ba1d198bcc21a226f00bae3eb2f148b5eccdc8d38b2e9f172a2958e28c1faea",
+      "unchanged": true
+    },
+    {
+      "path": "server/tenant-routes.test.js",
+      "before": "cabb3bd01f767025d1ab5ff035201f90fa8e934671509256486c8d018b991a78",
+      "after": "cabb3bd01f767025d1ab5ff035201f90fa8e934671509256486c8d018b991a78",
+      "unchanged": true
+    },
+    {
+      "path": "server/test-support/isolated-mongo.js",
+      "before": "a91ad9d74903ec1a8d9fdd55e102190356ff654684cf7e2ee1b3f9c094f9f526",
+      "after": "a91ad9d74903ec1a8d9fdd55e102190356ff654684cf7e2ee1b3f9c094f9f526",
+      "unchanged": true
+    },
+    {
+      "path": "server/tutor-context.js",
+      "before": "8acdc21686b0edfe805201cdf8e69cc0647d63e6a44888e19c494ee4232a9e38",
+      "after": "8acdc21686b0edfe805201cdf8e69cc0647d63e6a44888e19c494ee4232a9e38",
+      "unchanged": true
+    },
+    {
+      "path": "server/tutor-sdk.test.js",
+      "before": "06df0b8a1c0cebb2a1c6e4cef842ec9ba089cd9e603f139d97896ecbb0e88a51",
+      "after": "06df0b8a1c0cebb2a1c6e4cef842ec9ba089cd9e603f139d97896ecbb0e88a51",
+      "unchanged": true
+    },
+    {
+      "path": "server/tutor.js",
+      "before": "2e56d8d78ce91f3f4dc8f49781e8d4da610f32b4774eb3e652bf04d2aaf23b78",
+      "after": "2e56d8d78ce91f3f4dc8f49781e8d4da610f32b4774eb3e652bf04d2aaf23b78",
+      "unchanged": true
+    },
+    {
+      "path": "server/upgrade-curriculum.js",
+      "before": "8a043fcc39fd57354793193cf29cdb5bb99da6d9eb167249a5289ae7542d97b1",
+      "after": "8a043fcc39fd57354793193cf29cdb5bb99da6d9eb167249a5289ae7542d97b1",
+      "unchanged": true
+    },
+    {
+      "path": "server/video-library.js",
+      "before": "bfe7bc3f42006e63b6d89189991abc9002edbe5fbf16d347069084133fe8ea2b",
+      "after": "bfe7bc3f42006e63b6d89189991abc9002edbe5fbf16d347069084133fe8ea2b",
+      "unchanged": true
+    },
+    {
+      "path": "server/video-query.test.js",
+      "before": "350fc3778b207e8b41a0b2d68365832f7a8bf42c77ef90c22fc30d013a7c7105",
+      "after": "350fc3778b207e8b41a0b2d68365832f7a8bf42c77ef90c22fc30d013a7c7105",
+      "unchanged": true
+    },
+    {
+      "path": "server/video-recommendations.js",
+      "before": "24f5a911320a01bdcd388d02faa49439ebb0d19091df0415f83c721e3d0c3894",
+      "after": "24f5a911320a01bdcd388d02faa49439ebb0d19091df0415f83c721e3d0c3894",
+      "unchanged": true
+    },
+    {
+      "path": "server/video-tutor.js",
+      "before": "cb9577f9d09cdbe4bf7aca833efda1352afb195e51056c291b36c2ce6b6e3384",
+      "after": "cb9577f9d09cdbe4bf7aca833efda1352afb195e51056c291b36c2ce6b6e3384",
+      "unchanged": true
+    },
+    {
+      "path": "server/youtube-catalog.js",
+      "before": "4e99d6a0bd1eac7224d26ccc17ce2b398d8b5bec45248da3bc4fdaccee0f67b1",
+      "after": "4e99d6a0bd1eac7224d26ccc17ce2b398d8b5bec45248da3bc4fdaccee0f67b1",
+      "unchanged": true
+    },
+    {
+      "path": "server/youtube.js",
+      "before": "4c24c31848e0b45c634ee31fcc71822b6438cb2cf20ebc1401a34181bd943dda",
+      "after": "4c24c31848e0b45c634ee31fcc71822b6438cb2cf20ebc1401a34181bd943dda",
+      "unchanged": true
+    },
+    {
+      "path": "shared/skills.js",
+      "before": "11bd87b995e485ce3ce7c14202f95f124e7c340cf35600901f0b3d2d04e258a5",
+      "after": "11bd87b995e485ce3ce7c14202f95f124e7c340cf35600901f0b3d2d04e258a5",
+      "unchanged": true
+    },
+    {
+      "path": "shared/video-search.js",
+      "before": "18c1ddd8b00c12ac0ce8dc9ee68aaadf0f4e4c3f431ec53278042e30187c4a10",
+      "after": "18c1ddd8b00c12ac0ce8dc9ee68aaadf0f4e4c3f431ec53278042e30187c4a10",
+      "unchanged": true
+    },
+    {
+      "path": "shared/youtube.js",
+      "before": "16193e8e293acf567290f1666149eb0f94192caffda7bde1b1525cfc03692ad3",
+      "after": "16193e8e293acf567290f1666149eb0f94192caffda7bde1b1525cfc03692ad3",
+      "unchanged": true
+    },
+    {
+      "path": "src/App.css",
+      "before": "c5ac42e56bf8c34eb741d752bc879144f186d7ca0a48fcbb73b967177f7a9240",
+      "after": "c5ac42e56bf8c34eb741d752bc879144f186d7ca0a48fcbb73b967177f7a9240",
+      "unchanged": true
+    },
+    {
+      "path": "src/App.js",
+      "before": "98821b81ccbc85becb78b3df3f904ba9f225fa873ae2b7a7631969f7603a6fcc",
+      "after": "98821b81ccbc85becb78b3df3f904ba9f225fa873ae2b7a7631969f7603a6fcc",
+      "unchanged": true
+    },
+    {
+      "path": "src/assets/learning-hero.jpg",
+      "before": "571928665b186453c82ba120991a66e6bf4473eeb76c165c30ed2651ffd499c1",
+      "after": "571928665b186453c82ba120991a66e6bf4473eeb76c165c30ed2651ffd499c1",
+      "unchanged": true
+    },
+    {
+      "path": "src/common.jsx",
+      "before": "868694ae2f477e7fb3c70286664818b05937d43a3356a0f69b0ba096f8493a8f",
+      "after": "868694ae2f477e7fb3c70286664818b05937d43a3356a0f69b0ba096f8493a8f",
+      "unchanged": true
+    },
+    {
+      "path": "src/components/charts/Charts.jsx",
+      "before": "8aca85eefd8a91758a4a1fc9365c6342a92cdad4083431669ed93a38bc93891f",
+      "after": "8aca85eefd8a91758a4a1fc9365c6342a92cdad4083431669ed93a38bc93891f",
+      "unchanged": true
+    },
+    {
+      "path": "src/components/common/Avatar.jsx",
+      "before": "b3d512c118f6ea3742c2e9df23189767e85519ce16f6605b3ed903e1f63671dc",
+      "after": "b3d512c118f6ea3742c2e9df23189767e85519ce16f6605b3ed903e1f63671dc",
+      "unchanged": true
+    },
+    {
+      "path": "src/components/common/Dialog.jsx",
+      "before": "ede98caa9c4a9a0c02a456eabcda5a2e35b696617c0f1c2266e0821849e4ecad",
+      "after": "ede98caa9c4a9a0c02a456eabcda5a2e35b696617c0f1c2266e0821849e4ecad",
+      "unchanged": true
+    },
+    {
+      "path": "src/components/courses/CourseCard.jsx",
+      "before": "577a9dcbde7c12f28265a51cca204838aa7403e9d015584f3b25dfca6502640d",
+      "after": "577a9dcbde7c12f28265a51cca204838aa7403e9d015584f3b25dfca6502640d",
+      "unchanged": true
+    },
+    {
+      "path": "src/components/courses/CourseDownloads.jsx",
+      "before": "26d7c578a10011b5beddc0ba665dec6045b71ae517bb190662500f64c53bd3ca",
+      "after": "26d7c578a10011b5beddc0ba665dec6045b71ae517bb190662500f64c53bd3ca",
+      "unchanged": true
+    },
+    {
+      "path": "src/components/courses/CourseReviewForm.jsx",
+      "before": "d497eaa8ba7d6d89c22fd8bf8d32604449ddd43c9074f9a8f1db3f33f32be8d5",
+      "after": "d497eaa8ba7d6d89c22fd8bf8d32604449ddd43c9074f9a8f1db3f33f32be8d5",
+      "unchanged": true
+    },
+    {
+      "path": "src/components/layout/DiscoveryPalette.jsx",
+      "before": "952ad8fedf65b8653929c23944355e03dbb39f67e35c68a28272d9cee2503b38",
+      "after": "952ad8fedf65b8653929c23944355e03dbb39f67e35c68a28272d9cee2503b38",
+      "unchanged": true
+    },
+    {
+      "path": "src/components/layout/Header.jsx",
+      "before": "178aaa41d5b24b9d86cce15f8035814fe16c087c3dffc6f00d496c646f4c2f03",
+      "after": "178aaa41d5b24b9d86cce15f8035814fe16c087c3dffc6f00d496c646f4c2f03",
+      "unchanged": true
+    },
+    {
+      "path": "src/components/learning/LessonReading.jsx",
+      "before": "a89f972aa236811ca0470994b70306e71eaaf30cae7392f86b9de050836f6763",
+      "after": "a89f972aa236811ca0470994b70306e71eaaf30cae7392f86b9de050836f6763",
+      "unchanged": true
+    },
+    {
+      "path": "src/components/learning/LessonVideoSearch.jsx",
+      "before": "f675d4e238d6e165c0b93855917e386b4377683c48341ce9163835459813a8e1",
+      "after": "f675d4e238d6e165c0b93855917e386b4377683c48341ce9163835459813a8e1",
+      "unchanged": true
+    },
+    {
+      "path": "src/components/learning/PlaylistControls.jsx",
+      "before": "d732f7c9030c5ec67bb9f0e57204e062898737fea7000fdf594faa175eaa4958",
+      "after": "d732f7c9030c5ec67bb9f0e57204e062898737fea7000fdf594faa175eaa4958",
+      "unchanged": true
+    },
+    {
+      "path": "src/components/learning/Quiz.jsx",
+      "before": "b8d9bcb332113ffd877b9ccb728b02227751f3867b0d3b08135e335f912f9eaf",
+      "after": "b8d9bcb332113ffd877b9ccb728b02227751f3867b0d3b08135e335f912f9eaf",
+      "unchanged": true
+    },
+    {
+      "path": "src/components/learning/RecommendedVideos.jsx",
+      "before": "417cf7ea9f3044c42261c291f1555f40b0f511172f19714843951b26b57865c1",
+      "after": "417cf7ea9f3044c42261c291f1555f40b0f511172f19714843951b26b57865c1",
+      "unchanged": true
+    },
+    {
+      "path": "src/components/learning/TutorMarkdown.jsx",
+      "before": "d38952da785aaa3f78a7a3083c57bb0bd02129d37c931a7b540fe834d30bf1c0",
+      "after": "d38952da785aaa3f78a7a3083c57bb0bd02129d37c931a7b540fe834d30bf1c0",
+      "unchanged": true
+    },
+    {
+      "path": "src/components/learning/TutorPanel.jsx",
+      "before": "b6dd210863066fa921abf02c47236134a35a423a7cc721eba28976ca8ab05466",
+      "after": "b6dd210863066fa921abf02c47236134a35a423a7cc721eba28976ca8ab05466",
+      "unchanged": true
+    },
+    {
+      "path": "src/components/learning/YouTubeLesson.jsx",
+      "before": "61b66359b3672fa2bf0070c0ef10a069f40b943bcd5743a7f32c7eb353845363",
+      "after": "61b66359b3672fa2bf0070c0ef10a069f40b943bcd5743a7f32c7eb353845363",
+      "unchanged": true
+    },
+    {
+      "path": "src/context/AppContext.jsx",
+      "before": "13f0007714ff6998d328412e1c81b51316d2d5b4073e135cc94633e409a4d401",
+      "after": "13f0007714ff6998d328412e1c81b51316d2d5b4073e135cc94633e409a4d401",
+      "unchanged": true
+    },
+    {
+      "path": "src/data/skillEvidence.js",
+      "before": "2a4631c12e3f575aea8cfc45e42c999d97b59806adfd6384601a6cd2e4a8ce41",
+      "after": "2a4631c12e3f575aea8cfc45e42c999d97b59806adfd6384601a6cd2e4a8ce41",
+      "unchanged": true
+    },
+    {
+      "path": "src/data/workspace.js",
+      "before": "2fe57f181d04cb096848452506e25737ce9337ca8362287a06a0c4235fed6a44",
+      "after": "2fe57f181d04cb096848452506e25737ce9337ca8362287a06a0c4235fed6a44",
+      "unchanged": true
+    },
+    {
+      "path": "src/hooks/useRequest.js",
+      "before": "8e266f2f1ab29ff43dd039c261bda82fe293919d96092ee4e5a2ac8a06572c6c",
+      "after": "8e266f2f1ab29ff43dd039c261bda82fe293919d96092ee4e5a2ac8a06572c6c",
+      "unchanged": true
+    },
+    {
+      "path": "src/index.css",
+      "before": "daf22c296c801d3d533083361cc59fbdc22e5bfe528aa4bad1973b54cc5448a4",
+      "after": "daf22c296c801d3d533083361cc59fbdc22e5bfe528aa4bad1973b54cc5448a4",
+      "unchanged": true
+    },
+    {
+      "path": "src/index.js",
+      "before": "eadee16a69ff4b3d0694a1f5a54268c39c26627e3e8a70240e19254281f798f2",
+      "after": "eadee16a69ff4b3d0694a1f5a54268c39c26627e3e8a70240e19254281f798f2",
+      "unchanged": true
+    },
+    {
+      "path": "src/layouts/PublicLayout.jsx",
+      "before": "d0f3389b939c5579cebfabfede1787fcff35ec4f4f039efd5a75ffd234d7b7a3",
+      "after": "d0f3389b939c5579cebfabfede1787fcff35ec4f4f039efd5a75ffd234d7b7a3",
+      "unchanged": true
+    },
+    {
+      "path": "src/layouts/WorkspaceLayout.jsx",
+      "before": "76d0832c6ed307ccd9a3508aed12b74839241ff49c1a328232f00f094859d7c1",
+      "after": "76d0832c6ed307ccd9a3508aed12b74839241ff49c1a328232f00f094859d7c1",
+      "unchanged": true
+    },
+    {
+      "path": "src/main.jsx",
+      "before": "6f99b2018ef087202b3e006c9f682ca0cd1653099d007d7286d4bf95de2923fc",
+      "after": "6f99b2018ef087202b3e006c9f682ca0cd1653099d007d7286d4bf95de2923fc",
+      "unchanged": true
+    },
+    {
+      "path": "src/pages/admin/Admin.jsx",
+      "before": "8725284130f94c2a683ba0648d4036f2c5d0d4da1e88ac0206e557f8562bff28",
+      "after": "8725284130f94c2a683ba0648d4036f2c5d0d4da1e88ac0206e557f8562bff28",
+      "unchanged": true
+    },
+    {
+      "path": "src/pages/admin/CertificatesAdmin.jsx",
+      "before": "548c2ba580421518e339c8ea5ac5194fb54b603682fd9abc699c694045caeee4",
+      "after": "548c2ba580421518e339c8ea5ac5194fb54b603682fd9abc699c694045caeee4",
+      "unchanged": true
+    },
+    {
+      "path": "src/pages/admin/CourseVideos.jsx",
+      "before": "509dcca25cde18ea1a1f48bdb307722943fa90ff7eff5e23a4d31f0c536f80ab",
+      "after": "509dcca25cde18ea1a1f48bdb307722943fa90ff7eff5e23a4d31f0c536f80ab",
+      "unchanged": true
+    },
+    {
+      "path": "src/pages/admin/LearningProgress.jsx",
+      "before": "bb55279cbe849c237a480a5ddc811f8c02ced920eba8ce4c58b06eaf504514d7",
+      "after": "bb55279cbe849c237a480a5ddc811f8c02ced920eba8ce4c58b06eaf504514d7",
+      "unchanged": true
+    },
+    {
+      "path": "src/pages/admin/Payments.jsx",
+      "before": "ad9c557a664bcaa11f0f405214869233fa79632bd116c6e08f9928d70f654017",
+      "after": "ad9c557a664bcaa11f0f405214869233fa79632bd116c6e08f9928d70f654017",
+      "unchanged": true
+    },
+    {
+      "path": "src/pages/admin/PlatformSettings.jsx",
+      "before": "18d4f55121be4e47b13d106e3892779803ed0f7368cec00b4a9aedd5409b7ea4",
+      "after": "18d4f55121be4e47b13d106e3892779803ed0f7368cec00b4a9aedd5409b7ea4",
+      "unchanged": true
+    },
+    {
+      "path": "src/pages/admin/Reports.jsx",
+      "before": "fb0119e12b905b38f3b1b8432b0f6e8795837ead08866e2b7f6fa963a77bfe65",
+      "after": "fb0119e12b905b38f3b1b8432b0f6e8795837ead08866e2b7f6fa963a77bfe65",
+      "unchanged": true
+    },
+    {
+      "path": "src/pages/admin/UsersAdmin.jsx",
+      "before": "861c1f7791dfc5fef75fd8b977289704efb40c4db391b6a3c465a8f067cdc23b",
+      "after": "861c1f7791dfc5fef75fd8b977289704efb40c4db391b6a3c465a8f067cdc23b",
+      "unchanged": true
+    },
+    {
+      "path": "src/pages/admin/YouTubeSettings.jsx",
+      "before": "634476f7d3e8102f73ee2ac2e5c091c42be78f346b81e19e836ba110f619c0a2",
+      "after": "634476f7d3e8102f73ee2ac2e5c091c42be78f346b81e19e836ba110f619c0a2",
+      "unchanged": true
+    },
+    {
+      "path": "src/pages/auth/Account.jsx",
+      "before": "a443a54b9c757fa146427f3076e75cea125b730a775cd0044c38fcd8b57fcf61",
+      "after": "a443a54b9c757fa146427f3076e75cea125b730a775cd0044c38fcd8b57fcf61",
+      "unchanged": true
+    },
+    {
+      "path": "src/pages/instructor/AICourseCreator.jsx",
+      "before": "67279615d5bd39ac248dd95564632e874436ec5d16d8d5f28053d297cd5882d5",
+      "after": "67279615d5bd39ac248dd95564632e874436ec5d16d8d5f28053d297cd5882d5",
+      "unchanged": true
+    },
+    {
+      "path": "src/pages/instructor/Assignments.jsx",
+      "before": "f560c6319206aa5d6208a316e5cdaa5e491303b1dcaf7457ec01b7406c7a15e0",
+      "after": "f560c6319206aa5d6208a316e5cdaa5e491303b1dcaf7457ec01b7406c7a15e0",
+      "unchanged": true
+    },
+    {
+      "path": "src/pages/instructor/InstructorOverview.jsx",
+      "before": "014c094283e07a1d9023118ca365a8d954a09117784fbbccf4e9a16d88e3ea97",
+      "after": "014c094283e07a1d9023118ca365a8d954a09117784fbbccf4e9a16d88e3ea97",
+      "unchanged": true
+    },
+    {
+      "path": "src/pages/instructor/Studio.jsx",
+      "before": "8d4c13c1f45541220d3c52a66f0a0b46583e6b112244f728c9adef0513ddabea",
+      "after": "8d4c13c1f45541220d3c52a66f0a0b46583e6b112244f728c9adef0513ddabea",
+      "unchanged": true
+    },
+    {
+      "path": "src/pages/payments/CourseCheckout.jsx",
+      "before": "9d7f5899835e901728cbb85e06e30c4bd0b5a424ea768158a72aa26bdec2ab55",
+      "after": "9d7f5899835e901728cbb85e06e30c4bd0b5a424ea768158a72aa26bdec2ab55",
+      "unchanged": true
+    },
+    {
+      "path": "src/pages/payments/DemoPayments.jsx",
+      "before": "805aaba61678818edee167f7630e6313224dea10d78abeacc3cad0fdc6b03745",
+      "after": "805aaba61678818edee167f7630e6313224dea10d78abeacc3cad0fdc6b03745",
+      "unchanged": true
+    },
+    {
+      "path": "src/pages/public/CourseDetails.jsx",
+      "before": "a4f62be8c1c50c032dc76a072bc37c6cc9aeffd37f1c43fc23425e456dce2045",
+      "after": "a4f62be8c1c50c032dc76a072bc37c6cc9aeffd37f1c43fc23425e456dce2045",
+      "unchanged": true
+    },
+    {
+      "path": "src/pages/public/Explore.jsx",
+      "before": "6769ba0dff75c77526244026837112e4e3d1eff496297cc6d9c7f7d671fdec45",
+      "after": "6769ba0dff75c77526244026837112e4e3d1eff496297cc6d9c7f7d671fdec45",
+      "unchanged": true
+    },
+    {
+      "path": "src/pages/public/Landing.jsx",
+      "before": "f84ff39c336130fd1c05b01efb7adc13e80ee41260a6bfd76c125ac44507ab1f",
+      "after": "f84ff39c336130fd1c05b01efb7adc13e80ee41260a6bfd76c125ac44507ab1f",
+      "unchanged": true
+    },
+    {
+      "path": "src/pages/public/Teach.jsx",
+      "before": "1b3692ac5a4d12f61d484bdcea66a7feaec7fbd4e0c0c6f8f59d7e4f76f003ee",
+      "after": "1b3692ac5a4d12f61d484bdcea66a7feaec7fbd4e0c0c6f8f59d7e4f76f003ee",
+      "unchanged": true
+    },
+    {
+      "path": "src/pages/public/VerifyCertificate.jsx",
+      "before": "6bc941c2deefb46b490c0fe2708f575728f65b8305e6e72a624dc4092dbc8ee9",
+      "after": "6bc941c2deefb46b490c0fe2708f575728f65b8305e6e72a624dc4092dbc8ee9",
+      "unchanged": true
+    },
+    {
+      "path": "src/pages/student/AICommandCenter.jsx",
+      "before": "3d34313a62b85e70f8b06abf8b2d3b0212bd459e252cf9f9116b0f9ce8da8173",
+      "after": "3d34313a62b85e70f8b06abf8b2d3b0212bd459e252cf9f9116b0f9ce8da8173",
+      "unchanged": true
+    },
+    {
+      "path": "src/pages/student/AdditionalLearning.jsx",
+      "before": "b5f9fe8a643b6a67c8706ec80c7ebe5969c543d52ae55dfa62e142aeb7c665ea",
+      "after": "b5f9fe8a643b6a67c8706ec80c7ebe5969c543d52ae55dfa62e142aeb7c665ea",
+      "unchanged": true
+    },
+    {
+      "path": "src/pages/student/Assessments.jsx",
+      "before": "8f7db380cac1199ad5362d9923ac1141bda56aa750a0758983a87305ebbb18e1",
+      "after": "8f7db380cac1199ad5362d9923ac1141bda56aa750a0758983a87305ebbb18e1",
+      "unchanged": true
+    },
+    {
+      "path": "src/pages/student/Certificates.jsx",
+      "before": "8d321a0f8eb09cbf00615d955018b056e6e1c348ef5fd10ed9d663fb5d63ddf3",
+      "after": "8d321a0f8eb09cbf00615d955018b056e6e1c348ef5fd10ed9d663fb5d63ddf3",
+      "unchanged": true
+    },
+    {
+      "path": "src/pages/student/Insights.jsx",
+      "before": "2474b7465538de7866baf8683216e6dd410258ef5faab1b349cf2afed068dde2",
+      "after": "2474b7465538de7866baf8683216e6dd410258ef5faab1b349cf2afed068dde2",
+      "unchanged": true
+    },
+    {
+      "path": "src/pages/student/Messages.jsx",
+      "before": "7050d124f2d6c2523735694f087f1277c1176084910392918ce989d66f729a96",
+      "after": "7050d124f2d6c2523735694f087f1277c1176084910392918ce989d66f729a96",
+      "unchanged": true
+    },
+    {
+      "path": "src/pages/student/OfflineLearning.jsx",
+      "before": "8e528f5eb0677b03c13d1aa3ff2fcae3e24a96aead1f687e954f9ecc4b558b09",
+      "after": "8e528f5eb0677b03c13d1aa3ff2fcae3e24a96aead1f687e954f9ecc4b558b09",
+      "unchanged": true
+    },
+    {
+      "path": "src/pages/student/Orders.jsx",
+      "before": "d07423e5152bcdab99848bb6bb2b015592704b65af951ea4a5897048c102a245",
+      "after": "d07423e5152bcdab99848bb6bb2b015592704b65af951ea4a5897048c102a245",
+      "unchanged": true
+    },
+    {
+      "path": "src/pages/student/Overview.jsx",
+      "before": "89d20d99e4e452aa9bb643b8c3c76f7513f8ca7525c9798c609e29873f423ca5",
+      "after": "89d20d99e4e452aa9bb643b8c3c76f7513f8ca7525c9798c609e29873f423ca5",
+      "unchanged": true
+    },
+    {
+      "path": "src/pages/student/Player.jsx",
+      "before": "b3769bc59abe8369cca9f0e256b9044a1d07d52027fef1a42b8dc8df14f6d0db",
+      "after": "b3769bc59abe8369cca9f0e256b9044a1d07d52027fef1a42b8dc8df14f6d0db",
+      "unchanged": true
+    },
+    {
+      "path": "src/pages/student/Playlists.jsx",
+      "before": "b1d1e187d71e584c20853e3cea83217caa8e43a9a7bc7ceab28103bf9de5e033",
+      "after": "b1d1e187d71e584c20853e3cea83217caa8e43a9a7bc7ceab28103bf9de5e033",
+      "unchanged": true
+    },
+    {
+      "path": "src/pages/student/Practice.jsx",
+      "before": "ab9054dab24a5a741e878c2de8e99595e8572f045ff3d77f01fe92812859d0ff",
+      "after": "ab9054dab24a5a741e878c2de8e99595e8572f045ff3d77f01fe92812859d0ff",
+      "unchanged": true
+    },
+    {
+      "path": "src/pages/student/Profile.jsx",
+      "before": "2a96e9ab915da27fbf1d64ddc6df64dc94050f36ee0c7114d6899a570371edd2",
+      "after": "2a96e9ab915da27fbf1d64ddc6df64dc94050f36ee0c7114d6899a570371edd2",
+      "unchanged": true
+    },
+    {
+      "path": "src/pages/student/Roadmap.jsx",
+      "before": "ebaa106bc4a685fe37f1215933bee6596323fee67677e306118d12f725dd40ac",
+      "after": "ebaa106bc4a685fe37f1215933bee6596323fee67677e306118d12f725dd40ac",
+      "unchanged": true
+    },
+    {
+      "path": "src/pages/student/Schedule.jsx",
+      "before": "1ddde6193a718b87a8ac8f48a65dfce9c58b0b492b74040b59675dcb58017167",
+      "after": "1ddde6193a718b87a8ac8f48a65dfce9c58b0b492b74040b59675dcb58017167",
+      "unchanged": true
+    },
+    {
+      "path": "src/pages/student/SkillUniverse.jsx",
+      "before": "30be0ca788eb6c7a5eaa1edfbce9f4c3a29340a9c2791713554c3c08b15068c1",
+      "after": "30be0ca788eb6c7a5eaa1edfbce9f4c3a29340a9c2791713554c3c08b15068c1",
+      "unchanged": true
+    },
+    {
+      "path": "src/pages/student/Tutor.jsx",
+      "before": "f4a775a24077ea7e49fc843dd01a047c66c012116df0bbfe3e54fd041c02bf68",
+      "after": "f4a775a24077ea7e49fc843dd01a047c66c012116df0bbfe3e54fd041c02bf68",
+      "unchanged": true
+    },
+    {
+      "path": "src/pages/student/VideoLearning.jsx",
+      "before": "607d654d08422e515954552648bc84387239ea3d58f0cb4434687e1d66c5afa1",
+      "after": "607d654d08422e515954552648bc84387239ea3d58f0cb4434687e1d66c5afa1",
+      "unchanged": true
+    },
+    {
+      "path": "src/pages/student/Videos.jsx",
+      "before": "34be31270917cce0fbf5b59dbb03e619870e63b3d105b81caae7b2a27fe76153",
+      "after": "34be31270917cce0fbf5b59dbb03e619870e63b3d105b81caae7b2a27fe76153",
+      "unchanged": true
+    },
+    {
+      "path": "src/routes/AppRoutes.jsx",
+      "before": "9baf5233496882f04e6218fa99c7deed02417e5d92bdcb0d5e0ac084dd94fba6",
+      "after": "9baf5233496882f04e6218fa99c7deed02417e5d92bdcb0d5e0ac084dd94fba6",
+      "unchanged": true
+    },
+    {
+      "path": "src/services/api.js",
+      "before": "050ea1cfc67eaefed4914a616ed5e947392bd5fe2b5feb1a1c7d3e672ef372af",
+      "after": "050ea1cfc67eaefed4914a616ed5e947392bd5fe2b5feb1a1c7d3e672ef372af",
+      "unchanged": true
+    },
+    {
+      "path": "src/services/certificatePdf.js",
+      "before": "a7d66ed5953d4690d8a726237c91a15be03fdca079600e6a4dee95e041b1977f",
+      "after": "a7d66ed5953d4690d8a726237c91a15be03fdca079600e6a4dee95e041b1977f",
+      "unchanged": true
+    },
+    {
+      "path": "src/services/courseDownloads.js",
+      "before": "084b69d0fe1b138a35061234b4431684c9f69141e73685bf88b4e6353811051e",
+      "after": "084b69d0fe1b138a35061234b4431684c9f69141e73685bf88b4e6353811051e",
+      "unchanged": true
+    },
+    {
+      "path": "src/services/courseUpdates.js",
+      "before": "a45e53d44c6e3556746c8e722b1e9b650bc8ba1d4cb8473e23ec5a795e43eba9",
+      "after": "a45e53d44c6e3556746c8e722b1e9b650bc8ba1d4cb8473e23ec5a795e43eba9",
+      "unchanged": true
+    },
+    {
+      "path": "src/services/demoFiles.js",
+      "before": "b236646f610c7155851a6dc9e23f5630638360481b02fd427355256064060423",
+      "after": "b236646f610c7155851a6dc9e23f5630638360481b02fd427355256064060423",
+      "unchanged": true
+    },
+    {
+      "path": "src/styles.css",
+      "before": "ea52aba64277a2af5a26f9f1e9dd728566a9df70eabe5c6c8ae96c01a8367d90",
+      "after": "ea52aba64277a2af5a26f9f1e9dd728566a9df70eabe5c6c8ae96c01a8367d90",
+      "unchanged": true
+    },
+    {
+      "path": "src/styles/innovation.css",
+      "before": "8785d5f86587da7156267c8b0e92c1e64a18baadba24c3baf01ef27316583eb8",
+      "after": "8785d5f86587da7156267c8b0e92c1e64a18baadba24c3baf01ef27316583eb8",
+      "unchanged": true
+    },
+    {
+      "path": "src/styles/product.css",
+      "before": "ac4b23f13f90ef1b78a620dbfb126176fd6a994596d4bfe2ffb05fc66ffc6cad",
+      "after": "ac4b23f13f90ef1b78a620dbfb126176fd6a994596d4bfe2ffb05fc66ffc6cad",
+      "unchanged": true
+    },
+    {
+      "path": "src/styles/tutor.css",
+      "before": "9293570aaabedcfe39fca66adf4ddb6c9acac85766d201cda6cd7d301a0dd42a",
+      "after": "9293570aaabedcfe39fca66adf4ddb6c9acac85766d201cda6cd7d301a0dd42a",
+      "unchanged": true
+    },
+    {
+      "path": "src/styles/video-learning.css",
+      "before": "cca3b6e8acf056949fb3141247115c4e621406eecc7c787c915057f52d53b682",
+      "after": "cca3b6e8acf056949fb3141247115c4e621406eecc7c787c915057f52d53b682",
+      "unchanged": true
+    },
+    {
+      "path": "src/styles/workspaces.css",
+      "before": "fdac8e19970fab9346be7ad01455b2e767af2414276cf34b1ecb0608a111cbe2",
+      "after": "fdac8e19970fab9346be7ad01455b2e767af2414276cf34b1ecb0608a111cbe2",
+      "unchanged": true
+    },
+    {
+      "path": "src/utils/coursePrice.js",
+      "before": "2ffadd4cddcfa22f79d94734b2178f754725140a68cac36ed73d99f6d0f5e250",
+      "after": "2ffadd4cddcfa22f79d94734b2178f754725140a68cac36ed73d99f6d0f5e250",
+      "unchanged": true
+    },
+    {
+      "path": "src/utils/routes.js",
+      "before": "9be097026fcd8d7e3c09547c331af39ac5e3b6e2ea163db1d1102d193a9018c7",
+      "after": "9be097026fcd8d7e3c09547c331af39ac5e3b6e2ea163db1d1102d193a9018c7",
+      "unchanged": true
+    },
+    {
+      "path": "vite.config.js",
+      "before": "0f61e0366a34f63e2fef9f2a753e208f17f746774a3a1e35486e19bef0f240c7",
+      "after": "0f61e0366a34f63e2fef9f2a753e208f17f746774a3a1e35486e19bef0f240c7",
+      "unchanged": true
+    }
+  ],
+  "createdFiles": [
+    {
+      "path": "server/governance/canonical.js",
+      "sha256": "67d9577baca7f5e56d3ee0e195b18e4788112a9ecfdd752c91d4ea363e55b02e"
+    },
+    {
+      "path": "server/governance/registry.js",
+      "sha256": "ca9ebba523f4b2dfdca62148a65de03ad3d484ab1d38e8ca5926b3fc887da65e"
+    },
+    {
+      "path": "server/governance/authority.js",
+      "sha256": "a8e6ac54d925c225f55fd69c01bde290e14a33cbf40ec35819005b30dcdef48b"
+    },
+    {
+      "path": "server/governance/models.js",
+      "sha256": "253f905c74e65d482b26907fa7fbcc4cac96483bba4b89f722054bc8055e546d"
+    },
+    {
+      "path": "server/governance/approvals.js",
+      "sha256": "d32b9a091c33aa0009c2517fdfe07f9785c4443d44cd41ff12130f66a23179b2"
+    },
+    {
+      "path": "server/governance/audit.js",
+      "sha256": "b5c7de3d70f4450aadc3a313480bbd8a2cf934e3cb35a130e61c1d5a10a88161"
+    },
+    {
+      "path": "server/lms-governance.test.js",
+      "sha256": "974be02ad4e41ac66ea4c179485ed857e4e6771e1ac437fd8b76ec4255c051f6"
+    },
+    {
+      "path": "docs/EDUNEX_P2_A1_IMPLEMENTATION_REPORT.md",
+      "sha256": "c684386e44f51a3c3426dd4e58eca66f87d45717bc85534fd459ba9f8a25bc4f"
+    }
+  ],
+  "modifiedExisting": [],
+  "deletedExisting": [],
+  "testEvidence": [
+    {
+      "path": "C:\\Users\\ALAMPC~1\\AppData\\Local\\Temp\\edunex-p2a1-157e22956e2b4c2cba216e7bc34acd96\\pure-unit-tests-first.log",
+      "sha256": "affbc9ae8c5931e5b7ae2dacb8369c09470b65c13a1e404c8f7d612658af21cc"
+    },
+    {
+      "path": "C:\\Users\\ALAMPC~1\\AppData\\Local\\Temp\\edunex-p2a1-157e22956e2b4c2cba216e7bc34acd96\\pure-unit-tests-final.log",
+      "sha256": "dff4abac2987d8bd29257ee895764da2f3d26216b3bda0731ff0e7452e8c5294"
+    },
+    {
+      "path": "C:\\Users\\ALAMPC~1\\AppData\\Local\\Temp\\edunex-p2a1-157e22956e2b4c2cba216e7bc34acd96\\pure-security-compatibility-final.log",
+      "sha256": "098a6e32343ec017f15d966f056faaa180cb4c7f4330ed0afeb830c8c3f5a40a"
+    }
+  ],
+  "finalPureTestCounts": {
+    "passed": 51,
+    "failed": 0,
+    "skipped": 0,
+    "newGovernanceTests": 44,
+    "unchangedPhase1PureTests": 7
+  },
+  "excluded": [
+    ".env*",
+    ".git",
+    "node_modules",
+    ".edunex-data",
+    "dist",
+    "build",
+    ".codex",
+    ".aws"
+  ],
+  "selfHashPolicy": "Manifest excludes itself to avoid circular hashing; final digest in private delivery-receipt.json.",
+  "noRuntimeIntegration": true
+}

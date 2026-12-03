@@ -1,0 +1,138 @@
+.hub-masthead { display: grid; gap: 0; min-width: 0; }
+.hub-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr);
+  min-height: clamp(28rem, 41vw, 34rem);
+  overflow: hidden;
+  border-radius: clamp(1.15rem, 3.5vw, 2.4rem);
+  background: #142b4a;
+  color: #f8faff;
+  isolation: isolate;
+}
+.hub-hero-copy {
+  align-content: center;
+  position: relative;
+  display: grid;
+  align-items: start;
+  gap: clamp(1rem, 2vw, 1.65rem);
+  padding: clamp(1.8rem, 5vw, 4.65rem);
+  min-width: 0;
+  isolation: isolate;
+}
+.hub-hero-copy::before {
+  content: '';
+  position: absolute;
+  inset: 4% -14% -4% -23%;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 70% 78%, #2862a369, transparent 63%), radial-gradient(ellipse at 25% 62%, #0b6d715c, transparent 72%);
+}
+.hub-hero-kicker { display: flex; align-items: center; gap: .65rem; color: #a4e9e1; font-weight: 700; font-size: .83rem; letter-spacing: .045em; }
+.hub-hero-kicker > span { width: .52rem; height: .52rem; border-radius: 50%; background: #85e2d7; box-shadow: 0 0 0 .23rem #85e2d72b; }
+.hub-hero h1 { display: grid; gap: 0; margin: 0; color: #fff; font-size: clamp(2.45rem, 5.4vw, 5.15rem); line-height: 1.01; letter-spacing: -.075em; }
+.hub-hero h1 > span { display: block; }
+.hub-hero h1 em { color: #8fe5d8; font-style: normal; }
+.hub-hero .hub-hero-intro { color: #d7e5f9; max-width: 33ch; font-size: clamp(1rem, 1.65vw, 1.24rem); }
+.hub-hero-actions { flex-wrap: wrap; }
+.hub-hero .button.primary { background: #a7eee5; color: #102a47; border-color: #a7eee5; }
+.hub-hero .button.subtle { color: #fff; border-color: #84a7c8; background: #18365a; }
+.hub-hero .button:hover { box-shadow: 0 0 0 2px #9beee680; }
+.hub-hero-visual { min-width: 0; min-height: 100%; position: relative; display: grid; }
+.hub-hero-photo { position: absolute; width: 100%; height: 100%; object-fit: cover; object-position: 51% 50%; }
+.hub-hero-feature { position: absolute; z-index: 1; width: max-content; max-width: min(85%, 19rem); }
+.hub-hero-course { bottom: 7%; left: 5%; }
+.hub-hero-instructor { top: 6%; right: 5%; animation-delay: 1.2s; }
+.hub-hero-feature a { display: flex; width: 100%; align-items: center; gap: .65rem; border-radius: .85rem; border: 1px solid #cae1f4; padding: .65rem; background: #f8fbff; color: #172d4a; box-shadow: 0 7px 27px #09244135; }
+.hub-hero-feature a > span:nth-child(2) { min-width: 0; }
+.hub-hero-feature small,.hub-hero-feature strong { display: block; overflow-wrap: anywhere; }
+.hub-hero-feature small { color: #475b72; font-size: .72rem; }
+.hub-hero-feature strong { line-height: 1.27; font-size: .83rem; }
+.hub-hero-feature .mini-icon { width: 2rem; height: 2rem; min-width: 2rem; background: #e4eefc; color: #2457a3; }
+.public-main:has(.hub-masthead) #instructors { scroll-margin-top: calc(var(--nav-height, 68px) + 1rem); }
+@media (prefers-reduced-motion: no-preference) {
+  .hub-hero-copy > * { animation: hub-enter .65s cubic-bezier(.22,.7,.23,1) backwards; }
+  .hub-hero-copy h1 { animation: hub-enter .76s .08s cubic-bezier(.22,.7,.23,1) backwards; }
+  .hub-hero-copy h1 > span + span { animation: hub-enter .65s .18s cubic-bezier(.22,.7,.23,1) backwards; }
+  .hub-hero-copy .hub-hero-intro { animation-delay: .21s; }
+  .hub-hero-copy .hub-hero-actions { animation-delay: .29s; }
+  .hub-hero-visual { animation: hub-enter .75s .08s cubic-bezier(.22,.7,.23,1) backwards; }
+  .hub-hero-copy::before { animation: hub-glow 13s ease-in-out alternate infinite; }
+}
+@keyframes hub-enter { from { opacity: 0; transform: translateY(1rem); } to { opacity: 1; transform: translateY(0); } }
+@keyframes hub-glow { to { transform: translateX(8%) scale(1.12); } }
+@media (max-width: 800px) {
+  .hub-hero { grid-template-columns: minmax(0,1fr); }
+  .hub-hero-copy { padding: clamp(1.35rem, 6vw, 3rem); }
+  .hub-hero-visual { min-height: clamp(15rem, 52vw, 25rem); }
+}
+@media (max-width: 620px) {
+  .hub-hero-feature { max-width: 78%; }
+  .hub-hero-instructor { right: 4%; top: 5%; }
+}
+
+[data-theme="light"] .hub-hero {
+  background: linear-gradient(145deg,var(--white),var(--violet));
+  border: 1px solid var(--line);
+  color: var(--base);
+  box-shadow: var(--shadow);
+}
+[data-theme="light"] .hub-hero-copy::before {
+  background: radial-gradient(ellipse at 63% 76%,var(--tone-green),transparent 67%);
+}
+[data-theme="light"] .hub-hero h1 { color: var(--base); }
+[data-theme="light"] .hub-hero h1 em { color: var(--purple); }
+[data-theme="light"] .hub-hero-kicker { color: var(--emerald); }
+[data-theme="light"] .hub-hero-kicker > span { background: var(--brand-teal); }
+[data-theme="light"] .hub-hero .hub-hero-intro { color: var(--muted); }
+[data-theme="light"] .hub-hero .button.primary { color: var(--action-ink); background: var(--purple); border-color: var(--purple); }
+[data-theme="light"] .hub-hero .button.primary:hover { background: var(--action-hover); }
+[data-theme="light"] .hub-hero .button.subtle { color: var(--base); background: var(--white); border-color: var(--field); }
+[data-theme="light"] .hub-hero .button.subtle:hover { background: var(--violet); }
+
+
+.category-rail-description {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  padding: clamp(.65rem, 2vw, 1.5rem);
+  color: #fff;
+  background: rgb(0 0 0 / 92%);
+  font-size: clamp(.8rem, 1.2vw, .98rem);
+  line-height: 1.4;
+  text-align: center;
+  overflow-wrap: anywhere;
+  opacity: 0;
+  transition: opacity var(--ui-speed) ease;
+}
+.category-rail-tile:focus-visible .category-rail-description { opacity: 1; }
+@media (hover: hover) {
+  .category-rail-tile:hover .category-rail-description { opacity: 1; }
+}
+@media (hover: none) {
+  .category-rail-description {
+    position: static;
+    min-height: 5.5rem;
+    background: #111827;
+    text-align: start;
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .category-rail-description { transition: none; }
+}
+
+/* Highlight the existing next steps in the complementary palette. */
+.public-main .landing-band {
+  color: var(--feature-ink);
+  background: linear-gradient(108deg,var(--feature-bg),var(--feature-tint));
+}
+.public-main .landing-band p { color: var(--feature-muted); }
+.public-main .landing-band .button.subtle {
+  color: var(--feature-action-ink);
+  background: var(--feature-action);
+  border-color: transparent;
+}
+.public-main .landing-band .button.subtle:hover { background: var(--feature-hover); }
+.public-main .landing-band .button.subtle:focus-visible { outline-color: var(--feature-link); }
+
