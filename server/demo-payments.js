@@ -12,7 +12,6 @@ const states = ['pending', 'approved', 'rejected'];
 const studentFields = { studentEmail: 0, studentName: 0, userId: 0, reviewedBy: 0, demoAccessProcessedAt: 0 };
 
 async function grantDemoAccess(payment) {
-  if (payment.practiceOnly) return false;
   const course = await db('courses').findOne({ _id: payment.courseId }, { projection: { _id: 1 } });
   const record = course && await enrollment(payment.userId, payment.courseId, 'demo');
   await db('demoPayments').updateOne({ _id: payment._id, demoAccessProcessedAt: { $exists: false } }, { $set: { demoAccessProcessedAt: now() } });
@@ -21,7 +20,7 @@ async function grantDemoAccess(payment) {
 
 export async function syncApprovedDemoPayments() {
   if (!demo()) return;
-  const approved = db('demoPayments').find({ status: 'approved', practiceOnly: { $ne: true }, demoAccessProcessedAt: { $exists: false } });
+  const approved = db('demoPayments').find({ status: 'approved', demoAccessProcessedAt: { $exists: false } });
   for await (const payment of approved) await grantDemoAccess(payment);
 }
 
@@ -37,47 +36,12 @@ async function list(req, res, filter, projection) {
   res.json({ items, page, pages: Math.max(1, Math.ceil(total / pageSize)) });
 }
 
-demoPayments.get('/demo-payments', role('student'), (req, res) => list(req, res, {
-  userId: req.user._id, ...(req.query.practice === '1' && { practiceOnly: true, status: 'approved' }),
-}, studentFields));
+demoPayments.get('/demo-payments', role('student'), (req, res) => list(req, res, { userId: req.user._id }, studentFields));
 
 demoPayments.get('/demo-payments/course/:courseId', role('student'), async (req, res) => {
   const courseId = string(req.params.courseId, 60);
   const payment = await ownHistoryDb(req,'demoPayments').findOne({ userId: req.user._id, courseId }, { projection: studentFields });
   res.json({ payment });
-});
-
-demoPayments.post('/demo-payments/practice', role('student'), async (req, res) => {
-  assert(!demo(), 403, 'Use local demo checkout in this environment.');
-  await throttle('demo-practice:' + req.user._id, 20, 60000);
-  const courseId = string(req.body.courseId, 60);
-  const course = await db('courses').findOne({ _id: courseId, status: 'published' }, {
-    projection: { title: 1, price: 1, currency: 1, instructorId: 1, ownerId: 1, 'sections.lessons.preview': 1, 'sections.lessons._id': 1 },
-  });
-  assert(course, 404, 'Course not found.');
-  assert(Number.isSafeInteger(course.price) && course.price > 0, 400, 'Practice payments are available for paid courses.');
-  assert(req.body.amount === course.price && req.body.currency === course.currency, 409, 'The price has changed. Reload checkout before confirming again.');
-
-  const key = { userId: req.user._id, courseId };
-  const completedAt = now();
-  const receipt = {
-    _id: id(), ...key, instructorId: course.instructorId ?? course.ownerId, studentName: req.user.name,
-    courseTitle: course.title, amount: course.price, currency: course.currency,
-    previewLessonId: course.sections.flatMap(section => section.lessons).find(lesson => lesson.preview)?._id,
-    status: 'approved', completion: 'automatic', mode: 'demo', method: 'demo', practiceOnly: true,
-    createdAt: completedAt, completedAt,
-  };
-  const collection = db('demoPayments');
-  let inserted = false;
-  try {
-    const result = await collection.updateOne(key, { $setOnInsert: receipt }, { upsert: true });
-    inserted = result.upsertedCount === 1;
-  } catch (error) {
-    if (!duplicate(error)) throw error;
-  }
-  const payment = await collection.findOne(key, { projection: studentFields });
-  assert(payment?.practiceOnly === true && payment.status === 'approved', 409, 'An earlier demo record already exists. Open Demo Payments to review it.');
-  res.status(inserted ? 201 : 200).json({ payment });
 });
 
 demoPayments.post('/demo-payments', role('student'), async (req, res) => {

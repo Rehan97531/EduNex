@@ -11,7 +11,6 @@ import { LessonVideoSearch } from '../../components/learning/LessonVideoSearch';
 import { CourseArt, CourseCard } from '../../components/courses/CourseCard';
 import { ProgressChart, SeriesChart } from '../../components/charts/Charts';
 import { courseLink } from '../../utils/routes';
-import { DemoLearning } from '../demo/Demo';
 import { fromLocalDate, localDate, offsetDate } from '../../data/workspace';
 
 import { matchesText } from '../../utils/listFilters';
@@ -115,9 +114,7 @@ export function StudentOverview() {
 
 export function MyLearning() {
   const [params, setParams] = useSearchParams();
-  const { demo } = useApp();
-  const demoView = !demo && params.get('view') === 'demo';
-  const result = useLoad(demoView ? null : '/me/learning');
+  const result = useLoad('/me/learning');
   const current = states.some(([id]) => id === params.get('status')) ? params.get('status') : 'all';
   const data = result.data;
   const items = data?.items || [];
@@ -139,11 +136,6 @@ export function MyLearning() {
     : sort === 'progress' ? b.percent - a.percent
     : (Date.parse(b.lastAt || b.createdAt) || 0) - (Date.parse(a.lastAt || a.createdAt) || 0));
   return <><PageTitle title="My Learning" text="Continue a course, revisit a lesson, or review your progress."><Link className="button subtle" to="/explore"><Compass size={17}/> Explore courses</Link></PageTitle>
-    {!demo && <nav className="row-actions" aria-label="Learning mode">
-      <Link className={'button ' + (demoView ? 'subtle' : 'primary')} to="/learning" aria-current={!demoView ? 'page' : undefined}>Live courses</Link>
-      <Link className={'button ' + (demoView ? 'primary' : 'subtle')} to="/learning?view=demo" aria-current={demoView ? 'page' : undefined}>Demo courses</Link>
-    </nav>}
-    {demoView ? <DemoLearning/> : <>
     <ListControls label="Search your courses" query={query} onQuery={value => update('q', value)} placeholder="Title, category or instructor"
       onReset={() => setParams({})} summary={data ? list.length + ' of ' + items.length + ' enrolled courses shown' : 'Loading your courses…'}>
       <label>Category<select value={category} onChange={event => update('category', event.target.value)}><option value="">All categories</option>{categories.map(value => <option key={value}>{value}</option>)}</select></label>
@@ -152,7 +144,5 @@ export function MyLearning() {
     </ListControls>
     <div className="pills" aria-label="Learning status">{states.map(([key, name]) => <button type="button" key={key} className={key === current ? 'selected' : ''} aria-pressed={key === current} onClick={() => update('status', key)}>{name}{data ? ' · ' + items.filter(course => key === 'all' || status(course) === key).length : ''}</button>)}</div>
     {!data ? <Loading error={result.error}/> : list.length ? <div className="course-grid dashboard-course-grid">{list.map(course => <CourseCard key={course._id} course={course} learning onReviewSaved={result.reload}/>)}</div> : <Empty>{items.length ? 'No enrolled courses match these filters.' : 'Enroll in a course to get started.'} <Link className="text-link" to="/explore">Explore courses</Link></Empty>}
-    {!demo && <DemoLearning compact/>}
-    </>}
   </>;
 }

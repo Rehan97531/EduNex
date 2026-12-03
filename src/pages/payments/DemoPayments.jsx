@@ -3,11 +3,9 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { date, Empty, ErrorLine, Loading, money, PageTitle } from '../../common';
 import { api } from '../../services/api';
 import { useAction, useLoad } from '../../hooks/useRequest';
-import { useApp } from '../../context/AppContext';
 
 export function DemoPayments({ instructor = false, embedded = false }) {
   const [params, setParams] = useSearchParams();
-  const { demo } = useApp();
   const filters = new URLSearchParams();
   if (params.get('page')) filters.set('page', params.get('page'));
   if (instructor && params.get('status')) filters.set('status', params.get('status'));
@@ -32,7 +30,7 @@ export function DemoPayments({ instructor = false, embedded = false }) {
 
   return <>
     {!embedded && <PageTitle title="Demo Payments" text={instructor ? 'View completed demo payments and review earlier pending requests.' : 'View your simulated course payments.'}>
-      {!instructor && <Link className="button subtle" to={demo ? '/explore' : '/learning?view=demo'}>{demo ? 'Browse courses' : 'Open demo courses'}</Link>}
+      {!instructor && <Link className="button subtle" to="/explore">Browse courses</Link>}
     </PageTitle>}
     <section className="surface panel stack">
       <div className="section-heading">
@@ -47,7 +45,7 @@ export function DemoPayments({ instructor = false, embedded = false }) {
         <thead><tr>{instructor && <th scope="col">Student</th>}<th scope="col">Course</th><th scope="col">Amount</th><th scope="col">Payment date</th><th scope="col">Status</th>{instructor && <th scope="col">Review</th>}</tr></thead>
         <tbody>{data.items.map(record => <tr key={record._id}>
           {instructor && <td><strong>{record.studentName}</strong><small>{record.studentEmail}</small></td>}
-          <th scope="row">{record.courseTitle}{record.practiceOnly && <small>Practice payment · No charge</small>}</th>
+          <th scope="row">{record.courseTitle}</th>
           <td>{money(record.amount, record.currency)}</td><td>{date(record.createdAt)}</td>
           <td><span className={'tag capitalize' + (record.status === 'approved' ? ' status-ok' : '')}>{record.completion === 'automatic' ? 'Successful (Demo)' : record.status}</span></td>
           {instructor && <td>{record.status === 'pending' ? <div className="row-actions">{['approved', 'rejected'].map(status => <button key={status} className={'button ' + (status === 'approved' ? 'primary' : 'danger')} disabled={action.pending} onClick={() => action.run(async () => {
