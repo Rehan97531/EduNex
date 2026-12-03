@@ -124,6 +124,7 @@ test('students and instructor applicants receive real SMTP links while .test acc
   assert.equal(repeated.cookie, undefined);
   const wrong = await post('/auth/register', { name: 'Email Flow Test', email: student, password: 'IncorrectEmailLogin2026!' });
   assert.equal(wrong.body.alreadyVerified, undefined);
+  assert.equal(wrong.body.recoveryAvailable, true);
   assert.equal(messages.length, sentBeforeRetry);
 
   const teacher = await signup(instructor, 'instructor');

@@ -106,6 +106,14 @@ export function Account({ mode, onUser, demo }) {
       }
     });
   };
+  const sendPasswordResetEmail = () => {
+    action.run(async () => {
+      const response = await request('request-reset', accountState);
+      const resetLink = response.link && new URL(response.link);
+      const next = resetLink ? resetLink.pathname + resetLink.search : '/account/reset' + intentQuery;
+      navigate(next, { state: { ...accountState, enterCode: Boolean(response.codeAvailable), notice: response.message } });
+    });
+  };
   const resendVerification = () => {
     setInfo(null);
     action.run(async () => {
@@ -116,7 +124,7 @@ export function Account({ mode, onUser, demo }) {
   };
   return <div className="auth-layout"><aside className="auth-art"><div className="auth-art-inner"><div className="auth-study-mark"><GraduationCap size={54} strokeWidth={1.4}/></div><h2>Make time for what you want to learn.</h2><p>Practical courses, clear milestones, and help when you need it.</p></div></aside><div className="auth-wrap"><section className="surface auth-card"><div className="mini-icon"><GraduationCap size={24}/></div><h1>{labels[mode]}</h1><p className="auth-lead">{activationToken ? (activationPassword ? 'Email verified. Enter your account password to finish.' : 'Email verified. Select Create ' + activationRole + ' account to finish.') : signupCode ? <>Enter the code sent to <strong style={{ overflowWrap: 'anywhere' }}>{email}</strong>.</> : mode === 'login' ? (instructor ? 'Use the email and password you registered with to continue instructor setup.' : 'Sign in to continue to your workspace.') : mode === 'register' ? instructor ? 'Verify your email, then confirm your demo plan to activate Instructor Studio.' : 'Create your student account and activate it from your email.' : 'Manage access to your EduNex account.'}</p>
     <form className="stack" onSubmit={submit} onChange={() => {
-      if (info?.alreadyVerified || needsEmailVerification) setInfo(null);
+      if (info?.alreadyVerified || info?.recoveryAvailable || needsEmailVerification) setInfo(null);
       if (needsEmailVerification) {
         setNeedsEmailVerification(false);
         action.clearError();
@@ -136,7 +144,10 @@ export function Account({ mode, onUser, demo }) {
       {verificationPassword && <label>{verificationAccount?.passwordRequired ? 'Account password' : 'Account password (optional, to sign in after verifying)'}<input name="password" type="password" autoComplete="current-password" maxLength={128} required={verificationAccount?.passwordRequired === true}/></label>}
       {(mode === 'login' || activationPassword || (mode === 'register' && !signupCode && !activationToken) || (mode === 'reset' && (token || verifyingCode))) && <label>{mode === 'reset' ? 'New password' : 'Password'}<input name="password" type="password" autoComplete={mode === 'login' || activationPassword ? 'current-password' : 'new-password'} minLength={mode === 'login' || activationPassword ? undefined : 12} maxLength={128} required value={password} onChange={e => setPassword(e.target.value)}/></label>}
       {demo && !token && !signupCode && mode !== 'login' && <p className="auth-lead">Use a .test email for a local demo link or your real inbox when SMTP is configured.</p>}
-      {info?.alreadyVerified ? <Link className="button primary full" to={"/login" + intentQuery} state={accountState}>Sign in</Link> :
+      {info?.recoveryAvailable ?
+        <button type="button" className="button primary full" onClick={sendPasswordResetEmail} disabled={action.pending}>
+          {action.pending ? 'Please wait…' : 'Send password reset email'}
+        </button> : info?.alreadyVerified ? <Link className="button primary full" to={"/login" + intentQuery} state={accountState}>Sign in</Link> :
         <button className="button primary full" disabled={action.pending || (verification && !verificationAccount)}>{action.pending ? 'Please wait…' : verification ? (verificationAccount?.email ? 'Verify email and sign in' : 'Verify email') : signupCode ? (instructor ? 'Verify email' : 'Verify and open dashboard') : mode === 'login' ? 'Sign in' : mode === 'register' ? (activationToken ? 'Create ' + activationRole + ' account' : instructor ? 'Send verification code' : 'Create student account') : verifyingCode && mode === 'verify' ? 'Verify email' : token || verifyingCode ? 'Update password' : mode === 'reset' ? 'Send reset code' : 'Send verification email'}</button>}
     </form>
     <ErrorLine>{action.error}</ErrorLine>

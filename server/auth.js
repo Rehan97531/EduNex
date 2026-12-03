@@ -228,7 +228,7 @@ auth.post('/register', async (req, res) => {
     pending = await db('users').findOne({ email, status: 'active', demoSubscription: { $ne: true } }, { projection: CREDENTIAL_PROJECTION });
     const valid = await matches(req.body.password, pending?.password ?? 'invalid-user:' + '00'.repeat(64));
     if (!pending || !valid || (!demo() && pending.demoAccount)) {
-      return res.json({ message: 'Signup could not continue with these details. If you already registered, sign in, reset your password, or request a fresh verification email.' });
+      return res.json({ recoveryAvailable: true, message: 'Signup could not continue with these details. If you already registered, use the password reset email to recover your account.' });
     }
     if (pending.verified) return res.json({ alreadyVerified: true, message: 'Your email is already verified. Sign in to continue.' });
     await throttle('email-address:' + email, 4, 3600000, 'Too many email requests. If you received a verification link, use the latest one.');
