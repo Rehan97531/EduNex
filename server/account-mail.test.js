@@ -84,7 +84,13 @@ test('students and instructor applicants receive real SMTP links while .test acc
   assert.match(registration.cookie, /^edunex_onboarding=/);
   const pendingSession = await fetch(base + '/api/auth/me', { headers: { Cookie: registration.cookie } });
   assert.equal((await pendingSession.json()).user, null);
-  assert.equal((await post('/auth/login', { email: student, password })).status, 403);
+  const unverified = await post('/auth/login', { email: student, password });
+  assert.equal(unverified.status, 403);
+  assert.equal(unverified.body.code, 'email_verification_required');
+  assert.equal(unverified.cookie, undefined);
+  const invalidLogin = await post('/auth/login', { email: student, password: 'IncorrectEmailLogin2026!' });
+  assert.equal(invalidLogin.status, 401);
+  assert.equal(invalidLogin.body.code, undefined);
   const verification = inbox(student, 'verify');
   assert.match(messages.at(-1).text, /text\/html/i);
   assert.match(messages.at(-1).text, /Verification code: \d{6}\b/);

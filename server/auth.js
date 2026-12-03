@@ -250,7 +250,7 @@ auth.post('/login', async (req, res) => {
   const user = await db('users').findOne({ email: address },{projection:CREDENTIAL_PROJECTION});
   const valid = await matches(password, user?.password ?? 'invalid-user:' + '00'.repeat(64));
   assert(user && valid && user.status === 'active' && (demo() || !user.demoAccount), 401, 'Email or password is incorrect.');
-  assert(user.verified, 403, 'Verify your email before signing in.');
+  if (!user.verified) return res.status(403).json({ code: 'email_verification_required', error: 'Verify your email before signing in.' });
   const preference = req.body.workspace === undefined ? 'auto' : req.body.workspace;
   assert(['auto', 'student', 'instructor', 'admin'].includes(preference), 400, 'Choose a valid workspace.');
   const mayUseLinkedInstructor = demo() && ['student', 'instructor'].includes(user.role) && ['auto', 'instructor'].includes(preference);

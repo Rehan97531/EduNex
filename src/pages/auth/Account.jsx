@@ -12,6 +12,7 @@ const workspaces = [
 
 export function Account({ mode, onUser, demo }) {
   const [info, setInfo] = useState(null);
+  const [needsEmailVerification, setNeedsEmailVerification] = useState(false);
   const { state } = useLocation();
   const navigate = useNavigate();
   const [email, setEmail] = useState(() => typeof state?.email === 'string' ? state.email : '');
@@ -77,12 +78,16 @@ export function Account({ mode, onUser, demo }) {
   const submit = e => {
     e.preventDefault();
     setInfo(null);
+    setNeedsEmailVerification(false);
     const form = new FormData(e.currentTarget);
     const path = signupCode ? 'verify' : accountRequest && !enterCode ? 'request-' + mode : mode;
     action.run(async () => {
       const response = await request(path, {
         ...Object.fromEntries(form), token, ...instructorContext,
         ...(verificationAccount?.email && { confirmEmail: verificationAccount.email }),
+      }).catch(error => {
+        if (path === 'login' && error.code === 'email_verification_required') setNeedsEmailVerification(true);
+        throw error;
       });
       setInfo(response);
       if (response.codeAvailable && (accountRequest || mode === 'register')) {
@@ -102,7 +107,7 @@ export function Account({ mode, onUser, demo }) {
       }
     });
   };
-  const resendSignupCode = () => {
+  const resendVerification = () => {
     setInfo(null);
     action.run(async () => {
       const response = await request('request-verify', { email: email.trim(), ...instructorContext });
@@ -111,7 +116,13 @@ export function Account({ mode, onUser, demo }) {
     });
   };
   return <div className="auth-layout"><aside className="auth-art"><div className="auth-art-inner"><div className="auth-study-mark"><GraduationCap size={54} strokeWidth={1.4}/></div><h2>Make time for what you want to learn.</h2><p>Practical courses, clear milestones, and help when you need it.</p></div></aside><div className="auth-wrap"><section className="surface auth-card"><div className="mini-icon"><GraduationCap size={24}/></div><h1>{labels[mode]}</h1><p className="auth-lead">{signupCode ? <>Enter the code sent to <strong style={{ overflowWrap: 'anywhere' }}>{email}</strong>.</> : mode === 'login' ? (instructor ? 'Use the email and password you registered with to continue instructor setup.' : 'Sign in to continue to your workspace.') : mode === 'register' ? instructor ? 'Verify your email, then confirm your demo plan to activate Instructor Studio.' : 'Create your student account and activate it from your email.' : 'Manage access to your EduNex account.'}</p>
-    <form className="stack" onSubmit={submit} onChange={() => { if (info?.alreadyVerified) setInfo(null); }}>
+    <form className="stack" onSubmit={submit} onChange={() => {
+      if (info?.alreadyVerified || needsEmailVerification) setInfo(null);
+      if (needsEmailVerification) {
+        setNeedsEmailVerification(false);
+        action.clearError();
+      }
+    }}>
       {verificationAccount?.email && <p className="auth-lead">Verify and sign in as <strong style={{overflowWrap:'anywhere'}}>{verificationAccount.email}</strong>.</p>}
       {mode === 'login' && <label>Workspace<select name="workspace" value={workspace} onChange={event => setWorkspace(event.target.value)} required>
         <option value="auto">Use my assigned workspace</option>
@@ -130,6 +141,10 @@ export function Account({ mode, onUser, demo }) {
         <button className="button primary full" disabled={action.pending || (verification && !verificationAccount)}>{action.pending ? 'Please wait…' : verification ? (verificationAccount?.email ? 'Verify email and sign in' : 'Verify email') : signupCode ? (instructor ? 'Verify email' : 'Verify and open dashboard') : mode === 'login' ? 'Sign in' : mode === 'register' ? (instructor ? 'Send verification code' : 'Create student account') : verifyingCode && mode === 'verify' ? 'Verify email' : token || verifyingCode ? 'Update password' : mode === 'reset' ? 'Send reset code' : 'Send verification code'}</button>}
     </form>
     <ErrorLine>{action.error}</ErrorLine>
+    {needsEmailVerification && <div className="auth-links">
+      <button type="button" className="button subtle" onClick={resendVerification} disabled={action.pending}>Resend verification email</button>
+      {info?.codeAvailable && <Link to={"/account/verify" + intentQuery} state={{ ...accountState, enterCode: true }}>I have a code</Link>}
+    </div>}
     {notice && <p className="notice" role="status">{notice}{localLink && <> <Link className="text-link" to={localLink.pathname + localLink.search}
       state={accountState}>{mode === 'reset' ? 'Open password reset link' : 'Open verification link'}</Link></>}</p>}
     {info?.reference && <small>Mail request reference: <code>{info.reference}</code></small>}
@@ -137,7 +152,7 @@ export function Account({ mode, onUser, demo }) {
       {mode === 'register' && info?.activationEmailSent && !signupCode &&
         <button type="button" className="button subtle" onClick={() => setEnterCode(true)}>I have a code</button>}
       {signupCode && <>
-        <button type="button" className="button subtle" disabled={action.pending} onClick={resendSignupCode}>Resend code</button>
+        <button type="button" className="button subtle" disabled={action.pending} onClick={resendVerification}>Resend code</button>
         <button type="button" className="button subtle" disabled={action.pending} onClick={() => { setEnterCode(false); setInfo(null); action.clearError(); }}>Change email</button>
       </>}
       {accountRequest && <button type="button" className="button subtle" onClick={() => { setEnterCode(!enterCode); setInfo(null); action.clearError(); }}>{enterCode ? 'Request a new code' : 'I have a code'}</button>}
@@ -145,7 +160,7 @@ export function Account({ mode, onUser, demo }) {
         : <Link to={"/login" + intentQuery} state={accountState}>{mode === 'register' ? 'Already have an account? Sign in' : 'Back to sign in'}</Link>}
       {!signupCode && ['login', 'register'].includes(mode) && <>
         <Link to={"/account/reset" + intentQuery} state={accountState}>Forgot password?</Link>
-        <Link to={"/account/verify" + intentQuery} state={accountState}>Resend verification</Link>
+        {!needsEmailVerification && <Link to={"/account/verify" + intentQuery} state={accountState}>Resend verification</Link>}
       </>}
     </div>
     {demo && !instructor && mode === 'login' && <div className="demo-options"><strong>Local demo accounts</strong><div>{workspaces.map(([role, label]) => <button key={role} className="button subtle" type="button" onClick={() => { setWorkspace(role); setEmail(role + '@edunex.test'); setPassword('EduNexDemo2026!'); }}>{label}</button>)}</div></div>}
