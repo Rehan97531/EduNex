@@ -273,10 +273,10 @@ auth.post('/verification-account', async (req, res) => {
   const key = hash(string(req.body.token, 100));
   const record = await db('tokens').findOne({ _id: key, purpose: 'verify', expiresAt: { $gt: now() } });
   if (!record) return res.json({});
-  const roles = record.studentSignIn ? ['student', 'instructor'] : ['instructor'];
+  const roles = record.studentSignIn ? ['student', 'instructor', 'admin'] : ['instructor', 'admin'];
   const account = await db('users').findOne({ _id: record.userId, role: { $in: roles }, status: 'active', verified: false },
     { projection: { _id: 0, email: 1, role: 1 } });
-  res.json(account ? { email: account.email, ...(account.role === 'instructor' && { passwordRequired: true }) } : {});
+  res.json(account ? { email: account.email, ...(account.role !== 'student' && { passwordRequired: true }) } : {});
 });
 
 for (const purpose of ['verify', 'reset']) {
@@ -331,7 +331,7 @@ for (const purpose of ['verify', 'reset']) {
       assert(pending, 400, invalidToken);
       await throttle('verify-password:' + pending.userId, 8, 900000, 'Too many attempts. Wait before trying again.');
       signInAccount = await db('users').findOne(
-        { _id: pending.userId, status: 'active', verified: false, role: { $in: ['student', 'instructor'] },
+        { _id: pending.userId, status: 'active', verified: false, role: { $in: ['student', 'instructor', 'admin'] },
           ...(!demo() && { demoAccount: { $ne: true } }), ...(codeEmail && { email: codeEmail }) },
         { projection: CREDENTIAL_PROJECTION });
       assert(signInAccount && await matches(req.body.password, signInAccount.password), 401, 'The account password is incorrect.');

@@ -27,7 +27,7 @@ With `DEMO_MODE=true`, use the role buttons on the sign-in screen or sign in dir
 | Instructor | instructor@edunex.test |
 | Administrator | admin@edunex.test |
 
-In local demo mode, verification and reset forms expose a link on screen. Use a fresh database with `NODE_ENV=production` for deployment. Create a bootstrap admin through `ADMIN_EMAIL` and `ADMIN_PASSWORD` with the seed command. Promote a verified instructor from the admin dashboard and rerun the seed to create the catalog. Seed runs preserve existing records. Production cookies require HTTPS.
+In local demo mode, verification and reset forms expose a link on screen. Use a fresh database with `NODE_ENV=production` for deployment. Create a bootstrap admin through `ADMIN_EMAIL` and `ADMIN_PASSWORD` with the seed command. With production SMTP configured, the new admin receives a verification email and can enter the code and account password to open the Admin Dashboard. If sending fails, use Resend verification after configuring SMTP. Promote a verified instructor from the admin dashboard and rerun the seed to create the catalog. Seed runs preserve existing records. Production cookies require HTTPS.
 
 ## Frontend routes
 

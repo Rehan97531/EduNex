@@ -223,6 +223,33 @@ test('Vercel API routing delegates health and signup to Express with the product
   }
 });
 
+test('a provisioned administrator verifies by email and public signup stays in the student role', async () => {
+  const { passwordHash } = await import('./auth.js');
+  const email = 'pending-admin@example.com';
+  const password = 'ProvisionedAdmin2026!';
+  await mongoose.connection.db.collection('users').insertOne({
+    _id: 'pending-admin-email-fixture', name: 'Pending Admin', email, password: await passwordHash(password),
+    role: 'admin', status: 'active', verified: false, createdAt: new Date(),
+  });
+  assert.equal((await post('/auth/login', { email, password })).status, 403);
+  assert.equal((await post('/auth/request-verify', { email })).status, 200);
+  const token = inbox(email, 'verify').searchParams.get('token');
+  assert.deepEqual((await post('/auth/verification-account', { token })).body, { email, passwordRequired: true });
+  const code = messages.at(-1).text.match(/Verification code: (\d{6})\b/)[1];
+  assert.equal((await post('/auth/verify', { email, code, password: 'WrongAccountPassword!' })).status, 401);
+  const verified = await post('/auth/verify', { email, code, password });
+  assert.equal(verified.status, 200);
+  assert.equal(verified.body.user.role, 'admin');
+  assert.match(verified.cookie, /^edunex=/);
+
+  const publicEmail = 'public-registration@example.com';
+  const signup = await post('/auth/register', { name: 'Public User', email: publicEmail, password, role: 'admin' });
+  assert.equal(signup.status, 201);
+  const publicCode = messages.at(-1).text.match(/Verification code: (\d{6})\b/)[1];
+  const student = await post('/auth/verify', { email: publicEmail, code: publicCode });
+  assert.equal(student.body.user.role, 'student');
+});
+
 test('signup throttling shows when to retry and leaves verification resend available', async () => {
   const limits = run.connection.db.collection('limits');
   const now = Date.now();

@@ -1,23 +1,37 @@
 import mongoose from 'mongoose';
 import { connect, db, demo, id, now } from './db.js';
-import { passwordHash } from './auth.js';
+import { deliver, emailAddress, passwordHash } from './auth.js';
 import { tracks } from './curriculum.js';
 import { flagshipReading } from './curriculum-readings.js';
 const introVideos = { react: 'Tn6-PIqc4UM', node: 'TlB_eWDSMt4', express: '-MTSQjw5DrM', mongo: '-bt_y4Loofg' };
-async function account(email, name, role, password) {
+async function account(email, name, role, password, verifyEmail = false) {
   const existing = await db('users').findOne({ email });
   if (existing) {
     if (existing.role !== role) throw new Error('An existing account has a different role for ' + email);
     return existing._id;
   }
   const _id = id();
-  await db('users').insertOne({ _id, name, email, role, password: await passwordHash(password), verified: true, status: 'active', demoAccount: demo() && email.endsWith('@edunex.test'), createdAt: now() });
+  const user = { _id, name, email, role, password: await passwordHash(password), verified: !verifyEmail, status: 'active',
+    demoAccount: demo() && email.endsWith('@edunex.test'), createdAt: now() };
+  await db('users').insertOne(user);
+  if (verifyEmail) {
+    try {
+      await deliver(user, 'verify');
+      console.log('Bootstrap administrator verification email submitted.');
+    } catch (error) {
+      if (error.status !== 503) throw error;
+      console.warn('Bootstrap administrator is awaiting verification. Use Resend verification after configuring email.');
+    }
+  }
   return _id;
 }
 await connect();
 try {
   const { ADMIN_EMAIL, ADMIN_PASSWORD } = process.env;
-  if (ADMIN_EMAIL && ADMIN_PASSWORD) await account(ADMIN_EMAIL.toLowerCase(), 'EduNex Administrator', 'admin', ADMIN_PASSWORD);
+  if (ADMIN_EMAIL && ADMIN_PASSWORD) {
+    const email = emailAddress(ADMIN_EMAIL);
+    await account(email, 'EduNex Administrator', 'admin', ADMIN_PASSWORD, !(demo() && email.endsWith('.test')));
+  }
   const faculty = demo()
     ? await account('instructor@edunex.test', 'EduNex Faculty', 'instructor', 'EduNexDemo2026!')
     : await db('users').findOne({ role: 'instructor', status: 'active', verified: true });
