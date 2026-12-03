@@ -3,7 +3,7 @@ import {IDENTITY_PROJECTION,CREDENTIAL_PROJECTION,DELIVERY_PROJECTION,DIRECTORY_
 import { Router } from 'express';
 import { instructorPlans } from '../shared/subscription-plans.js';
 import { subscriptionDates, subscriptionView, linkedDemoFilter, subscriptionHistory } from './demo-subscriptions.js';
-import { randomBytes, scrypt, timingSafeEqual, createHash } from 'node:crypto';
+import { randomBytes, randomInt, scrypt, timingSafeEqual, createHash, createHmac } from 'node:crypto';
 import { promisify } from 'node:util';
 import { accountEmailMode, sendAccountEmail } from './account-mail.js';
 import { assert, audit, db, demo, duplicate, id, notify, now, origin, string, throttle } from './db.js';
@@ -11,6 +11,13 @@ const derive = promisify(scrypt);
 const hash = value => createHash('sha256').update(value).digest('hex');
 const random = () => randomBytes(32).toString('base64url');
 const codeDigest = (email, code) => hash('account-code:' + email + ':' + code);
+function accountCodeSecret() {
+  if (process.env.ACCOUNT_CODE_SECRET) return process.env.ACCOUNT_CODE_SECRET;
+  try { return decodeURIComponent(new URL(process.env.SMTP_URL).password); }
+  catch { return ''; }
+}
+const shortCodeDigest = (secret, purpose, email, code) => createHmac('sha256', secret)
+  .update(JSON.stringify(['edunex-account-code-v2', purpose, email, code])).digest('hex');
 const sessionAge = 7 * 86400000;
 const cookie = () => ({ httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', path: '/' });
 export const emailAddress = value => {
@@ -67,9 +74,11 @@ export async function deliver(user, purpose, appOrigin = origin(), onboardingHas
   assert(mode, 503, 'Real email is unavailable. In local demo mode, use an address ending in .test.');
   const token = random();
   const tokenId = hash(token);
-  const code = mode === 'smtp' ? randomBytes(10).toString('hex').toUpperCase() : null;
+  const secret = mode === 'smtp' ? accountCodeSecret() : '';
+  const code = mode !== 'smtp' ? null : secret ? String(randomInt(1000000)).padStart(6, '0') : randomBytes(10).toString('hex').toUpperCase();
+  const codeHash = code && (secret ? shortCodeDigest(secret, purpose, user.email, code) : codeDigest(user.email, code));
   await db('tokens').insertOne({ _id: tokenId, userId: user._id, purpose, expiresAt: new Date(Date.now() + 1800000),
-    ...(code && { codeHash: codeDigest(user.email, code) }),
+    ...(codeHash && { codeHash }),
     ...(onboardingHash && { onboardingHash }), ...(studentSignIn && { studentSignIn: true }) });
   const params = new URLSearchParams({ token });
   if (purpose === 'verify' && instructorPlan) {
@@ -81,7 +90,7 @@ export async function deliver(user, purpose, appOrigin = origin(), onboardingHas
   const subject = purpose === 'verify' ? 'Verify your EduNex account' : 'Reset your EduNex password';
   const label = purpose === 'verify' ? 'Verify email' : 'Reset password';
   const codeLabel = purpose === 'verify' ? 'Verification code' : 'Password reset code';
-  const displayCode = code.match(/.{4}/g).join(' ');
+  const displayCode = secret ? code : code.match(/.{4}/g).join(' ');
   const expiry = 'Your code and link expire in 30 minutes and can be used once. If you did not request this, ignore this email.';
   const local = ['localhost', '127.0.0.1', '[::1]'].includes(new URL(appOrigin).hostname);
   const instructions = 'Copy the code into the ' + (purpose === 'verify' ? 'verification' : 'password reset') + ' page you opened in EduNex.';
@@ -289,8 +298,12 @@ for (const purpose of ['verify', 'reset']) {
     let credential;
     if (usingCode) {
       const code = string(req.body.code, 80).replace(/[\s-]/g, '').toUpperCase();
-      assert(/^[A-F0-9]{20}$/.test(code), 400, 'Paste the full code from your EduNex email.');
-      credential = { codeHash: codeDigest(codeEmail, code) };
+      const short = /^\d{6}$/.test(code);
+      assert(short || /^[A-F0-9]{20}$/.test(code), 400, 'Enter the code from your latest EduNex email.');
+      await throttle('account-code:' + purpose + ':' + codeEmail, 5, 900000, 'Too many code attempts. Wait before trying again.');
+      const secret = short ? accountCodeSecret() : '';
+      assert(!short || secret, 400, 'Request a new code and use the latest EduNex email.');
+      credential = { codeHash: short ? shortCodeDigest(secret, purpose, codeEmail, code) : codeDigest(codeEmail, code) };
     } else {
       credential = { _id: hash(string(req.body.token, 100)) };
     }

@@ -77,7 +77,7 @@ export function Account({ mode, onUser, demo }) {
       </select></label>}
       {mode === 'register' && <label>Full name<input name="name" autoComplete="name" required maxLength={80}/></label>}
       {!token && <label>Email address<input name="email" type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)}/></label>}
-      {verifyingCode && <label>{mode === 'reset' ? 'Password reset code' : 'Verification code'}<input name="code" autoComplete="one-time-code" autoCapitalize="characters" spellCheck={false} required maxLength={80} /></label>}
+      {verifyingCode && <label>{mode === 'reset' ? 'Password reset code' : 'Verification code'}<input name="code" inputMode="numeric" autoComplete="one-time-code" autoCapitalize="characters" spellCheck={false} required maxLength={80} /></label>}
       {(mode === 'login' || mode === 'register' || (mode === 'reset' && (token || verifyingCode))) && <label>{mode === 'reset' ? 'New password' : 'Password'}<input name="password" type="password" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} minLength={mode === 'login' ? undefined : 12} maxLength={128} required value={password} onChange={e => setPassword(e.target.value)}/></label>}
       {demo && !token && mode !== 'login' && <p className="auth-lead">Use a .test email for a local demo link or your real inbox when SMTP is configured.</p>}
       {info?.alreadyVerified ? <Link className="button primary full" to={"/login" + intentQuery} state={accountState}>Sign in</Link> :

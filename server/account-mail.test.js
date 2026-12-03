@@ -39,7 +39,7 @@ before(async () => {
   smtp = createServer(receive).listen(0, '127.0.0.1');
   await once(smtp, 'listening');
   Object.assign(process.env, { NODE_ENV: 'test', DEMO_MODE: 'true', MONGO_URL: run.uri, PORT: '0', ADMIN_EMAIL: '', ADMIN_PASSWORD: '',
-    SMTP_URL: 'smtp://127.0.0.1:' + smtp.address().port, MAIL_FROM: 'EduNex <sender@example.com>', SMTP_TEST_TO: 'test-inbox@example.com' });
+    ACCOUNT_CODE_SECRET: 'isolated-test-account-code-key', SMTP_URL: 'smtp://127.0.0.1:' + smtp.address().port, MAIL_FROM: 'EduNex <sender@example.com>', SMTP_TEST_TO: 'test-inbox@example.com' });
   await import('./seed.js');
   const { start } = await import('./app.js');
   server = await start();
@@ -76,7 +76,7 @@ test('students and instructor applicants receive real SMTP links while .test acc
   assert.equal((await signup(student)).status, 201);
   const verification = inbox(student, 'verify');
   assert.match(messages.at(-1).text, /text\/html/i);
-  assert.match(messages.at(-1).text, /Verification code: [A-F0-9]{4}(?: [A-F0-9]{4}){4}/);
+  assert.match(messages.at(-1).text, /Verification code: \d{6}\b/);
   const token = verification.searchParams.get('token');
   const details = await post('/auth/verification-account', { token });
   assert.deepEqual(details.body, { email: student });
@@ -112,9 +112,9 @@ test('students and instructor applicants receive real SMTP links while .test acc
     assert.equal(reset.status, 200);
     assert.equal(reset.body.link, undefined);
     const token = inbox(email, 'reset').searchParams.get('token');
-    const code = messages.at(-1).text.match(/Password reset code: ([A-F0-9]{4}(?: [A-F0-9]{4}){4})/)[1];
+    const code = messages.at(-1).text.match(/Password reset code: (\d{6})\b/)[1];
     assert.equal((await post('/auth/reset', { email: 'wrong-email@example.com', code, password: 'UpdatedEmailLogin2026!' })).status, 400);
-    assert.equal((await post('/auth/reset', { email, code: code.toLowerCase(), password: 'UpdatedEmailLogin2026!' })).status, 200);
+    assert.equal((await post('/auth/reset', { email, code, password: 'UpdatedEmailLogin2026!' })).status, 200);
     assert.equal((await post('/auth/reset', { token, password: 'AnotherPassword2026!' })).status, 400);
   }
   const inboxCount = messages.length;
@@ -189,7 +189,7 @@ test('Vercel API routing delegates health and signup to Express with the product
     const mail = messages.findLast(item => item.recipient.includes('<' + email + '>'));
     assert.ok(mail?.text.includes(productionOrigin + '/account/verify?'));
     assert.match(mail.text, />Verify email<\/a>/);
-    const code = mail.text.match(/Verification code: ([A-F0-9]{4}(?: [A-F0-9]{4}){4})/)[1];
+    const code = mail.text.match(/Verification code: (\d{6})\b/)[1];
     const verifiedWithCode = await post('/auth/verify', { email, code });
     assert.equal(verifiedWithCode.body.user.email, email);
     assert.match(verifiedWithCode.cookie, /^edunex=/);
