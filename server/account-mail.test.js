@@ -148,7 +148,7 @@ test('students and instructor applicants receive real SMTP links while .test acc
     assert.equal((await post('/auth/reset', { email: 'wrong-email@example.com', code, password: 'UpdatedEmailLogin2026!' })).status, 400);
     const updated = await post('/auth/reset', { email, code, password: 'UpdatedEmailLogin2026!' });
     assert.equal(updated.status, 200);
-    assert.equal(updated.body.needsVerification, false);
+    assert.equal(updated.body.message, 'Password updated. Sign in with your new password.');
     assert.equal((await post('/auth/login', { email, password })).status, 401);
     assert.equal((await post('/auth/login', { email, password: 'UpdatedEmailLogin2026!' })).status, 200);
     assert.equal((await post('/auth/reset', { token, password: 'AnotherPassword2026!' })).status, 400);
@@ -181,30 +181,33 @@ test('SMTP failure cannot publish a real link and admin SMTP test sends only to 
     assert.equal(again.body.outcome, undefined);
   } finally { rejectDelivery = false; }
   const beforeRetry = messages.length;
-  const wrong = await post('/auth/register', { ...registration, password: 'IncorrectEmailLogin2026!' });
-  assert.equal(wrong.status, 200);
-  assert.equal(messages.length, beforeRetry);
-  const retry = await post('/auth/register', registration);
+  const retry = await post('/auth/register', { ...registration, password: 'IncorrectEmailLogin2026!' });
   assert.equal(retry.status, 200);
+  assert.equal(retry.body.activationEmailSent, true);
   assert.equal(retry.body.link, undefined);
+  assert.equal(retry.cookie, undefined);
   assert.equal(messages.length, beforeRetry + 1);
+  const firstLink = inbox(email, 'verify').searchParams.get('token');
   const resend = await post('/auth/request-verify', { email });
   assert.equal(resend.status, 200);
   assert.equal(resend.body.link, undefined);
-  const verification = inbox(email, 'verify');
+  const token = inbox(email, 'verify').searchParams.get('token');
+  const lookup = await post('/auth/verification-account', { token });
+  assert.deepEqual(lookup.body, { email, activationRole: 'student', choosePassword: true, passwordRequired: true });
+  const beforeReset = messages.length;
   assert.equal((await post('/auth/request-reset', { email })).status, 200);
-  const resetCode = messages.at(-1).text.match(/Password reset code: (\d{6})\b/)[1];
+  assert.equal(messages.length, beforeReset, 'Unfinished accounts should not receive password-reset emails');
+  assert.equal((await post('/auth/login', { email, password })).status, 403);
+  assert.equal((await post('/auth/login', { email, password: 'IncorrectEmailLogin2026!' })).status, 401);
+  assert.equal((await post('/auth/verify', { token, email })).status, 400);
   const newPassword = 'RecoveredPendingAccount2026!';
-  const reset = await post('/auth/reset', { email, code: resetCode, password: newPassword });
-  assert.equal(reset.status, 200);
-  assert.equal(reset.body.needsVerification, true);
-  assert.equal((await post('/auth/login', { email, password: newPassword })).status, 403);
   rejectDelivery = true;
   try {
-    const activated = await post('/auth/verify', { token: verification.searchParams.get('token'), email, password: newPassword });
+    const activated = await post('/auth/verify', { token, email, password: newPassword });
     assert.equal(activated.status, 200);
     assert.equal(activated.body.user.role, 'student');
   } finally { rejectDelivery = false; }
+  assert.equal((await post('/auth/verify', { token: firstLink, email, password: 'AnotherPassword2026!' })).status, 409);
   const administrator = await post('/auth/login', { email: 'admin@edunex.test', password: 'EduNexDemo2026!' });
   const student = await post('/auth/login', { email, password: newPassword });
   assert.equal(student.status, 200);

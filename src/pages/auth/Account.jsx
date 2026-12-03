@@ -23,6 +23,7 @@ export function Account({ mode, onUser, demo }) {
   const activationToken = mode === 'register' && typeof state?.activationToken === 'string' ? state.activationToken : null;
   const activationRole = state?.activationRole === 'instructor' ? 'instructor' : 'student';
   const activationPassword = Boolean(activationToken && state?.passwordRequired);
+  const choosePassword = Boolean(activationToken && state?.choosePassword);
   const [enterCode, setEnterCode] = useState(() => state?.enterCode === true);
   const accountRequest = !token && ['verify', 'reset'].includes(mode);
   const signupCode = mode === 'register' && enterCode;
@@ -40,7 +41,7 @@ export function Account({ mode, onUser, demo }) {
         if (account.activationRole) {
           navigate('/register', { replace: true, state: {
             email: account.email, activationToken: token, activationRole: account.activationRole,
-            passwordRequired: account.passwordRequired,
+            passwordRequired: account.passwordRequired, choosePassword: account.choosePassword,
           } });
         } else {
           setVerificationAccount(account);
@@ -101,8 +102,7 @@ export function Account({ mode, onUser, demo }) {
         }
       } else if (path === 'verify' || path === 'reset') {
         if (response.signedOut) onUser(null);
-        const next = response.needsVerification ? '/account/verify' : '/login';
-        navigate(next + intentQuery, { replace: true, state: { email: verificationAccount?.email || accountState.email, notice: response.message } });
+        navigate('/login' + intentQuery, { replace: true, state: { email: verificationAccount?.email || accountState.email, notice: response.message } });
       }
     });
   };
@@ -122,7 +122,7 @@ export function Account({ mode, onUser, demo }) {
       codeInput.current?.focus();
     });
   };
-  return <div className="auth-layout"><aside className="auth-art"><div className="auth-art-inner"><div className="auth-study-mark"><GraduationCap size={54} strokeWidth={1.4}/></div><h2>Make time for what you want to learn.</h2><p>Practical courses, clear milestones, and help when you need it.</p></div></aside><div className="auth-wrap"><section className="surface auth-card"><div className="mini-icon"><GraduationCap size={24}/></div><h1>{labels[mode]}</h1><p className="auth-lead">{activationToken ? (activationPassword ? 'Email verified. Enter your account password to finish.' : 'Email verified. Select Create ' + activationRole + ' account to finish.') : signupCode ? <>Enter the code sent to <strong style={{ overflowWrap: 'anywhere' }}>{email}</strong>.</> : mode === 'login' ? (instructor ? 'Use the email and password you registered with to continue instructor setup.' : 'Sign in to continue to your workspace.') : mode === 'register' ? instructor ? 'Verify your email, then confirm your demo plan to activate Instructor Studio.' : 'Create your student account and activate it from your email.' : 'Manage access to your EduNex account.'}</p>
+  return <div className="auth-layout"><aside className="auth-art"><div className="auth-art-inner"><div className="auth-study-mark"><GraduationCap size={54} strokeWidth={1.4}/></div><h2>Make time for what you want to learn.</h2><p>Practical courses, clear milestones, and help when you need it.</p></div></aside><div className="auth-wrap"><section className="surface auth-card"><div className="mini-icon"><GraduationCap size={24}/></div><h1>{labels[mode]}</h1><p className="auth-lead">{activationToken ? (activationPassword ? (choosePassword ? 'Email verified. Choose a password to finish creating your account.' : 'Email verified. Enter your account password to finish.') : 'Email verified. Select Create ' + activationRole + ' account to finish.') : signupCode ? <>Enter the code sent to <strong style={{ overflowWrap: 'anywhere' }}>{email}</strong>.</> : mode === 'login' ? (instructor ? 'Use the email and password you registered with to continue instructor setup.' : 'Sign in to continue to your workspace.') : mode === 'register' ? instructor ? 'Verify your email, then confirm your demo plan to activate Instructor Studio.' : 'Create your student account and activate it from your email.' : 'Manage access to your EduNex account.'}</p>
     <form className="stack" onSubmit={submit} onChange={() => {
       if (info?.alreadyVerified || info?.recoveryAvailable || needsEmailVerification) setInfo(null);
       if (needsEmailVerification) {
@@ -142,7 +142,7 @@ export function Account({ mode, onUser, demo }) {
         {mode === 'reset' && <small id="reset-code-help">Paste the code from your latest EduNex password reset email.</small>}
       </label>}
       {verificationPassword && <label>{verificationAccount?.passwordRequired ? 'Account password' : 'Account password (optional, to sign in after verifying)'}<input name="password" type="password" autoComplete="current-password" maxLength={128} required={verificationAccount?.passwordRequired === true}/></label>}
-      {(mode === 'login' || activationPassword || (mode === 'register' && !signupCode && !activationToken) || (mode === 'reset' && (token || verifyingCode))) && <label>{mode === 'reset' ? 'New password' : 'Password'}<input name="password" type="password" autoComplete={mode === 'login' || activationPassword ? 'current-password' : 'new-password'} minLength={mode === 'login' || activationPassword ? undefined : 12} maxLength={128} required value={password} onChange={e => setPassword(e.target.value)}/></label>}
+      {(mode === 'login' || activationPassword || (mode === 'register' && !signupCode && !activationToken) || (mode === 'reset' && (token || verifyingCode))) && <label>{mode === 'reset' || choosePassword ? 'New password' : 'Password'}<input name="password" type="password" autoComplete={mode === 'login' || (activationPassword && !choosePassword) ? 'current-password' : 'new-password'} minLength={mode === 'login' || (activationPassword && !choosePassword) ? undefined : 12} maxLength={128} required value={password} onChange={e => setPassword(e.target.value)}/></label>}
       {demo && !token && !signupCode && mode !== 'login' && <p className="auth-lead">Use a .test email for a local demo link or your real inbox when SMTP is configured.</p>}
       {info?.recoveryAvailable ?
         <button type="button" className="button primary full" onClick={sendPasswordResetEmail} disabled={action.pending}>
@@ -162,6 +162,7 @@ export function Account({ mode, onUser, demo }) {
         <button type="button" className="button subtle" disabled={action.pending} onClick={resendVerification}>Resend code</button>
         <button type="button" className="button subtle" disabled={action.pending} onClick={() => { setEnterCode(false); setInfo(null); action.clearError(); }}>Change email</button>
       </>}
+      {mode === 'reset' && <Link to={"/account/verify" + intentQuery} state={accountState}>Still signing up? Resend verification</Link>}
       {accountRequest && <button type="button" className="button subtle" onClick={() => { setEnterCode(!enterCode); setInfo(null); action.clearError(); }}>{enterCode ? 'Request a new code' : 'I have a code'}</button>}
       {mode === 'login' ? <Link to={"/register" + intentQuery} state={accountState}>{instructor ? "Create instructor sign-in" : "Create an account"}</Link>
         : <Link to={"/login" + intentQuery} state={accountState}>{mode === 'register' ? 'Already have an account? Sign in' : 'Back to sign in'}</Link>}

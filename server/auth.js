@@ -69,7 +69,7 @@ function nextInstructorPlan(value) {
   return /^\/pricing(?:\?plan=(?:1|3|6|12))?$/.test(value || '') ? value : '/pricing';
 }
 
-export async function deliver(user, purpose, appOrigin = origin(), onboardingHash, instructorPlan, studentSignIn = false) {
+export async function deliver(user, purpose, appOrigin = origin(), onboardingHash, instructorPlan, studentSignIn = false, choosePassword = false) {
   const mode = accountEmailMode(user.email);
   assert(mode, 503, 'Real email is unavailable. In local demo mode, use an address ending in .test.');
   const token = random();
@@ -81,7 +81,7 @@ export async function deliver(user, purpose, appOrigin = origin(), onboardingHas
   const codeHash = code && (secret ? shortCodeDigest(secret, purpose, user.email, code) : codeDigest(user.email, code));
   await db('tokens').insertOne({ _id: tokenId, userId: user._id, purpose, expiresAt: new Date(Date.now() + 1800000),
     ...(codeHash && { codeHash }),
-    ...(onboardingHash && { onboardingHash }), ...(studentSignIn && { studentSignIn: true }), ...(activationLink && { activationLink: true, activationRole }) });
+    ...(onboardingHash && { onboardingHash }), ...(studentSignIn && { studentSignIn: true }), ...(activationLink && { activationLink: true, activationRole, ...(choosePassword && { choosePassword: true }) }) });
   const params = new URLSearchParams({ token });
   if (purpose === 'verify' && instructorPlan) {
     params.set('intent', 'instructor');
@@ -96,7 +96,8 @@ export async function deliver(user, purpose, appOrigin = origin(), onboardingHas
   const expiry = (activationLink ? 'This link expires in 30 minutes and can be used once.' :
     'Your code and link expire in 30 minutes and can be used once.') + ' If you did not request this, ignore this email.';
   const local = ['localhost', '127.0.0.1', '[::1]'].includes(new URL(appOrigin).hostname);
-  const instructions = activationLink ? 'Select Verify email to return to EduNex, then select Create ' + activationRole + ' account to finish.' :
+  const instructions = choosePassword ? 'Select Verify email, then choose a password to finish setting up your student account.' :
+    activationLink ? 'Select Verify email to return to EduNex, then select Create ' + activationRole + ' account to finish.' :
     purpose === 'verify' ? 'Enter this code on the EduNex verification screen.' :
     'Paste this code into the Password reset code field in EduNex, then choose a new password.';
   const href = link.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
@@ -223,11 +224,14 @@ auth.post('/register', async (req, res) => {
     ...(studentSignIn && { selfRegisteredStudent: true }), password: await passwordHash(req.body.password), createdAt: now() };
   let pending = user;
   let status = 201;
+  let resumeSignup = false;
   try { await db('users').insertOne(user); } catch (error) {
     if (!duplicate(error)) throw error;
     pending = await db('users').findOne({ email, status: 'active', demoSubscription: { $ne: true } }, { projection: CREDENTIAL_PROJECTION });
     const valid = await matches(req.body.password, pending?.password ?? 'invalid-user:' + '00'.repeat(64));
-    if (!pending || !valid || (!demo() && pending.demoAccount)) {
+    resumeSignup = !valid && studentSignIn && pending?.role === 'student' && pending.verified === false &&
+      (demo() || !pending.demoAccount) && accountEmailMode(email) === 'smtp';
+    if (!pending || (!valid && !resumeSignup) || (!demo() && pending.demoAccount)) {
       return res.json({ recoveryAvailable: true, message: 'Signup could not continue with these details. If you already registered, use the password reset email to recover your account.' });
     }
     if (pending.verified) return res.json({ alreadyVerified: true, message: 'Your email is already verified. Sign in to continue.' });
@@ -237,8 +241,8 @@ auth.post('/register', async (req, res) => {
   const plan = req.body.intent === 'instructor' ? nextInstructorPlan(req.body.next) : undefined;
   const activationEmail = accountEmailMode(email) === 'smtp' &&
     ((studentSignIn && pending.role === 'student') || pending.role === 'instructor');
-  const onboarding = activationEmail || (demo() && plan) ? random() : null;
-  const link = await deliver(pending, 'verify', req.appOrigin, onboarding && hash(onboarding), plan, studentSignIn && pending.role === 'student');
+  const onboarding = !resumeSignup && (activationEmail || (demo() && plan)) ? random() : null;
+  const link = await deliver(pending, 'verify', req.appOrigin, onboarding && hash(onboarding), plan, studentSignIn && pending.role === 'student', resumeSignup);
   if (onboarding) res.cookie(onboardingCookie, onboarding, { ...cookie(), maxAge: 1800000 });
   res.status(status).json({ message: link ? 'Open the local verification link below.' : activationEmail
     ? 'Check your email and select Verify email. Then select Create ' + pending.role + ' account again to finish.' : 'Check your inbox for your EduNex verification code.', link,
@@ -289,6 +293,7 @@ auth.post('/verification-account', async (req, res) => {
   const proof = onboardingToken(req);
   const sameBrowser = proof && record.onboardingHash === hash(proof);
   res.json({ email: account.email, ...(activationRole && { activationRole }),
+    ...(record.choosePassword && { choosePassword: true }),
     passwordRequired: activationRole ? !sameBrowser : account.role !== 'student' });
 });
 
@@ -303,13 +308,13 @@ for (const purpose of ['verify', 'reset']) {
     assert(mode, 503, demo() ? 'Real email is unavailable. Use a .test address for local demo, or ask an administrator to configure SMTP.' : 'Account email is temporarily unavailable.');
     let link;
     const reference = randomBytes(12).toString('hex');
-    let outcome = user ? 'already_verified' : 'no_eligible_account';
-    if (user && (purpose === 'reset' || !user.verified)) {
+    let outcome = 'no_eligible_account';
+    if (user && (purpose === 'reset' ? user.verified : !user.verified)) {
       const plan = purpose === 'verify' && req.body.intent === 'instructor' ? nextInstructorPlan(req.body.next) : undefined;
       try {
         const studentLink = purpose === 'verify' && !plan && user.role === 'student' &&
           (!demo() || user.selfRegisteredStudent === true);
-        link = await deliver(user, purpose, req.appOrigin, undefined, plan, studentLink);
+        link = await deliver(user, purpose, req.appOrigin, undefined, plan, studentLink, studentLink && mode === 'smtp');
         outcome = mode === 'smtp' ? 'accepted_by_smtp' : 'local_link';
       } catch (error) {
         if (error.status !== 503) throw error;
@@ -317,7 +322,7 @@ for (const purpose of ['verify', 'reset']) {
       }
     }
     if (mode === 'smtp') console.info(JSON.stringify({ event: 'account_mail_request', reference, purpose, outcome }));
-    res.json({ message: mode === 'smtp' ? purpose === 'verify' ? 'If this account needs verification, you will receive an email with the next step. Check Inbox and Spam.' : 'If the address is eligible, a reset code will arrive by email. Check Inbox and Spam.' : 'If the address is eligible, a link will be sent.',
+    res.json({ message: mode === 'smtp' ? purpose === 'verify' ? 'If this account needs verification, you will receive an email with the next step. Check Inbox and Spam.' : 'If the account is active, a reset code will arrive by email. If you are still signing up, resend verification instead.' : 'If the address is eligible, a link will be sent.',
       link, ...(mode === 'smtp' && { codeAvailable: true, reference }) });
   });
   auth.post('/' + purpose, async (req, res) => {
@@ -341,15 +346,17 @@ for (const purpose of ['verify', 'reset']) {
     const invalidToken = usingCode ? 'This code is incorrect, expired, or already used. Check the latest email or request a new code.' : 'This link has expired or has already been used.';
     const proof = onboardingToken(req);
     const pendingLink = purpose === 'verify' && !usingCode ? await db('tokens').findOne(tokenFilter) : null;
-    if (pendingLink?.activationLink) {
-      assert(!req.user, 409, 'Sign out before activating another EduNex account.');
+    if (pendingLink?.activationLink) assert(!req.user, 409, 'Sign out before activating another EduNex account.');
+    const newStudentPassword = pendingLink?.choosePassword ? await passwordHash(req.body.password) : undefined;
+    const activationEmail = newStudentPassword ? emailAddress(req.body.email || req.body.confirmEmail) : undefined;
+    if (pendingLink?.activationLink && !newStudentPassword) {
       const matchesBrowser = proof && pendingLink.onboardingHash === hash(proof);
       assert(matchesBrowser || (typeof req.body.password === 'string' && req.body.password), 400,
         'Enter your EduNex password to finish creating this account.');
       if (!req.body.password) tokenFilter.onboardingHash = pendingLink.onboardingHash;
     }
     let signInAccount;
-    if (purpose === 'verify' && !req.user && req.body.password) {
+    if (purpose === 'verify' && !req.user && req.body.password && !newStudentPassword) {
       assert(typeof req.body.password === 'string' && req.body.password.length <= 128, 400, 'Enter a valid password.');
       const pending = pendingLink || await db('tokens').findOne(tokenFilter, { projection: { userId: 1 } });
       assert(pending, 400, invalidToken);
@@ -369,7 +376,13 @@ for (const purpose of ['verify', 'reset']) {
     const confirmedEmail = codeEmail || (typeof req.body.confirmEmail === 'string' ? req.body.confirmEmail : '');
     const confirmedStudent = purpose === 'verify' && !req.user && record.studentSignIn === true && confirmedEmail;
     let verifiedSessionUser;
-    if (signInAccount || sameBrowser || confirmedStudent) {
+    if (newStudentPassword) {
+      verifiedSessionUser = await db('users').findOneAndUpdate(
+        { _id: record.userId, email: activationEmail, role: 'student', status: 'active', verified: false,
+          ...(!demo() && { demoAccount: { $ne: true } }) },
+        { $set: { password: newStudentPassword, verified: true } }, { returnDocument: 'after', projection: DIRECTORY_PROJECTION });
+      assert(verifiedSessionUser, 409, 'This signup is unavailable. If your account is active, sign in or reset your password.');
+    } else if (signInAccount || sameBrowser || confirmedStudent) {
       verifiedSessionUser = await db('users').findOneAndUpdate(
         { _id: record.userId, status: 'active', role: signInAccount?.role ?? record.activationRole ?? 'student', verified: false,
           ...(signInAccount ? { password: signInAccount.password, email: signInAccount.email } : !sameBrowser && { email: confirmedEmail }) },
@@ -385,8 +398,8 @@ for (const purpose of ['verify', 'reset']) {
     }
     if (purpose === 'reset') {
       resetUser = await db('users').findOneAndUpdate(
-        { _id: record.userId, status: 'active' }, { $set: { password } },
-        { returnDocument: 'after', projection: { verified: 1 } });
+        { _id: record.userId, status: 'active', verified: true }, { $set: { password } },
+        { returnDocument: 'after', projection: { _id: 1 } });
       assert(resetUser, 400, 'This account is unavailable.');
       const workspaces = await db('users').find(linkedDemoFilter(record.userId), { projection: { _id: 1 } }).toArray();
       await db('sessions').deleteMany({ userId: { $in: [record.userId, ...workspaces.map(workspace => workspace._id)] } });
@@ -415,10 +428,7 @@ for (const purpose of ['verify', 'reset']) {
     if (resetUser) {
       const signedOut = req.user?._id === resetUser._id;
       if (signedOut) res.clearCookie('edunex', cookie());
-      const needsVerification = !resetUser.verified;
-      return res.json({ signedOut, needsVerification, message: needsVerification
-        ? 'Password updated. Verify your email to finish setting up your account.'
-        : 'Password updated. Sign in with your new password.' });
+      return res.json({ signedOut, message: 'Password updated. Sign in with your new password.' });
     }
     res.json({ message: 'Email verified. You can now sign in.' });
   });
