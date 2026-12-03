@@ -9,6 +9,9 @@ import { dashboardFor } from '../utils/routes';
 
 const lazyPage = (load, name) => lazy(async () => ({ default: (await load())[name] }));
 const WorkspaceLayout = lazyPage(() => import('../layouts/WorkspaceLayout'), 'WorkspaceLayout');
+const DemoAccount = lazyPage(() => import('../pages/demo/Demo'), 'DemoAccount');
+const DemoWorkspace = lazyPage(() => import('../pages/demo/Demo'), 'DemoWorkspace');
+const DemoCheckout = lazyPage(() => import('../pages/demo/Demo'), 'DemoCheckout');
 const Landing = lazyPage(() => import('../pages/public/Landing'), 'Landing');
 const InstructorMarketplace = lazyPage(() => import('../pages/public/InstructorProfile'), 'InstructorMarketplace');
 
@@ -119,6 +122,9 @@ export function AppRoutes() {
       </Route>
       <Route element={<PublicLayout/>}>
         <Route path="learning-hub" element={<Landing/>}/>
+        <Route path="demo" element={<DemoWorkspace/>}/>
+        <Route path="demo/register/:courseId?" element={<DemoAccount/>}/>
+        <Route path="demo/checkout/:courseId" element={<DemoCheckout/>}/>
         <Route path="instructors" element={<InstructorMarketplace/>}/>
         <Route path="instructors/:instructorId/courses/:courseId" element={<CourseDetails/>}/>
         <Route path="courses" element={<Explore/>}/>

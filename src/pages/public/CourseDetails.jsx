@@ -4,6 +4,7 @@ import { BadgeCheck, BookOpen, ChevronDown, ClipboardCheck, Clock3, CreditCard, 
 import { date, Empty, ErrorLine, Loading, money } from '../../common';
 import { useApp } from '../../context/AppContext';
 import { api } from '../../services/api';
+import { demoCheckoutPath } from '../../utils/routes';
 import { useLoad, useAction } from '../../hooks/useRequest';
 import { CourseArt, CourseCard } from '../../components/courses/CourseCard';
 import { Avatar } from '../../components/common/Avatar';
@@ -52,8 +53,8 @@ export function CourseDetails() {
         <span className="price">{money(course.price, course.currency)}</span>
         {paid && !enrolled && <ul className="facts" aria-label="Payment methods">
           {course.checkout?.demoAvailable && <li><ClipboardCheck size={18}/> Demo Payment · No charge</li>}
-          {course.checkout?.available && <li><CreditCard size={18}/> Stripe card payment</li>}
-          {!course.checkout?.demoAvailable && !course.checkout?.available && <li>Online checkout is temporarily unavailable.</li>}
+          {course.checkout?.available && <li><CreditCard size={18}/> Live card payment</li>}
+          {!course.checkout?.demoAvailable && !course.checkout?.available && <li>Live checkout is currently unavailable.</li>}
         </ul>}
         {enrolled ? <Link className="button primary full" to={'/learn/' + courseId}>Continue learning</Link>
           : !user ? <Link className="button primary full" to={signInPath}>Sign in to {paid ? 'buy' : 'enroll'}</Link>
@@ -62,6 +63,7 @@ export function CourseDetails() {
           })}>Switch to a student account</button>
           : paid ? (course.checkout?.available || course.checkout?.demoAvailable) && <Link className="button primary full" to={checkoutPath}>Go to checkout</Link>
           : <button disabled={action.pending} className="button primary full" onClick={start}>Enroll for free</button>}
+        {paid && !enrolled && !course.checkout?.demoAvailable && <Link className="button subtle full" to={demoCheckoutPath(courseId)}>Try demo payment</Link>}
         {enrolled&&<CourseDownloads courseId={courseId}/>}
         <ErrorLine>{action.error}</ErrorLine><ul className="facts"><li><Layers3 size={18}/>{levels} · {course.language}</li><li><BookOpen size={18}/>{course.lessons} lessons</li><li><Clock3 size={18}/>{course.minutes} minutes</li></ul>
       </div></aside>

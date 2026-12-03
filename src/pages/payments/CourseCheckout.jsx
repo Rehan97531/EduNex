@@ -4,6 +4,7 @@ import { ClipboardCheck, CreditCard } from 'lucide-react';
 import { Empty, ErrorLine, Loading, money, PageTitle } from '../../common';
 import { CourseArt } from '../../components/courses/CourseCard';
 import { api } from '../../services/api';
+import { demoCheckoutPath } from '../../utils/routes';
 import { useAction, useLoad } from '../../hooks/useRequest';
 
 export function CourseCheckout() {
@@ -39,7 +40,7 @@ function Checkout({ courseId }) {
             <Link className="button primary" to={'/learn/' + encodedId}>Continue learning</Link>
             {submitted && <Link className="text-link" to="/demo-payments">View demo payment history</Link>}
           </div>
-        </div> : !method ? <p role="status">Online checkout is temporarily unavailable.</p> : <form className="stack" onSubmit={event => {
+        </div> : !method ? <p role="status">Live checkout is currently unavailable.</p> : <form className="stack" onSubmit={event => {
           event.preventDefault();
           action.run(async () => {
             if (method === 'stripe') {
@@ -53,7 +54,7 @@ function Checkout({ courseId }) {
         }}>
           <fieldset className="stack">
             <legend>Payment method</legend>
-            {stripeAvailable && <label className="choice"><input type="radio" name="payment" checked={method === 'stripe'} onChange={() => setChoice('stripe')} disabled={action.pending}/><CreditCard size={18}/> Stripe card payment</label>}
+            {stripeAvailable && <label className="choice"><input type="radio" name="payment" checked={method === 'stripe'} onChange={() => setChoice('stripe')} disabled={action.pending}/><CreditCard size={18}/> Live card payment</label>}
             {demoAvailable && <label className="choice"><input type="radio" name="payment" checked={method === 'demo'} onChange={() => setChoice('demo')} disabled={action.pending}/><ClipboardCheck size={18}/> Demo Payment</label>}
           </fieldset>
           {method === 'stripe' ? <button className="button primary fit" disabled={action.pending}>{action.pending ? 'Opening Stripe…' : 'Continue to Stripe'}</button> : <>
@@ -65,6 +66,7 @@ function Checkout({ courseId }) {
           </>}
           <ErrorLine>{action.error}</ErrorLine>
         </form>}
+        {!data.enrolled && !demoAvailable && <Link className="button subtle fit" to={demoCheckoutPath(courseId)}>Try demo payment</Link>}
       </section>
       <aside className="surface purchase"><CourseArt course={data}/><div className="panel"><h2>Order summary</h2><p>{data.title}</p><p>{data.instructor}</p><div className="data-row"><span>Course price</span><strong>{amount}</strong></div>
         {method === 'demo' && <div className="data-row"><span>Demo amount</span><strong>{amount} · No charge</strong></div>}</div></aside>
