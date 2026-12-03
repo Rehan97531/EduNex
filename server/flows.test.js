@@ -534,6 +534,57 @@ test('demo payments unlock immediately, reuse pending requests, and stay out of 
   }
 });
 
+
+test('live practice payments appear in student and assigned instructor history without granting access', async () => {
+  const previousDemo = process.env.DEMO_MODE;
+  const { passwordHash } = await import('./auth.js');
+  const password = 'PracticeFlowTest2026!';
+  const hashed = await passwordHash(password);
+  const userIds = ['practice-student-live', 'practice-instructor-live', 'practice-outsider-live'];
+  const courseId = 'practice-payment-live-course';
+  const course = await db('courses').findOne({ _id: 'node' });
+  const privateLesson = course.sections.flatMap(section => section.lessons).find(lesson => !lesson.preview && lesson.type === 'text');
+  const account = async id => {
+    const result = await client('/auth/login', { method: 'POST', body: { email: id + '@example.com', password } });
+    assert.equal(result.status, 200);
+    return result.cookie;
+  };
+  try {
+    process.env.DEMO_MODE = 'false';
+    await db('users').insertMany(userIds.map((id, i) => ({
+      _id: id, email: id + '@example.com', name: id, password: hashed, role: i === 0 ? 'student' : 'instructor',
+      verified: true, status: 'active',
+    })));
+    await db('courses').insertOne({ ...course, _id: courseId, ownerId: userIds[1], instructorId: userIds[1] });
+    const [student, teacher, outsider] = await Promise.all(userIds.map(account));
+    const path = '/demo-payments/practice';
+    const body = { courseId, amount: course.price, currency: course.currency };
+    const submit = (cookie, details = body) => client(path, { method: 'POST', body: details, cookie });
+    assert.equal((await submit(undefined)).status, 401);
+    assert.equal((await submit(teacher)).status, 403);
+    assert.equal((await submit(student, { ...body, amount: 0 })).status, 409);
+    const [first, again] = await Promise.all([submit(student), submit(student)]);
+    assert.deepEqual([first.status, again.status].sort(), [200, 201]);
+    assert.equal(first.data.payment._id, again.data.payment._id);
+    assert.equal(first.data.payment.practiceOnly, true);
+    assert.equal(first.data.payment.status, 'approved');
+    assert.ok(first.data.payment.previewLessonId);
+    assert.equal((await client('/demo-payments?practice=1', { cookie: student })).data.items.length, 1);
+    assert.equal((await client('/studio/demo-payments', { cookie: teacher })).data.items[0].courseId, courseId);
+    assert.equal((await client('/studio/demo-payments', { cookie: outsider })).data.items.length, 0);
+    assert.equal(await db('enrollments').countDocuments({ courseId }), 0);
+    assert.equal(await db('orders').countDocuments({ courseId }), 0);
+    assert.equal((await client('/courses/' + courseId + '/lessons/' + privateLesson._id, { cookie: student })).status, 403);
+    assert.equal((await client('/catalog/' + courseId, { cookie: student })).data.enrolled, false);
+  } finally {
+    process.env.DEMO_MODE = previousDemo;
+    await db('sessions').deleteMany({ userId: { $in: userIds } });
+    await db('demoPayments').deleteMany({ courseId });
+    await db('courses').deleteOne({ _id: courseId });
+    await db('users').deleteMany({ _id: { $in: userIds } });
+  }
+});
+
 test('previously approved demo payments are backfilled once without changing rejected payments', async () => {
   const { syncApprovedDemoPayments } = await import('./demo-payments.js');
   const { enrollment } = await import('./learning.js');
