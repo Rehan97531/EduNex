@@ -20,6 +20,17 @@ function smtpOptions() {
 const demoAddress = email => email.toLowerCase().endsWith('.test');
 export const smtpConfigured = () => Boolean(smtpOptions());
 
+let smtpHealth;
+export async function smtpReady() {
+  if (smtpHealth?.expiresAt > Date.now()) return smtpHealth.ready;
+  const options = smtpOptions();
+  if (!options) return false;
+  const transporter = nodemailer.createTransport(options);
+  const ready = transporter.verify().then(() => true, () => false).finally(() => transporter.close());
+  smtpHealth = { ready, expiresAt: Date.now() + 60000 };
+  return ready;
+}
+
 export function accountEmailMode(email) {
   if (demoAddress(email)) return demo() ? 'demo' : null;
   return smtpConfigured() ? 'smtp' : null;
@@ -38,7 +49,10 @@ export async function sendAccountEmail({ to, subject, text, html }) {
     if (!result.accepted.length) throw new Error('No recipient accepted');
   } catch (error) {
     const smtpCode = Number.isInteger(error.responseCode) ? error.responseCode : undefined;
-    console.error(JSON.stringify({ event: 'account_email_failed', smtpCode }));
-    throw http(503, 'The email server could not accept the message. Try again later.');
+    const mailFailure = error.code === 'EAUTH' ? 'smtp_authentication_failed'
+      : ['ETIMEDOUT', 'ECONNECTION', 'ESOCKET', 'EDNS'].includes(error.code) ? 'smtp_connection_failed'
+      : smtpCode ? 'smtp_rejected' : 'delivery_failed';
+    console.error(JSON.stringify({ event: 'account_email_failed', mailFailure, smtpCode }));
+    throw Object.assign(http(503, 'The email server could not accept the message. Try again later.'), { mailFailure });
   }
 }

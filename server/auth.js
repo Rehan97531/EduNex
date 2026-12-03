@@ -5,7 +5,7 @@ import { instructorPlans } from '../shared/subscription-plans.js';
 import { subscriptionDates, subscriptionView, linkedDemoFilter, subscriptionHistory } from './demo-subscriptions.js';
 import { randomBytes, randomInt, scrypt, timingSafeEqual, createHash, createHmac } from 'node:crypto';
 import { promisify } from 'node:util';
-import { accountEmailMode, sendAccountEmail } from './account-mail.js';
+import { accountEmailMode, sendAccountEmail, smtpReady } from './account-mail.js';
 import { assert, audit, db, demo, duplicate, id, notify, now, origin, string, throttle } from './db.js';
 const derive = promisify(scrypt);
 const hash = value => createHash('sha256').update(value).digest('hex');
@@ -109,6 +109,10 @@ export async function deliver(user, purpose, appOrigin = origin(), onboardingHas
   }
 }
 export const auth = Router();
+auth.get('/email-status', async (req, res) => {
+  await throttle('account-mail-status:' + req.ip, 3, 60000);
+  res.json({ ready: await smtpReady() });
+});
 auth.get('/me', (req, res) => res.json({ user: req.user ? userView(req.user) : null, demo: demo() }));
 auth.post('/demo-instructor-subscription', async (req, res) => {
   assert(demo(), 404, 'Demo instructor checkout is unavailable.');
@@ -218,7 +222,7 @@ auth.post('/register', async (req, res) => {
     pending = await db('users').findOne({ email, status: 'active', demoSubscription: { $ne: true } }, { projection: CREDENTIAL_PROJECTION });
     const valid = await matches(req.body.password, pending?.password ?? 'invalid-user:' + '00'.repeat(64));
     if (!pending || !valid || (!demo() && pending.demoAccount)) {
-      return res.json({ message: 'Check your email or request a new verification link.' });
+      return res.json({ message: 'Signup could not continue with these details. If you already registered, sign in, reset your password, or request a fresh verification email.' });
     }
     if (pending.verified) return res.json({ alreadyVerified: true, message: 'Your email is already verified. Sign in to continue.' });
     await throttle('email-address:' + email, 4, 3600000, 'Too many email requests. If you received a verification link, use the latest one.');
@@ -282,14 +286,21 @@ for (const purpose of ['verify', 'reset']) {
     const mode = accountEmailMode(address);
     assert(mode, 503, demo() ? 'Real email is unavailable. Use a .test address for local demo, or ask an administrator to configure SMTP.' : 'Account email is temporarily unavailable.');
     let link;
+    const reference = randomBytes(12).toString('hex');
+    let outcome = user ? 'already_verified' : 'no_eligible_account';
     if (user && (purpose === 'reset' || !user.verified)) {
       const plan = purpose === 'verify' && req.body.intent === 'instructor' ? nextInstructorPlan(req.body.next) : undefined;
-      try { link = await deliver(user, purpose, req.appOrigin, undefined, plan,
-        purpose === 'verify' && !plan && user.selfRegisteredStudent === true); }
-      catch (error) { if (error.status !== 503) throw error; }
+      try {
+        link = await deliver(user, purpose, req.appOrigin, undefined, plan, purpose === 'verify' && !plan && user.selfRegisteredStudent === true);
+        outcome = mode === 'smtp' ? 'accepted_by_smtp' : 'local_link';
+      } catch (error) {
+        if (error.status !== 503) throw error;
+        outcome = error.mailFailure || 'delivery_failed';
+      }
     }
-    res.json({ message: mode === 'smtp' ? 'If the address is eligible, check your inbox for a code.' : 'If the address is eligible, a link will be sent.',
-      link, ...(mode === 'smtp' && { codeAvailable: true }) });
+    if (mode === 'smtp') console.info(JSON.stringify({ event: 'account_mail_request', reference, purpose, outcome }));
+    res.json({ message: mode === 'smtp' ? 'If this account needs a code, it will arrive by email. Check Inbox and Spam.' : 'If the address is eligible, a link will be sent.',
+      link, ...(mode === 'smtp' && { codeAvailable: true, reference }) });
   });
   auth.post('/' + purpose, async (req, res) => {
     await throttle('token:' + req.ip, 30, 900000);

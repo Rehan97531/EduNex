@@ -69,6 +69,10 @@ function inbox(email, purpose) {
 }
 
 test('students and instructor applicants receive real SMTP links while .test accounts keep local demo links', async () => {
+  const beforeHealth = messages.length;
+  const health = await fetch(base + '/api/auth/email-status');
+  assert.deepEqual(await health.json(), { ready: true });
+  assert.equal(messages.length, beforeHealth);
   const password = 'TestEmailLogin2026!';
   const student = 'student-inbox@example.com';
   const instructor = 'teacher-inbox@example.com';
@@ -136,6 +140,13 @@ test('SMTP failure cannot publish a real link and admin SMTP test sends only to 
     const again = await post('/auth/request-verify', { email });
     assert.equal(again.status, 200);
     assert.equal(again.body.link, undefined);
+    const missing = await post('/auth/request-verify', { email: 'no-eligible-inbox@example.com' });
+    assert.equal(missing.status, again.status);
+    assert.equal(missing.body.message, again.body.message);
+    assert.equal(missing.body.codeAvailable, again.body.codeAvailable);
+    assert.match(again.body.reference, /^[a-f0-9]{24}$/);
+    assert.match(missing.body.reference, /^[a-f0-9]{24}$/);
+    assert.equal(again.body.outcome, undefined);
   } finally { rejectDelivery = false; }
   const beforeRetry = messages.length;
   const wrong = await post('/auth/register', { ...registration, password: 'IncorrectEmailLogin2026!' });

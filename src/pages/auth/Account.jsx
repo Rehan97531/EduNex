@@ -86,6 +86,7 @@ export function Account({ mode, onUser, demo }) {
     <ErrorLine>{action.error}</ErrorLine>
     {notice && <p className="notice" role="status">{notice}{localLink && <> <Link className="text-link" to={localLink.pathname + localLink.search}
       state={accountState}>{mode === 'reset' ? 'Open password reset link' : 'Open verification link'}</Link></>}</p>}
+    {info?.reference && <small>Mail request reference: <code>{info.reference}</code></small>}
     <div className="auth-links">
       {mode === 'register' && info?.codeAvailable && <Link to={'/account/verify' + intentQuery} state={{ ...accountState, enterCode: true }}>Enter verification code</Link>}
       {accountRequest && <button type="button" className="button subtle" onClick={() => { setEnterCode(!enterCode); setInfo(null); action.clearError(); }}>{enterCode ? 'Request a new code' : 'I have a code'}</button>}
