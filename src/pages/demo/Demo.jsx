@@ -70,9 +70,63 @@ export function DemoAccount({ login = false }) {
     </form>
     <ErrorLine>{action.error || session.error}</ErrorLine>
     <div className="auth-links">
+      {login && <Link to={'/demo/reset' + suffix}>Forgot Demo password?</Link>}
       <Link to={'/demo/' + (login ? 'register' : 'login') + suffix}>{login ? 'Create a demo account' : 'Already have a demo account? Sign in'}</Link>
     </div>
   </section></div></div>;
+}
+
+export function DemoPasswordReset() {
+  const { courseId } = useParams();
+  const [params] = useSearchParams();
+  const action = useAction();
+  const [email, setEmail] = useState('');
+  const [codeRequested, setCodeRequested] = useState(false);
+  const [complete, setComplete] = useState(false);
+  const [notice, setNotice] = useState('');
+  const signIn = '/demo/login' + (courseId ? '/' + encodeURIComponent(courseId) : '') + (params.size ? '?' + params : '');
+  const requestCode = () => action.run(async () => {
+    const response = await api('/demo-student/request-reset', 'POST', { email });
+    setNotice(response.message);
+    setCodeRequested(true);
+  });
+  const submit = event => {
+    event.preventDefault();
+    if (!codeRequested) { requestCode(); return; }
+    const fields = Object.fromEntries(new FormData(event.currentTarget));
+    action.run(async () => {
+      const response = await api('/demo-student/reset', 'POST', { ...fields, email });
+      setNotice(response.message);
+      setComplete(true);
+    });
+  };
+
+  return <div className="auth-layout">
+    <aside className="auth-art"><div className="auth-art-inner">
+      <div className="auth-study-mark"><GraduationCap size={54} aria-hidden="true"/></div>
+      <h2>Your practice workspace</h2>
+    </div></aside>
+    <div className="auth-wrap"><section className="surface auth-card">
+      <h1>Reset your Demo password</h1>
+      {!complete && <form className="stack" onSubmit={submit}>
+        <label>Demo email address<input name="email" type="email" value={email} onChange={event => setEmail(event.target.value)}
+          autoComplete="email" maxLength={254} readOnly={codeRequested} required/></label>
+        {codeRequested && <>
+          <label>Verification code<input name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required/></label>
+          <label>New password<input name="password" type="password" autoComplete="new-password" minLength={12} maxLength={128} required/></label>
+        </>}
+        <button className="button primary full" disabled={action.pending}>
+          {action.pending ? 'Please wait…' : codeRequested ? 'Update Demo password' : 'Send verification code'}
+        </button>
+      </form>}
+      <ErrorLine>{action.error}</ErrorLine>
+      {notice && <p className="notice" role="status">{notice}</p>}
+      <div className="auth-links">
+        {codeRequested && !complete && <button className="text-button" type="button" onClick={requestCode} disabled={action.pending}>Send a new code</button>}
+        <Link to={signIn}>Back to Demo sign in</Link>
+      </div>
+    </section></div>
+  </div>;
 }
 
 function DemoEntry({ courseId, payments = false }) {

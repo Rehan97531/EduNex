@@ -11,12 +11,12 @@ const derive = promisify(scrypt);
 const hash = value => createHash('sha256').update(value).digest('hex');
 const random = () => randomBytes(32).toString('base64url');
 const codeDigest = (email, code) => hash('account-code:' + email + ':' + code);
-function accountCodeSecret() {
+export function accountCodeSecret() {
   if (process.env.ACCOUNT_CODE_SECRET) return process.env.ACCOUNT_CODE_SECRET;
   try { return decodeURIComponent(new URL(process.env.SMTP_URL).password); }
   catch { return ''; }
 }
-const shortCodeDigest = (secret, purpose, email, code) => createHmac('sha256', secret)
+export const shortCodeDigest = (secret, purpose, email, code) => createHmac('sha256', secret)
   .update(JSON.stringify(['edunex-account-code-v2', purpose, email, code])).digest('hex');
 const sessionAge = 7 * 86400000;
 const cookie = () => ({ httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', path: '/' });

@@ -10,6 +10,7 @@ import { dashboardFor, inDemoWorkspace } from '../utils/routes';
 const lazyPage = (load, name) => lazy(async () => ({ default: (await load())[name] }));
 const WorkspaceLayout = lazyPage(() => import('../layouts/WorkspaceLayout'), 'WorkspaceLayout');
 const DemoAccount = lazyPage(() => import('../pages/demo/Demo'), 'DemoAccount');
+const DemoPasswordReset = lazyPage(() => import('../pages/demo/Demo'), 'DemoPasswordReset');
 const DemoWorkspace = lazyPage(() => import('../pages/demo/Demo'), 'DemoWorkspace');
 const DemoCheckout = lazyPage(() => import('../pages/demo/Demo'), 'DemoCheckout');
 const Landing = lazyPage(() => import('../pages/public/Landing'), 'Landing');
@@ -134,6 +135,7 @@ export function AppRoutes() {
         <Route path="login" element={<AuthRoute mode="login"/>}/>
         <Route path="demo/register/:courseId?" element={<DemoAccount key="register"/>}/>
         <Route path="demo/login/:courseId?" element={<DemoAccount key="login" login/>}/>
+        <Route path="demo/reset/:courseId?" element={<DemoPasswordReset/>}/>
         <Route path="register" element={<AuthRoute mode="register"/>}/>
         <Route path="account/verify" element={<AuthRoute mode="verify"/>}/>
         <Route path="account/reset" element={<AuthRoute mode="reset"/>}/>

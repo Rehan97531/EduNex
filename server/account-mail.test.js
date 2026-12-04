@@ -357,3 +357,45 @@ test('an approved instructor verifies with the emailed link and account password
   assert.match(verified.cookie, /^edunex=/);
   assert.equal((await post('/auth/verify', { token, password })).status, 400);
 });
+
+test('a Demo email code changes only the Demo password and expires after use', async () => {
+  const { passwordHash } = await import('./auth.js');
+  const email = 'demo-reset@example.com';
+  const oldPassword = 'OriginalDemoPassword2026!';
+  const newPassword = 'UpdatedDemoPassword2026!';
+  const liveHash = await passwordHash('DifferentLivePassword2026!');
+  const database = mongoose.connection.db;
+  await database.collection('users').insertOne({
+    _id: 'demo-reset-live-fixture', name: 'Live Student', email,
+    role: 'student', status: 'active', verified: true, password: liveHash,
+  });
+  const registered = await post('/demo-student/register', {
+    email, password: oldPassword, name: 'Demo Instructor', workspace: 'instructor',
+  });
+  assert.equal(registered.status, 201);
+  assert.match(registered.cookie, /^edunex_demo_student=/);
+  const messageCount = messages.length;
+  const missing = await post('/demo-student/request-reset', { email: 'missing-demo-reset@example.com' });
+  assert.equal(messages.length, messageCount);
+  const request = await post('/demo-student/request-reset', { email });
+  assert.equal(request.status, 200);
+  assert.deepEqual(request.body, missing.body);
+
+  const mail = messages.at(-1);
+  assert.ok(mail.recipient.includes('<' + email + '>'));
+  assert.match(mail.text, /Subject: Reset your EduNex Demo password/);
+  const code = /Demo verification code: (\d{6})/.exec(mail.text)?.[1];
+  assert.ok(code);
+  assert.equal(request.body.code, undefined);
+  const reset = code => post('/demo-student/reset', { email, code, password: newPassword });
+  assert.equal((await reset(code === '000000' ? '000001' : '000000')).status, 401);
+  const attempts = await Promise.all([reset(code), reset(code)]);
+  assert.deepEqual(attempts.map(response => response.status).sort(), [200, 401]);
+  const previousSession = await fetch(base + '/api/demo-student/me', { headers: { Cookie: registered.cookie } });
+  assert.deepEqual(await previousSession.json(), { account: null });
+  assert.equal((await post('/demo-student/login', { email, password: oldPassword })).status, 401);
+  const signedIn = await post('/demo-student/login', { email, password: newPassword, workspace: 'instructor' });
+  assert.equal(signedIn.status, 200);
+  assert.equal(signedIn.body.account.role, 'instructor');
+  assert.equal((await database.collection('users').findOne({ email })).password, liveHash);
+});
