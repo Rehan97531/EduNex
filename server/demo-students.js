@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { Router } from 'express';
-import { emailAddress, matches, passwordHash, role } from './auth.js';
+import { emailAddress, matches, passwordHash } from './auth.js';
 import { canonicalId } from './authorization/identifiers.js';
 import { assert, db, duplicate, id, now, string, throttle } from './db.js';
 import { legacyDb } from './tenancy/legacy-boundary.js';
@@ -49,13 +49,6 @@ demoStudents.post('/register', async (req, res) => {
   await startSession(req, res, account, 201);
 });
 
-function startWorkspaceSession(req, res, account) {
-  const workspace = req.body.workspace ?? 'auto';
-  assert(['auto', 'student', 'instructor'].includes(workspace), 400, 'Choose a demo workspace.');
-  assert(workspace === 'auto' || workspace === demoAccountRole(account), 403, 'Choose the workspace assigned to your demo account.');
-  return startSession(req, res, account, 200);
-}
-
 demoStudents.post('/login', async (req, res) => {
   const email = emailAddress(req.body.email);
   const password = req.body.password;
@@ -65,18 +58,10 @@ demoStudents.post('/login', async (req, res) => {
   const account = await db('demoStudentAccounts').findOne({ email });
   const valid = await matches(password, account?.password ?? 'invalid-user:' + '00'.repeat(64));
   assert(account && valid, 401, 'Demo email or password is incorrect.');
-  await startWorkspaceSession(req, res, account);
-});
-
-demoStudents.post('/login/live', role('student', 'instructor'), async (req, res) => {
-  assert(req.user.verified === true, 403, 'Verify your Live account email to continue.');
-  await throttle('demo-live-session:' + req.user._id, 15, 900000);
-  const account = await db('demoStudentAccounts').findOne({
-    email: req.user.email,
-    importedLocalAccountId: { $type: 'string' },
-  }, { projection: { name: 1, email: 1, workspace: 1 } });
-  assert(account, 404, 'There is no imported Demo account linked to this Live email.');
-  await startWorkspaceSession(req, res, account);
+  const workspace = req.body.workspace ?? 'auto';
+  assert(['auto', 'student', 'instructor'].includes(workspace), 400, 'Choose a demo workspace.');
+  assert(workspace === 'auto' || workspace === demoAccountRole(account), 403, 'Choose the workspace assigned to your demo account.');
+  await startSession(req, res, account, 200);
 });
 
 demoStudents.get('/me', async (req, res) => {

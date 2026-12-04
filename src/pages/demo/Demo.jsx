@@ -5,7 +5,6 @@ import { ErrorLine, Loading } from '../../common';
 import { useAction, useLoad } from '../../hooks/useRequest';
 import { dashboardFor, demoCheckoutPath, demoWorkspaceBase } from '../../utils/routes';
 import { api } from '../../services/api';
-import { useApp } from '../../context/AppContext';
 
 function OpenDemoWorkspace({ courseId, payments = false, role }) {
   const path = role === 'instructor' ? dashboardFor(role) : courseId ? '/checkout/' + encodeURIComponent(courseId)
@@ -16,7 +15,6 @@ function OpenDemoWorkspace({ courseId, payments = false, role }) {
 }
 
 export function DemoAccount({ login = false }) {
-  const { user, loaded } = useApp();
   const { courseId } = useParams();
   const [params] = useSearchParams();
   const payments = params.get('next') === 'payments';
@@ -37,7 +35,6 @@ export function DemoAccount({ login = false }) {
   if (courseId) liveQuery.set('next', '/checkout/' + encodeURIComponent(courseId));
   if (!login && workspace === 'instructor') liveQuery.set('intent', 'instructor');
   const livePath = (login ? '/login' : '/register') + (liveQuery.size ? '?' + liveQuery : '');
-  const liveContinuation = '/login?' + new URLSearchParams({ next: '/demo/login' + suffix });
   if (session.data?.account) return <OpenDemoWorkspace courseId={courseId} payments={payments} role={session.data.account.role}/>;
   return <div className="auth-layout"><aside className="auth-art"><div className="auth-art-inner">
     <div className="auth-study-mark"><GraduationCap size={54} strokeWidth={1.4}/></div>
@@ -73,12 +70,6 @@ export function DemoAccount({ login = false }) {
     </form>
     <ErrorLine>{action.error || session.error}</ErrorLine>
     <div className="auth-links">
-      {login && loaded && (user
-        ? <button className="text-button" type="button" disabled={action.pending || session.pending} onClick={() => action.run(async () => {
-          await api('/demo-student/login/live', 'POST', { workspace: studentOnly ? 'student' : workspace });
-          session.reload();
-        })}>Use Live account for Demo</button>
-        : <Link to={liveContinuation}>Use Live account for Demo</Link>)}
       <Link to={'/demo/' + (login ? 'register' : 'login') + suffix}>{login ? 'Create a demo account' : 'Already have a demo account? Sign in'}</Link>
     </div>
   </section></div></div>;
