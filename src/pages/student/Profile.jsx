@@ -9,11 +9,13 @@ import { api } from '../../services/api';
 import { Avatar } from '../../components/common/Avatar';
 import { TeachingProfileEditor } from '../instructor/TeachingProfileEditor';
 import { imageData } from '../../services/demoFiles';
+import { demoPasswordResetPath, inDemoWorkspace } from '../../utils/routes';
 
 export function Profile() {
   const { user, setUser, preferences, updateWorkspace, theme, setTheme, signOut } = useApp();
   const learning = useLoad(user.role === 'student' ? '/me/learning' : null);
   const action = useAction();
+  const demoWorkspace = inDemoWorkspace();
   const [name, setName] = useState(user.name);
   const [avatar, setAvatar] = useState(preferences.avatar || '');
   const [saved, setSaved] = useState(false);
@@ -41,7 +43,9 @@ export function Profile() {
     </section><div className="stack">
       {user.role === 'instructor' && <TeachingProfileEditor key={user._id} user={user}/>}
       <section className="surface panel"><h2>Appearance</h2><p>Choose a theme for this device.</p><div className="pills"><button className={theme === 'light' ? 'selected' : ''} aria-pressed={theme === 'light'} onClick={() => setTheme('light')}><Sun size={17}/> Light</button><button className={theme === 'dark' ? 'selected' : ''} aria-pressed={theme === 'dark'} onClick={() => setTheme('dark')}><Moon size={17}/> Dark</button></div></section>
-      <section className="surface panel"><h2>Account security</h2><p>{user.role === 'admin' ? 'Administrator' : user.role === 'instructor' ? 'Instructor' : 'Student'} · {user.verified ? 'Verified email' : 'Email verification pending'}</p><div className="row-actions"><Link className="button subtle" to="/account/reset"><LockKeyhole size={16}/> Change password</Link><button className="button subtle" onClick={() => action.run(signOut)}><LogOut size={16}/> Sign out</button></div></section>
+      <section className="surface panel"><h2>Account security</h2><p>{user.role === 'admin' ? 'Administrator' : user.role === 'instructor' ? 'Instructor' : 'Student'} · {user.verified ? 'Verified email' : 'Email verification pending'}</p><div className="row-actions">{demoWorkspace
+        ? <a className="button subtle" href={demoPasswordResetPath + "?workspace=" + user.role}><LockKeyhole size={16}/> Change Demo password</a>
+        : <Link className="button subtle" to="/account/reset"><LockKeyhole size={16}/> Change password</Link>}<button className="button subtle" onClick={() => action.run(signOut)}><LogOut size={16}/> Sign out</button></div></section>
       {user.role === 'student' && <section className="surface panel"><h2>Enrolled courses</h2>{learning.data?.items.length ? learning.data.items.map(course => <Link className="data-row text-link" key={course._id} to={'/learn/' + course._id}><span className="inline-icon"><BookOpen size={17}/> {course.title}</span><strong>{course.percent}%</strong></Link>) : <p>{learning.error || (learning.data ? 'Your learning list is empty.' : 'Loading your courses…')}</p>}</section>}
     </div></div>
   </>;

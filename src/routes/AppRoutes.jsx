@@ -5,7 +5,7 @@ import { useApp } from '../context/AppContext';
 import { PublicLayout } from '../layouts/PublicLayout';
 import { SaasMarketingLayout } from '../layouts/SaasMarketingLayout';
 import { Account } from '../pages/auth/Account';
-import { dashboardFor, inDemoWorkspace } from '../utils/routes';
+import { dashboardFor, demoPasswordResetPath, inDemoWorkspace } from '../utils/routes';
 
 const lazyPage = (load, name) => lazy(async () => ({ default: (await load())[name] }));
 const WorkspaceLayout = lazyPage(() => import('../layouts/WorkspaceLayout'), 'WorkspaceLayout');
@@ -100,9 +100,16 @@ function Require({ roles }) {
   if (roles && !roles.includes(user.role)) return <Empty>This page is available to another role. <Link className="text-link" to={dashboardFor(user.role)}>Go to your workspace</Link></Empty>;
   return <Outlet/>;
 }
+function DemoResetRedirect({ role }) {
+  const destination = demoPasswordResetPath + (role ? '?workspace=' + role : '');
+  useEffect(() => { window.location.replace(destination); }, [destination]);
+  return <Loading/>;
+}
+
 function AuthRoute({ mode }) {
-  const { user, setUser, demo } = useApp();
+  const { user, setUser, demo, loaded } = useApp();
   const location = useLocation();
+  if (inDemoWorkspace() && mode === 'reset') return loaded ? <DemoResetRedirect role={user?.role}/> : <Loading/>;
   if (inDemoWorkspace()) return user ? <Navigate to={dashboardFor(user.role)} replace/> : <DemoSignInRedirect/>;
   if (user && ['login', 'register'].includes(mode)) {
     const next = new URLSearchParams(location.search).get('next');
