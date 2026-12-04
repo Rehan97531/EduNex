@@ -1,14 +1,14 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { Router } from 'express';
 import { emailAddress, matches, passwordHash } from './auth.js';
-import { accountEmailMode, sendAccountEmail } from './account-mail.js';
 import { canonicalId } from './authorization/identifiers.js';
-import { assert, db, duplicate, id, now, origin, string, throttle } from './db.js';
+import { assert, db, duplicate, id, now, string, throttle } from './db.js';
 import { legacyDb } from './tenancy/legacy-boundary.js';
 
 export const demoStudents = Router();
 const sessionAge = 7 * 86400000;
 const cookieName = 'edunex_demo_student';
+const setupCookieName = 'edunex_demo_setup';
 const resetLinkAge = 15 * 60 * 1000;
 const resetLinkError = 'This Demo reset link is invalid, expired, or already used. Request a new link.';
 const cookie = () => ({
@@ -16,6 +16,7 @@ const cookie = () => ({
 });
 const digest = token => createHash('sha256').update(token).digest('hex');
 const tokenFrom = req => /(?:^|;\s*)edunex_demo_student=([\w-]{43})(?:;|$)/.exec(req.headers.cookie || '')?.[1];
+const setupTokenFrom = req => /(?:^|;\s*)edunex_demo_setup=([\w-]{43})(?:;|$)/.exec(req.headers.cookie || '')?.[1];
 export const demoAccountRole = account => account?.workspace === 'instructor' ? 'instructor' : 'student';
 const accountView = account => ({ name: account.name, email: account.email, ...(demoAccountRole(account) === 'instructor' && { role: 'instructor' }) });
 
@@ -28,7 +29,8 @@ async function startSession(req, res, account, status) {
     ...(account.passwordVersion && { passwordVersion: account.passwordVersion }),
   });
   if (previous) await sessions.deleteOne({ _id: digest(previous) });
-  res.cookie(cookieName, token, { ...cookie(), maxAge: sessionAge }).status(status).json({ account: accountView(account) });
+  res.cookie(cookieName, token, { ...cookie(), maxAge: sessionAge });
+  res.clearCookie(setupCookieName, cookie()).status(status).json({ account: accountView(account) });
 }
 
 export async function demoAccount(req) {
@@ -42,25 +44,13 @@ export async function demoAccount(req) {
   return account?.passwordVersion === session.passwordVersion ? account : null;
 }
 
-function demoEmailLink(req, page, { email, workspace, token }) {
-  const courseId = typeof req.body.courseId === 'string' && /^[A-Za-z0-9_-]{1,60}$/.test(req.body.courseId)
-    ? req.body.courseId : null;
-  const path = '/demo/' + page + (workspace === 'student' && courseId ? '/' + courseId : '');
-  const link = new URL(path, req.appOrigin || origin());
-  link.searchParams.set('workspace', workspace);
-  if (workspace === 'student' && req.body.next === 'payments') link.searchParams.set('next', 'payments');
-  link.hash = new URLSearchParams({ email, token }).toString();
-  return link.href;
-}
-
-async function sendDemoLink({ email, action, subject, link }) {
-  const href = link.replaceAll('&', '&amp;').replaceAll('"', '&quot;');
-  const expiry = 'This link expires in 15 minutes and can be used once. If you did not request it, ignore this email.';
-  await sendAccountEmail({
-    to: email, subject,
-    text: action + ':\n' + link + '\n\n' + expiry,
-    html: '<p><a href="' + href + '" style="display:inline-block;padding:12px 24px;background:#194397;color:#fff;border-radius:8px;text-decoration:none">' + action + '</a></p><p>' + expiry + '</p>',
-  });
+function demoSetupPath(body, workspace) {
+  const student = workspace === 'student';
+  const course = student && typeof body.courseId === 'string' && /^[A-Za-z0-9_-]{1,60}$/.test(body.courseId)
+    ? '/' + body.courseId : '';
+  const params = new URLSearchParams({ workspace });
+  if (student && body.next === 'payments') params.set('next', 'payments');
+  return '/demo/activate' + course + '?' + params;
 }
 
 demoStudents.post('/register', async (req, res) => {
@@ -70,8 +60,6 @@ demoStudents.post('/register', async (req, res) => {
   assert(workspace === 'student' || workspace === 'instructor', 400, 'Choose a student or instructor demo workspace.');
   await throttle('demo-student-register:' + req.ip, 15, resetLinkAge);
   await throttle('demo-signup-email:' + email, 3, resetLinkAge);
-  const mode = accountEmailMode(email);
-  assert(mode, 503, 'Demo verification email is unavailable for this address.');
   const token = randomBytes(32).toString('base64url');
   const pending = { linkHash: digest(token), expiresAt: new Date(Date.now() + resetLinkAge) };
   const accounts = db('demoStudentAccounts');
@@ -85,25 +73,17 @@ demoStudents.post('/register', async (req, res) => {
     if (!duplicate(error)) throw error;
     assert(false, 409, 'This Demo email is already in use. Sign in or reset your Demo password.');
   }
-  const link = demoEmailLink(req, 'activate', { email, workspace, token });
-  if (mode === 'demo') return res.status(202).json({ previewLink: link });
-  try {
-    await sendDemoLink({ email, action: 'Verify Demo account', subject: 'Verify your EduNex Demo account', link });
-  } catch (error) {
-    await accounts.deleteOne({ email, password: { $exists: false }, 'pendingDemoSignup.linkHash': pending.linkHash });
-    throw error;
-  }
-  res.status(202).json({ message: 'Check your email for the Demo verification link. Open it to set your Demo password.' });
+  res.cookie(setupCookieName, token, { ...cookie(), maxAge: resetLinkAge });
+  res.status(202).json({ nextPath: demoSetupPath(req.body, workspace) });
 });
 
 demoStudents.post('/activate', async (req, res) => {
-  const email = emailAddress(req.body.email);
-  const token = req.body.token;
-  const error = 'This Demo verification link is invalid, expired, or already used. Request a new link.';
-  assert(typeof token === 'string' && /^[A-Za-z0-9_-]{43}$/.test(token), 400, error);
+  const token = setupTokenFrom(req);
+  const error = 'This Demo setup has expired or already finished. Start Demo signup again.';
+  assert(token, 401, error);
   await throttle('demo-activation-ip:' + req.ip, 30, resetLinkAge);
   const accounts = db('demoStudentAccounts');
-  const eligible = { email, password: { $exists: false }, 'pendingDemoSignup.linkHash': digest(token) };
+  const eligible = { password: { $exists: false }, 'pendingDemoSignup.linkHash': digest(token) };
   const valid = () => ({ ...eligible, 'pendingDemoSignup.expiresAt': { $gt: now() } });
   assert(await accounts.findOne(valid(), { projection: { _id: 1 } }), 401, error);
   const password = await passwordHash(req.body.password);

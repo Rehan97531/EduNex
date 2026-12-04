@@ -44,6 +44,7 @@ export async function connect() {
     db('sessions').createIndex({ userId: 1 }),
     db('demoStudentAccounts').createIndex({ email: 1 }, { unique: true }),
     db('demoStudentAccounts').createIndex({ 'pendingDemoSignup.expiresAt': 1 }, { expireAfterSeconds: 0 }),
+    db('demoStudentAccounts').createIndex({ 'pendingDemoSignup.linkHash': 1 }, { unique: true, sparse: true }),
     db('demoStudentSessions').createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
     db('demoStudentReceipts').createIndex({ accountId: 1, courseId: 1 }, { unique: true }),
     db('demoStudentReceipts').createIndex({ accountId: 1, createdAt: -1 }),

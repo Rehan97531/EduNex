@@ -369,26 +369,22 @@ test('a Demo dashboard link changes only the Demo password in the requesting ses
     _id: 'demo-reset-live-fixture', name: 'Live Student', email,
     role: 'student', status: 'active', verified: true, password: liveHash,
   });
+  const beforeSignup = messages.length;
   const requestedSignup = await post('/demo-student/register', {
     email, name: 'Demo Instructor', workspace: 'instructor',
   });
   assert.equal(requestedSignup.status, 202);
-  assert.equal(requestedSignup.cookie, undefined);
-  assert.equal(requestedSignup.body.previewLink, undefined);
+  assert.match(requestedSignup.cookie, /^edunex_demo_setup=/);
+  assert.deepEqual(requestedSignup.body, { nextPath: '/demo/activate?workspace=instructor' });
+  assert.equal(messages.length, beforeSignup);
   assert.equal((await post('/demo-student/login', { email, password: oldPassword })).status, 401);
-  const verification = messages.at(-1);
-  assert.match(verification.text, />Verify Demo account<\/a>/);
-  assert.doesNotMatch(verification.text, /verification code/i);
-  const verificationLink = new URL(verification.text.match(/http:\/\/[^\s]+/)[0]);
-  assert.equal(verificationLink.origin, base);
-  assert.equal(verificationLink.pathname, '/demo/activate');
-  assert.equal(verificationLink.searchParams.get('workspace'), 'instructor');
-  const verificationToken = new URLSearchParams(verificationLink.hash.slice(1)).get('token');
-  const activation = { email, token: verificationToken, password: oldPassword };
-  const registered = await post('/demo-student/activate', activation);
+  const activation = { password: oldPassword, workspace: 'admin', email: 'other@example.com' };
+  assert.equal((await post('/demo-student/activate', activation)).status, 401);
+  const registered = await post('/demo-student/activate', activation, requestedSignup.cookie);
   assert.equal(registered.status, 201);
   assert.equal(registered.body.account.role, 'instructor');
-  assert.equal((await post('/demo-student/activate', activation)).status, 401);
+  assert.equal(registered.body.account.email, email);
+  assert.equal((await post('/demo-student/activate', activation, requestedSignup.cookie)).status, 401);
   assert.equal((await post('/demo-student/register', { email, name: 'Other', workspace: 'student' })).status, 409);
   assert.match(registered.cookie, /^edunex_demo_student=/);
   const messageCount = messages.length;

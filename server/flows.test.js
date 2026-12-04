@@ -1905,9 +1905,16 @@ test('demo instructor signup uses Instructor Studio without granting Live or adm
   assert.equal((await register('admin')).status, 400);
   const pending = await register('instructor');
   assert.equal(pending.status, 202);
-  const link = new URL(pending.data.previewLink);
-  const token = new URLSearchParams(link.hash.slice(1)).get('token');
-  const created = await client('/demo-student/activate', { method: 'POST', body: { email, token, password } });
+  assert.equal(pending.data.nextPath, '/demo/activate?workspace=instructor');
+  const created = await client('/demo-student/activate', { method: 'POST', body: { password }, cookie: pending.cookie });
+  const studentPending = await client('/demo-student/register', {
+    method: 'POST', body: { email: 'student-workspace@example.test', name: 'Practice Student', workspace: 'student', courseId: 'javascript' },
+  });
+  assert.equal(studentPending.status, 202);
+  assert.equal(studentPending.data.nextPath, '/demo/activate/javascript?workspace=student');
+  const student = await client('/demo-student/activate', { method: 'POST', body: { password }, cookie: studentPending.cookie });
+  assert.equal(student.status, 201);
+  assert.equal((await client('/demo-student/workspace/auth/me', { cookie: student.cookie })).data.user.role, 'student');
   assert.equal(created.status, 201, JSON.stringify(created.data));
   assert.equal(created.data.account.role, 'instructor');
   const cookie = created.cookie;

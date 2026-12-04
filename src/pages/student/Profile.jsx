@@ -45,7 +45,7 @@ export function Profile() {
     </section><div className="stack">
       {user.role === 'instructor' && <TeachingProfileEditor key={user._id} user={user}/>}
       <section className="surface panel"><h2>Appearance</h2><p>Choose a theme for this device.</p><div className="pills"><button className={theme === 'light' ? 'selected' : ''} aria-pressed={theme === 'light'} onClick={() => setTheme('light')}><Sun size={17}/> Light</button><button className={theme === 'dark' ? 'selected' : ''} aria-pressed={theme === 'dark'} onClick={() => setTheme('dark')}><Moon size={17}/> Dark</button></div></section>
-      <section className="surface panel"><h2>Account security</h2><p>{user.role === 'admin' ? 'Administrator' : user.role === 'instructor' ? 'Instructor' : 'Student'} · {user.verified ? 'Verified email' : 'Email verification pending'}</p><div className="row-actions">{demoWorkspace
+      <section className="surface panel"><h2>Account security</h2><p>{user.role === 'admin' ? 'Administrator' : user.role === 'instructor' ? 'Instructor' : 'Student'} · {demoWorkspace ? 'Demo account' : user.verified ? 'Verified email' : 'Email verification pending'}</p><div className="row-actions">{demoWorkspace
         ? <button className="button subtle" type="button" disabled={resetAction.pending} onClick={() => resetAction.run(async () => {
           const result = await api('/auth/request-reset', 'POST');
           setResetLink(result.link);
