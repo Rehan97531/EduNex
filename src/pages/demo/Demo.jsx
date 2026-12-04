@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { GraduationCap } from 'lucide-react';
 import { ErrorLine, Loading } from '../../common';
 import { useAction, useLoad } from '../../hooks/useRequest';
@@ -79,25 +79,25 @@ export function DemoAccount({ login = false }) {
 export function DemoPasswordReset() {
   const { courseId } = useParams();
   const [params] = useSearchParams();
+  const { pathname, hash, search } = useLocation();
   const action = useAction();
-  const [email, setEmail] = useState('');
-  const [codeRequested, setCodeRequested] = useState(false);
   const [complete, setComplete] = useState(false);
   const [notice, setNotice] = useState('');
+  const resetLink = new URLSearchParams(hash.slice(1));
+  const token = resetLink.get('token');
+  const email = resetLink.get('email');
+  const openedLink = Boolean(token && email);
   const signIn = '/demo/login' + (courseId ? '/' + encodeURIComponent(courseId) : '') + (params.size ? '?' + params : '');
-  const requestCode = () => action.run(async () => {
-    const response = await api('/demo-student/request-reset', 'POST', { email });
-    setNotice(response.message);
-    setCodeRequested(true);
-  });
+
   const submit = event => {
     event.preventDefault();
-    if (!codeRequested) { requestCode(); return; }
     const fields = Object.fromEntries(new FormData(event.currentTarget));
     action.run(async () => {
-      const response = await api('/demo-student/reset', 'POST', { ...fields, email });
+      const response = openedLink
+        ? await api('/demo-student/reset', 'POST', { email, token, password: fields.password })
+        : await api('/demo-student/request-reset', 'POST', { email: fields.email, courseId, next: params.get('next') });
       setNotice(response.message);
-      setComplete(true);
+      if (openedLink) setComplete(true);
     });
   };
 
@@ -109,20 +109,17 @@ export function DemoPasswordReset() {
     <div className="auth-wrap"><section className="surface auth-card">
       <h1>Reset your Demo password</h1>
       {!complete && <form className="stack" onSubmit={submit}>
-        <label>Demo email address<input name="email" type="email" value={email} onChange={event => setEmail(event.target.value)}
-          autoComplete="email" maxLength={254} readOnly={codeRequested} required/></label>
-        {codeRequested && <>
-          <label>Verification code<input name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required/></label>
-          <label>New password<input name="password" type="password" autoComplete="new-password" minLength={12} maxLength={128} required/></label>
-        </>}
+        {openedLink
+          ? <label>New Demo password<input name="password" type="password" autoComplete="new-password" minLength={12} maxLength={128} required/></label>
+          : <label>Demo email address<input name="email" type="email" autoComplete="email" maxLength={254} required/></label>}
         <button className="button primary full" disabled={action.pending}>
-          {action.pending ? 'Please wait…' : codeRequested ? 'Update Demo password' : 'Send verification code'}
+          {action.pending ? 'Please wait…' : openedLink ? 'Update Demo password' : 'Send reset link'}
         </button>
       </form>}
       <ErrorLine>{action.error}</ErrorLine>
-      {notice && <p className="notice" role="status">{notice}</p>}
+      {notice && !action.error && <p className="notice" role="status">{notice}</p>}
       <div className="auth-links">
-        {codeRequested && !complete && <button className="text-button" type="button" onClick={requestCode} disabled={action.pending}>Send a new code</button>}
+        {openedLink && !complete && <a href={pathname + search}>Request a new link</a>}
         <Link to={signIn}>Back to Demo sign in</Link>
       </div>
     </section></div>

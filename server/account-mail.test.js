@@ -358,7 +358,7 @@ test('an approved instructor verifies with the emailed link and account password
   assert.equal((await post('/auth/verify', { token, password })).status, 400);
 });
 
-test('a Demo email code changes only the Demo password and expires after use', async () => {
+test('a Demo email link changes only the Demo password and can be used once', async () => {
   const { passwordHash } = await import('./auth.js');
   const email = 'demo-reset@example.com';
   const oldPassword = 'OriginalDemoPassword2026!';
@@ -384,12 +384,21 @@ test('a Demo email code changes only the Demo password and expires after use', a
   const mail = messages.at(-1);
   assert.ok(mail.recipient.includes('<' + email + '>'));
   assert.match(mail.text, /Subject: Reset your EduNex Demo password/);
-  const code = /Demo verification code: (\d{6})/.exec(mail.text)?.[1];
-  assert.ok(code);
-  assert.equal(request.body.code, undefined);
-  const reset = code => post('/demo-student/reset', { email, code, password: newPassword });
-  assert.equal((await reset(code === '000000' ? '000001' : '000000')).status, 401);
-  const attempts = await Promise.all([reset(code), reset(code)]);
+  assert.match(mail.text, />Reset Demo password<\/a>/);
+  assert.doesNotMatch(mail.text, /verification code/i);
+  const link = new URL(mail.text.match(/http:\/\/[^\s]+/)[0]);
+  assert.equal(link.origin, base);
+  assert.equal(link.pathname, '/demo/reset');
+  assert.equal(link.searchParams.get('workspace'), 'instructor');
+  const fragment = new URLSearchParams(link.hash.slice(1));
+  assert.equal(fragment.get('email'), email);
+  const token = fragment.get('token');
+  assert.match(token, /^[A-Za-z0-9_-]{43}$/);
+  assert.equal(request.body.token, undefined);
+  assert.equal((await post('/demo-student/reset', { email, code: '123456', password: newPassword })).status, 400);
+  const reset = value => post('/demo-student/reset', { email, token: value, password: newPassword });
+  assert.equal((await reset('A'.repeat(43))).status, 401);
+  const attempts = await Promise.all([reset(token), reset(token)]);
   assert.deepEqual(attempts.map(response => response.status).sort(), [200, 401]);
   const previousSession = await fetch(base + '/api/demo-student/me', { headers: { Cookie: registered.cookie } });
   assert.deepEqual(await previousSession.json(), { account: null });

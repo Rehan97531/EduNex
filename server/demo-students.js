@@ -1,17 +1,16 @@
-import { createHash, randomBytes, randomInt } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { Router } from 'express';
-import { accountCodeSecret, emailAddress, matches, passwordHash, shortCodeDigest } from './auth.js';
+import { emailAddress, matches, passwordHash } from './auth.js';
 import { accountEmailMode, sendAccountEmail } from './account-mail.js';
 import { canonicalId } from './authorization/identifiers.js';
-import { assert, db, duplicate, id, now, string, throttle } from './db.js';
+import { assert, db, duplicate, id, now, origin, string, throttle } from './db.js';
 import { legacyDb } from './tenancy/legacy-boundary.js';
 
 export const demoStudents = Router();
 const sessionAge = 7 * 86400000;
 const cookieName = 'edunex_demo_student';
-const resetCodeAge = 15 * 60 * 1000;
-const resetCodePurpose = 'demo-password-reset';
-const resetCodeError = 'This Demo reset code is incorrect, expired, or already used.';
+const resetLinkAge = 15 * 60 * 1000;
+const resetLinkError = 'This Demo reset link is invalid, expired, or already used. Request a new link.';
 const cookie = () => ({
   httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', path: '/api/demo-student',
 });
@@ -76,50 +75,55 @@ demoStudents.post('/login', async (req, res) => {
 
 demoStudents.post('/request-reset', async (req, res) => {
   const email = emailAddress(req.body.email);
-  await throttle('demo-reset-request-ip:' + req.ip, 20, resetCodeAge);
-  await throttle('demo-reset-request-email:' + email, 3, resetCodeAge);
-  const secret = accountCodeSecret();
-  assert(secret && accountEmailMode(email) === 'smtp', 503, 'Demo reset email is unavailable for this address.');
+  await throttle('demo-reset-request-ip:' + req.ip, 20, resetLinkAge);
+  await throttle('demo-reset-request-email:' + email, 3, resetLinkAge);
+  assert(accountEmailMode(email) === 'smtp', 503, 'Demo reset email is unavailable for this address.');
   const accounts = db('demoStudentAccounts');
-  const code = String(randomInt(1000000)).padStart(6, '0');
-  const requestId = id();
-  const pending = { requestId, codeHash: shortCodeDigest(secret, resetCodePurpose, email, code), expiresAt: new Date(Date.now() + resetCodeAge) };
-  const result = await accounts.updateOne({ email }, { $set: { pendingDemoReset: pending } });
-  if (result.matchedCount) {
+  const token = randomBytes(32).toString('base64url');
+  const pending = { linkHash: digest(token), expiresAt: new Date(Date.now() + resetLinkAge) };
+  const account = await accounts.findOneAndUpdate({ email }, { $set: { pendingDemoReset: pending } }, { projection: { workspace: 1 } });
+  if (account) {
+    const workspace = demoAccountRole(account);
+    const courseId = typeof req.body.courseId === 'string' && /^[A-Za-z0-9_-]{1,60}$/.test(req.body.courseId)
+      ? req.body.courseId : null;
+    const path = '/demo/reset' + (workspace === 'student' && courseId ? '/' + courseId : '');
+    const link = new URL(path, req.appOrigin || origin());
+    link.searchParams.set('workspace', workspace);
+    if (workspace === 'student' && req.body.next === 'payments') link.searchParams.set('next', 'payments');
+    link.hash = new URLSearchParams({ email, token }).toString();
+    const href = link.href.replaceAll('&', '&amp;').replaceAll('"', '&quot;');
+    const expiry = 'This link expires in 15 minutes and can be used once. If you did not request it, ignore this email.';
     try {
       await sendAccountEmail({
         to: email,
         subject: 'Reset your EduNex Demo password',
-        text: 'Demo verification code: ' + code + '\n\nEnter it on the EduNex Demo password reset page. It expires in 15 minutes.',
-        html: '<p>Demo verification code: <strong>' + code + '</strong></p><p>Enter it on the EduNex Demo password reset page. It expires in 15 minutes.</p>',
+        text: 'Reset Demo password:\n' + link.href + '\n\n' + expiry,
+        html: '<p><a href="' + href + '" style="display:inline-block;padding:12px 24px;background:#194397;color:#fff;border-radius:8px;text-decoration:none">Reset Demo password</a></p><p>' + expiry + '</p>',
       });
     } catch (error) {
+      await accounts.updateOne({ email, 'pendingDemoReset.linkHash': pending.linkHash }, { $unset: { pendingDemoReset: '' } });
       if (error.status !== 503) throw error;
-      await accounts.updateOne({ email, 'pendingDemoReset.requestId': requestId }, { $unset: { pendingDemoReset: '' } });
     }
   }
-  res.json({ message: 'If a Demo account uses this email, a verification code will arrive in your inbox.' });
+  res.json({ message: 'If a Demo account uses this email, a reset link will arrive in your inbox.' });
 });
 
 demoStudents.post('/reset', async (req, res) => {
   const email = emailAddress(req.body.email);
-  const code = typeof req.body.code === 'string' ? req.body.code.trim() : '';
-  assert(/^\d{6}$/.test(code), 400, 'Enter the six-digit Demo verification code.');
-  await throttle('demo-reset-verify-ip:' + req.ip, 30, resetCodeAge);
-  await throttle('demo-reset-verify-email:' + email, 6, resetCodeAge);
-  const secret = accountCodeSecret();
-  assert(secret, 503, 'Demo password recovery is temporarily unavailable.');
-  const codeHash = shortCodeDigest(secret, resetCodePurpose, email, code);
+  const token = req.body.token;
+  assert(typeof token === 'string' && /^[A-Za-z0-9_-]{43}$/.test(token), 400, resetLinkError);
+  await throttle('demo-reset-verify-ip:' + req.ip, 30, resetLinkAge);
+  await throttle('demo-reset-verify-email:' + email, 6, resetLinkAge);
   const accounts = db('demoStudentAccounts');
-  const eligible = { email, 'pendingDemoReset.codeHash': codeHash, 'pendingDemoReset.expiresAt': { $gt: now() } };
-  const account = await accounts.findOne(eligible, { projection: { 'pendingDemoReset.requestId': 1 } });
-  assert(account, 401, resetCodeError);
+  const eligible = { email, 'pendingDemoReset.linkHash': digest(token), 'pendingDemoReset.expiresAt': { $gt: now() } };
+  const account = await accounts.findOne(eligible, { projection: { _id: 1 } });
+  assert(account, 401, resetLinkError);
   const password = await passwordHash(req.body.password);
   const result = await accounts.updateOne(
-    { ...eligible, _id: account._id, 'pendingDemoReset.requestId': account.pendingDemoReset.requestId, 'pendingDemoReset.expiresAt': { $gt: now() } },
+    { ...eligible, _id: account._id, 'pendingDemoReset.expiresAt': { $gt: now() } },
     { $set: { password, passwordVersion: id() }, $unset: { pendingDemoReset: '' } },
   );
-  assert(result.matchedCount === 1, 401, resetCodeError);
+  assert(result.matchedCount === 1, 401, resetLinkError);
   res.clearCookie(cookieName, cookie()).json({ message: 'Demo password updated. Sign in with your new password.' });
 });
 
