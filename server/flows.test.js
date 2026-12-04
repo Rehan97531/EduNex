@@ -1895,3 +1895,30 @@ test('demo students can sign up, sign back in and save practice payments without
     await db('users').deleteOne({ _id: liveUserId });
   }
 });
+
+test('demo instructor signup uses Instructor Studio without granting Live or admin permissions', async () => {
+  const email = 'instructor-workspace@example.test';
+  const password = 'DemoInstructorFixture2026!';
+  const register = (workspace) => client('/demo-student/register', {
+    method: 'POST', body: { name: 'Practice Instructor', email, password, workspace },
+  });
+  assert.equal((await register('admin')).status, 400);
+  const created = await register('instructor');
+  assert.equal(created.status, 201, JSON.stringify(created.data));
+  assert.equal(created.data.account.role, 'instructor');
+  const cookie = created.cookie;
+  const request = (path) => client('/demo-student/workspace' + path, { cookie });
+  assert.equal((await request('/auth/me')).data.user.role, 'instructor');
+  const studio = await request('/studio');
+  assert.equal(studio.status, 200, JSON.stringify(studio.data));
+  assert.deepEqual(studio.data.items, []);
+  assert.equal((await request('/admin/users')).status, 404);
+  assert.equal((await request('/me/learning')).status, 403);
+  assert.equal((await client('/studio', { cookie })).status, 401);
+  assert.equal((await client('/demo-student/login', {
+    method: 'POST', body: { email, password, workspace: 'student' },
+  })).status, 403);
+  assert.equal((await client('/demo-student/login', {
+    method: 'POST', body: { email, password, workspace: 'auto' },
+  })).data.account.role, 'instructor');
+});

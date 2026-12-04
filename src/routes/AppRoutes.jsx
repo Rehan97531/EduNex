@@ -102,7 +102,7 @@ function Require({ roles }) {
 function AuthRoute({ mode }) {
   const { user, setUser, demo } = useApp();
   const location = useLocation();
-  if (inDemoWorkspace()) return user ? <Navigate to="/dashboard" replace/> : <DemoSignInRedirect/>;
+  if (inDemoWorkspace()) return user ? <Navigate to={dashboardFor(user.role)} replace/> : <DemoSignInRedirect/>;
   if (user && ['login', 'register'].includes(mode)) {
     const next = new URLSearchParams(location.search).get('next');
     const safe = next && /^\/(?![\/\\\s])[^\\\r\n]*$/.test(next) && !/^\/(login|register)\/?([?#]|$)/i.test(next);
@@ -125,7 +125,7 @@ export function AppRoutes() {
     {storageError && <div className="global-alert"><ErrorLine>{storageError}</ErrorLine></div>}
     <Suspense fallback={<div className="shell main"><Loading/></div>}><Routes>
       <Route element={<SaasMarketingLayout/>}>
-        <Route index element={inDemoWorkspace() ? <Navigate to="/dashboard" replace/> : <SaasLanding/>}/>
+        <Route index element={inDemoWorkspace() ? <AuthRoute mode="login"/> : <SaasLanding/>}/>
         <Route path="features" element={<Features/>}/>
         <Route path="solutions" element={<Solutions/>}/>
         <Route path="pricing" element={<Pricing/>}/>

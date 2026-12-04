@@ -3,7 +3,7 @@ import { auth, role, userView } from './auth.js';
 import { canonicalSelectors } from './authorization/identifiers.js';
 import { legacyAuthorization } from './authorization/authorize.js';
 import { db, now, runDemoWorkspace } from './db.js';
-import { demoAccount, endDemoSession } from './demo-students.js';
+import { demoAccount, demoAccountRole, endDemoSession } from './demo-students.js';
 import { flagshipCourses } from './flagship-courses.js';
 import { foundationCourses } from './foundation-courses.js';
 import { courses } from './courses.js';
@@ -86,13 +86,13 @@ demoWorkspace.use(async (req, res, next) => {
   if (!account && req.path === '/auth/me' && req.method === 'GET') return res.json({ user: null, demo: true });
   const publicCatalog = req.method === 'GET' && /^\/catalog(?:\/[A-Za-z0-9_-]{1,60})?$/.test(req.path);
   if (!account && !publicCatalog) return res.status(401).json({ error: 'Sign in to your demo account.' });
-  const receipts = account && req.path === '/auth/me'
+  const receipts = account && demoAccountRole(account) === 'student' && req.path === '/auth/me'
     ? await db('demoStudentReceipts').find({ accountId: account._id }).limit(1000).toArray() : [];
   await runDemoWorkspace(async () => {
     await prepareWorkspace();
     if (!account) return next();
     req.user = await db('users').findOneAndUpdate({ _id: account._id }, { $setOnInsert: {
-      name: account.name, email: account.email, role: 'student', status: 'active', verified: true, demoAccount: true,
+      name: account.name, email: account.email, role: demoAccountRole(account), status: 'active', verified: true, demoAccount: true,
     } }, { upsert: true, returnDocument: 'after' });
     await restorePracticeReceipts(account._id, receipts);
     next();
@@ -101,12 +101,14 @@ demoWorkspace.use(async (req, res, next) => {
 
 demoWorkspace.use(legacyAuthorization());
 demoWorkspace.get('/auth/me', (req, res) => res.json({ user: userView(req.user), demo: true }));
-demoWorkspace.get('/announcements', role('student'), (req, res) => res.json([]));
-demoWorkspace.get('/live-classes', role('student'), (req, res) => res.json({ classes: [], serverTime: Date.now() }));
+demoWorkspace.get('/announcements', role('student', 'instructor'), (req, res) => res.json([]));
+demoWorkspace.get('/live-classes', role('student', 'instructor'), (req, res) => res.json({ classes: [], serverTime: Date.now() }));
 demoWorkspace.get('/me/orders', role('student'), (req, res) => res.json([]));
 demoWorkspace.use((req, res, next) => {
-  if (/^\/(?:admin|studio|webhooks)(?:\/|$)/.test(req.path) ||
-      (req.path.startsWith('/auth/') && !(req.method === 'PATCH' && req.path === '/auth/profile'))) {
+  const path = req.path.toLowerCase();
+  if (/^\/(?:admin|webhooks)(?:\/|$)/.test(path) ||
+      (/^\/studio(?:\/|$)/.test(path) && req.user?.role !== 'instructor') ||
+      (path.startsWith('/auth/') && !(req.method === 'PATCH' && path === '/auth/profile'))) {
     return res.status(404).json({ error: 'This feature is available in the live workspace.' });
   }
   next();

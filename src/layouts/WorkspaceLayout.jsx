@@ -68,8 +68,11 @@ export function WorkspaceLayout() {
   const closeGuide=()=>{setGuide(false);guideTrigger.current?.focus();};
   const drawerToggle = useRef();
   const drawerClose = useRef();
-  const { label: roleLabel, Icon, links } = roles[user.role];
-  const label = inDemoWorkspace() ? 'Demo student workspace' : roleLabel;
+  const { label: roleLabel, Icon, links: roleLinks } = roles[user.role];
+  const demoInstructor = inDemoWorkspace() && user.role === 'instructor';
+  const label = demoInstructor ? 'Demo Instructor Studio' : inDemoWorkspace() ? 'Demo student workspace' : roleLabel;
+  const links = demoInstructor ? roleLinks.filter(([path]) =>
+    ['/studio', '/studio/courses', '/studio/course-videos', '/studio/demo-payments', '/studio/students', '/studio/assignments', '/schedule', '/messages'].includes(path)) : roleLinks;
   const all = [...links, ...account];
   const active = all.find(([path, , , end]) => end ? location.pathname === path : location.pathname === path || location.pathname.startsWith(path + '/'));
   const breadcrumb = active?.[1] || (location.pathname.startsWith('/videos/watch/') ? 'Video Learning' : location.pathname.startsWith('/learn/') ? 'Learning Player' : location.pathname.startsWith('/checkout/') ? 'Checkout' : 'Course Builder');

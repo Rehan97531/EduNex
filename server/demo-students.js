@@ -13,7 +13,8 @@ const cookie = () => ({
 });
 const digest = token => createHash('sha256').update(token).digest('hex');
 const tokenFrom = req => /(?:^|;\s*)edunex_demo_student=([\w-]{43})(?:;|$)/.exec(req.headers.cookie || '')?.[1];
-const accountView = ({ name, email }) => ({ name, email });
+export const demoAccountRole = account => account?.workspace === 'instructor' ? 'instructor' : 'student';
+const accountView = account => ({ name: account.name, email: account.email, ...(demoAccountRole(account) === 'instructor' && { role: 'instructor' }) });
 
 async function startSession(req, res, account, status) {
   const sessions = db('demoStudentSessions');
@@ -29,14 +30,16 @@ export async function demoAccount(req) {
   if (!token) return null;
   const session = await db('demoStudentSessions').findOne({ _id: digest(token), expiresAt: { $gt: now() } });
   if (!session) return null;
-  return db('demoStudentAccounts').findOne({ _id: session.accountId }, { projection: { name: 1, email: 1 } });
+  return db('demoStudentAccounts').findOne({ _id: session.accountId }, { projection: { name: 1, email: 1, workspace: 1 } });
 }
 
 demoStudents.post('/register', async (req, res) => {
   const email = emailAddress(req.body.email);
   const name = string(req.body.name, 80);
+  const workspace = req.body.workspace ?? 'student';
+  assert(workspace === 'student' || workspace === 'instructor', 400, 'Choose a student or instructor demo workspace.');
   await throttle('demo-student-register:' + req.ip, 15, 900000);
-  const account = { _id: id(), name, email, password: await passwordHash(req.body.password), createdAt: now() };
+  const account = { _id: id(), name, email, workspace, password: await passwordHash(req.body.password), createdAt: now() };
   try {
     await db('demoStudentAccounts').insertOne(account);
   } catch (error) {
@@ -55,6 +58,9 @@ demoStudents.post('/login', async (req, res) => {
   const account = await db('demoStudentAccounts').findOne({ email });
   const valid = await matches(password, account?.password ?? 'invalid-user:' + '00'.repeat(64));
   assert(account && valid, 401, 'Demo email or password is incorrect.');
+  const workspace = req.body.workspace ?? 'auto';
+  assert(['auto', 'student', 'instructor'].includes(workspace), 400, 'Choose a demo workspace.');
+  assert(workspace === 'auto' || workspace === demoAccountRole(account), 403, 'Choose the workspace assigned to your demo account.');
   await startSession(req, res, account, 200);
 });
 
@@ -73,6 +79,7 @@ demoStudents.post('/logout', endDemoSession);
 demoStudents.use('/receipts', async (req, res, next) => {
   req.demoStudent = await demoAccount(req);
   assert(req.demoStudent, 401, 'Sign in to your demo account.');
+  assert(demoAccountRole(req.demoStudent) === 'student', 403, 'Use a student demo account for checkout.');
   next();
 });
 

@@ -3,11 +3,12 @@ import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { GraduationCap } from 'lucide-react';
 import { ErrorLine, Loading } from '../../common';
 import { useAction, useLoad } from '../../hooks/useRequest';
-import { demoCheckoutPath, demoWorkspaceBase } from '../../utils/routes';
+import { dashboardFor, demoCheckoutPath, demoWorkspaceBase } from '../../utils/routes';
 import { api } from '../../services/api';
 
-function OpenDemoWorkspace({ courseId, payments = false }) {
-  const path = courseId ? '/checkout/' + encodeURIComponent(courseId) : payments ? '/demo-payments' : '/dashboard';
+function OpenDemoWorkspace({ courseId, payments = false, role }) {
+  const path = role === 'instructor' ? dashboardFor(role) : courseId ? '/checkout/' + encodeURIComponent(courseId)
+    : payments ? '/demo-payments' : dashboardFor(role);
   const destination = demoWorkspaceBase + path;
   useEffect(() => { window.location.replace(destination); }, [destination]);
   return <Loading/>;
@@ -17,19 +18,23 @@ export function DemoAccount({ login = false }) {
   const { courseId } = useParams();
   const [params] = useSearchParams();
   const payments = params.get('next') === 'payments';
+  const [workspace, setWorkspace] = useState(login ? 'auto' : 'student');
+  const studentOnly = Boolean(courseId || payments);
   const action = useAction();
   const session = useLoad('/demo-student/me');
   const suffix = courseId ? '/' + encodeURIComponent(courseId) : payments ? '?next=payments' : '';
-  const livePath = (login ? '/login' : '/register') +
-    (courseId ? '?' + new URLSearchParams({ next: '/checkout/' + encodeURIComponent(courseId) }) : '');
-  if (session.data?.account) return <OpenDemoWorkspace courseId={courseId} payments={payments}/>;
+  const liveQuery = new URLSearchParams();
+  if (courseId) liveQuery.set('next', '/checkout/' + encodeURIComponent(courseId));
+  if (!login && workspace === 'instructor') liveQuery.set('intent', 'instructor');
+  const livePath = (login ? '/login' : '/register') + (liveQuery.size ? '?' + liveQuery : '');
+  if (session.data?.account) return <OpenDemoWorkspace courseId={courseId} payments={payments} role={session.data.account.role}/>;
   return <div className="auth-layout"><aside className="auth-art"><div className="auth-art-inner">
     <div className="auth-study-mark"><GraduationCap size={54} strokeWidth={1.4}/></div>
     <h2>Your practice workspace</h2><p>Explore courses and try a simulated checkout.</p>
   </div></aside><div className="auth-wrap"><section className="surface auth-card">
     <div className="mini-icon"><GraduationCap size={24} aria-hidden="true"/></div>
-    <h1>{login ? 'Sign in to your demo account' : 'Create a demo student account'}</h1>
-    <p className="auth-lead">{login ? (payments ? 'Sign in to view your demo payment history.' : 'Continue in your demo student dashboard.') : 'Use a demo email and a password you only use for this demo. Email verification is skipped.'}</p>
+    <h1>{login ? 'Sign in to your demo account' : 'Create a demo account'}</h1>
+    <p className="auth-lead">{login ? (payments ? 'Sign in to view your demo payment history.' : 'Continue to your demo workspace.') : 'Use a demo email and a password you only use for this demo. Email verification is skipped.'}</p>
     <nav className="auth-links" aria-label="Account type">
       <strong>Demo account</strong>
       <Link to={livePath}>Live account</Link>
@@ -38,16 +43,21 @@ export function DemoAccount({ login = false }) {
       event.preventDefault();
       const fields = Object.fromEntries(new FormData(event.currentTarget));
       action.run(async () => {
-        await api('/demo-student/' + (login ? 'login' : 'register'), 'POST', fields);
+        await api('/demo-student/' + (login ? 'login' : 'register'), 'POST', { ...fields, workspace: studentOnly ? 'student' : workspace });
         session.reload();
       });
     }}>
+      {!studentOnly && <label>Workspace<select name="workspace" value={workspace} onChange={event => setWorkspace(event.target.value)}>
+        {login && <option value="auto">Use my assigned workspace</option>}
+        <option value="student">Student workspace</option>
+        <option value="instructor">Instructor Studio</option>
+      </select></label>}
       {!login && <label>Full name<input name="name" autoComplete="name" required maxLength={80}/></label>}
       <label>Demo email address<input name="email" type="email" autoComplete="username" required maxLength={254}/></label>
       <label>Password<input name="password" type="password" autoComplete={login ? 'current-password' : 'new-password'}
         minLength={login ? undefined : 12} maxLength={128} required/></label>
       <button className="button primary full" disabled={action.pending || session.pending}>
-        {action.pending ? 'Please wait…' : login ? 'Sign in to demo' : 'Create demo student account'}
+        {action.pending ? 'Please wait…' : login ? 'Sign in to demo' : workspace === 'instructor' ? 'Create demo instructor account' : 'Create demo student account'}
       </button>
     </form>
     <ErrorLine>{action.error || session.error}</ErrorLine>
@@ -60,7 +70,7 @@ export function DemoAccount({ login = false }) {
 function DemoEntry({ courseId, payments = false }) {
   const session = useLoad('/demo-student/me');
   if (!session.data) return <Loading error={session.error}/>;
-  if (session.data.account) return <OpenDemoWorkspace courseId={courseId} payments={payments}/>;
+  if (session.data.account) return <OpenDemoWorkspace courseId={courseId} payments={payments} role={session.data.account.role}/>;
   const entry = payments ? '/demo/login?next=payments' : '/demo/register' + (courseId ? '/' + encodeURIComponent(courseId) : '');
   return <Navigate to={entry} replace/>;
 }
