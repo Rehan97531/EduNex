@@ -27,7 +27,6 @@ export function DemoAccount({ login = false }) {
   });
   const action = useAction();
   const [signup, setSignup] = useState(null);
-  const [loginEmail, setLoginEmail] = useState('');
   const session = useLoad('/demo-student/me');
   const demoQuery = new URLSearchParams();
   if (payments && !courseId) demoQuery.set('next', 'payments');
@@ -66,8 +65,7 @@ export function DemoAccount({ login = false }) {
         <option value="instructor">Instructor Studio</option>
       </select></label>}
       {!login && <label>Full name<input name="name" autoComplete="name" required maxLength={80}/></label>}
-      <label>Demo email address<input name="email" type="email" autoComplete="username" required maxLength={254}
-        onChange={login ? event => setLoginEmail(event.target.value) : undefined}/></label>
+      <label>Demo email address<input name="email" type="email" autoComplete="username" required maxLength={254}/></label>
       {login && <label>Demo password<input name="password" type="password" autoComplete="current-password" maxLength={128} required/></label>}
       <button className="button primary full" disabled={action.pending || session.pending}>
         {action.pending ? 'Please wait…' : login ? 'Sign in to demo' : signup ? 'Send a new verification link' : 'Send Demo verification link'}
@@ -77,7 +75,7 @@ export function DemoAccount({ login = false }) {
     {!action.error && signup?.message && <p className="notice" role="status">{signup.message}</p>}
     {!action.error && signup?.previewLink && <a href={signup.previewLink}>Open local Demo verification link</a>}
     <div className="auth-links">
-      {login && <Link to={'/demo/reset' + suffix} state={{ email: loginEmail }}>Forgot Demo password?</Link>}
+      {login && <Link to={'/demo/reset' + suffix}>Forgot Demo password?</Link>}
       <Link to={'/demo/' + (login ? 'register' : 'login') + suffix}>{login ? 'Create a demo account' : 'Already have a demo account? Sign in'}</Link>
     </div>
   </section></div></div>;
@@ -86,7 +84,7 @@ export function DemoAccount({ login = false }) {
 export function DemoPasswordReset({ activate = false }) {
   const { courseId } = useParams();
   const [params] = useSearchParams();
-  const { pathname, hash, search, state } = useLocation();
+  const { hash, search } = useLocation();
   const action = useAction();
   const [complete, setComplete] = useState(false);
   const [account, setAccount] = useState(null);
@@ -94,7 +92,7 @@ export function DemoPasswordReset({ activate = false }) {
   const resetLink = new URLSearchParams(hash.slice(1));
   const token = resetLink.get('token');
   const email = resetLink.get('email');
-  const openedLink = Boolean(token && email);
+  const openedLink = Boolean(token && (!activate || email));
   const register = '/demo/register' + (courseId ? '/' + encodeURIComponent(courseId) : '') + search;
   const signIn = '/demo/login' + (courseId ? '/' + encodeURIComponent(courseId) : '') + (params.size ? '?' + params : '');
 
@@ -107,11 +105,9 @@ export function DemoPasswordReset({ activate = false }) {
         setAccount(response.account);
         return;
       }
-      const response = openedLink
-        ? await api('/demo-student/reset', 'POST', { email, token, password: fields.password })
-        : await api('/demo-student/request-reset', 'POST', { email: fields.email, courseId, next: params.get('next') });
+      const response = await api('/demo-student/reset', 'POST', { token, password: fields.password });
       setNotice(response.message);
-      if (openedLink) setComplete(true);
+      setComplete(true);
     });
   };
 
@@ -124,19 +120,18 @@ export function DemoPasswordReset({ activate = false }) {
     <div className="auth-wrap"><section className="surface auth-card">
       <h1>{activate ? 'Set your Demo password' : 'Reset your Demo password'}</h1>
       {activate && !openedLink && <p>Open your Demo verification email or request a new link.</p>}
-      {!complete && (!activate || openedLink) && <form className="stack" onSubmit={submit}>
-        {openedLink
-          ? <label>New Demo password<input name="password" type="password" autoComplete="new-password" minLength={12} maxLength={128} required/></label>
-          : <label>Demo email address<input name="email" type="email" autoComplete="email" defaultValue={state?.email ?? ''} maxLength={254} required/></label>}
+      {!activate && !openedLink && <p>In a signed-in Demo workspace, open Profile &amp; settings and select Create Demo reset link.</p>}
+      {!complete && openedLink && <form className="stack" onSubmit={submit}>
+        <label>New Demo password<input name="password" type="password" autoComplete="new-password" minLength={12} maxLength={128} required/></label>
         <button className="button primary full" disabled={action.pending}>
-          {action.pending ? 'Please wait…' : activate ? 'Verify and open Demo workspace' : openedLink ? 'Update Demo password' : 'Send reset link'}
+          {action.pending ? 'Please wait…' : activate ? 'Verify and open Demo workspace' : 'Update Demo password'}
         </button>
       </form>}
       <ErrorLine>{action.error}</ErrorLine>
       {notice && !action.error && <p className="notice" role="status">{notice}</p>}
       <div className="auth-links">
         {activate ? <Link to={register}>Request a new Demo verification link</Link>
-          : openedLink && !complete && <a href={pathname + search}>Request a new link</a>}
+          : !complete && <a href={demoWorkspaceBase + '/profile'}>Open Demo profile</a>}
         <Link to={signIn}>Back to Demo sign in</Link>
       </div>
     </section></div>

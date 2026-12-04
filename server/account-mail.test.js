@@ -358,7 +358,7 @@ test('an approved instructor verifies with the emailed link and account password
   assert.equal((await post('/auth/verify', { token, password })).status, 400);
 });
 
-test('a Demo email link changes only the Demo password and can be used once', async () => {
+test('a Demo dashboard link changes only the Demo password in the requesting session', async () => {
   const { passwordHash } = await import('./auth.js');
   const email = 'demo-reset@example.com';
   const oldPassword = 'OriginalDemoPassword2026!';
@@ -392,28 +392,25 @@ test('a Demo email link changes only the Demo password and can be used once', as
   assert.equal((await post('/demo-student/register', { email, name: 'Other', workspace: 'student' })).status, 409);
   assert.match(registered.cookie, /^edunex_demo_student=/);
   const messageCount = messages.length;
-  const missing = await post('/demo-student/request-reset', { email: 'missing-demo-reset@example.com' });
-  assert.equal(messages.length, messageCount);
-  const request = await post('/demo-student/request-reset', { email });
+  assert.equal((await post('/demo-student/request-reset', { email })).status, 401);
+  const request = await post('/demo-student/workspace/auth/request-reset', {}, registered.cookie);
   assert.equal(request.status, 200);
-  assert.deepEqual(request.body, missing.body);
+  assert.equal(messages.length, messageCount);
 
-  const mail = messages.at(-1);
-  assert.ok(mail.recipient.includes('<' + email + '>'));
-  assert.match(mail.text, /Subject: Reset your EduNex Demo password/);
-  assert.match(mail.text, />Reset Demo password<\/a>/);
-  assert.doesNotMatch(mail.text, /verification code/i);
-  const link = new URL(mail.text.match(/http:\/\/[^\s]+/)[0]);
+  const link = new URL(request.body.link, base);
   assert.equal(link.origin, base);
   assert.equal(link.pathname, '/demo/reset');
   assert.equal(link.searchParams.get('workspace'), 'instructor');
   const fragment = new URLSearchParams(link.hash.slice(1));
-  assert.equal(fragment.get('email'), email);
+  assert.equal(fragment.has('email'), false);
   const token = fragment.get('token');
   assert.match(token, /^[A-Za-z0-9_-]{43}$/);
-  assert.equal(request.body.token, undefined);
-  assert.equal((await post('/demo-student/reset', { email, code: '123456', password: newPassword })).status, 400);
-  const reset = value => post('/demo-student/reset', { email, token: value, password: newPassword });
+  assert.equal((await post('/demo-student/reset', { token, password: newPassword })).status, 401);
+  const otherSession = await post('/demo-student/login', { email, password: oldPassword, workspace: 'instructor' });
+  assert.equal(otherSession.status, 200);
+  assert.equal((await post('/demo-student/reset', { token, password: newPassword }, otherSession.cookie)).status, 401);
+  assert.equal((await post('/demo-student/reset', { code: '123456', password: newPassword }, registered.cookie)).status, 400);
+  const reset = value => post('/demo-student/reset', { token: value, password: newPassword }, registered.cookie);
   assert.equal((await reset('A'.repeat(43))).status, 401);
   const attempts = await Promise.all([reset(token), reset(token)]);
   assert.deepEqual(attempts.map(response => response.status).sort(), [200, 401]);

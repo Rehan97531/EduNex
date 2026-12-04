@@ -130,40 +130,41 @@ demoStudents.post('/login', async (req, res) => {
   await startSession(req, res, account, 200);
 });
 
-demoStudents.post('/request-reset', async (req, res) => {
-  const email = emailAddress(req.body.email);
-  await throttle('demo-reset-request-ip:' + req.ip, 20, resetLinkAge);
-  await throttle('demo-reset-request-email:' + email, 3, resetLinkAge);
-  assert(accountEmailMode(email) === 'smtp', 503, 'Demo reset email is unavailable for this address.');
-  const accounts = db('demoStudentAccounts');
+export async function requestDemoPasswordReset(req, res) {
+  const account = await demoAccount(req);
+  assert(account, 401, 'Open Profile & settings in a signed-in Demo workspace to create a reset link.');
+  await throttle('demo-reset-request-account:' + account._id, 5, resetLinkAge);
   const token = randomBytes(32).toString('base64url');
-  const pending = { linkHash: digest(token), expiresAt: new Date(Date.now() + resetLinkAge) };
-  const account = await accounts.findOneAndUpdate({ email, password: { $type: 'string' } }, { $set: { pendingDemoReset: pending } }, { projection: { workspace: 1 } });
-  if (account) {
-    const link = demoEmailLink(req, 'reset', { email, workspace: demoAccountRole(account), token });
-    try {
-      await sendDemoLink({ email, action: 'Reset Demo password', subject: 'Reset your EduNex Demo password', link });
-    } catch (error) {
-      await accounts.updateOne({ email, 'pendingDemoReset.linkHash': pending.linkHash }, { $unset: { pendingDemoReset: '' } });
-      if (error.status !== 503) throw error;
-    }
-  }
-  res.json({ message: 'If a Demo account uses this email, a reset link will arrive in your inbox.' });
-});
+  const pending = {
+    linkHash: digest(token), sessionHash: digest(tokenFrom(req)),
+    expiresAt: new Date(Date.now() + resetLinkAge),
+  };
+  const result = await db('demoStudentAccounts').updateOne(
+    { _id: account._id, passwordVersion: account.passwordVersion ?? { $exists: false } },
+    { $set: { pendingDemoReset: pending } },
+  );
+  assert(result.matchedCount === 1, 401, 'Sign in to your Demo workspace again.');
+  const query = new URLSearchParams({ workspace: demoAccountRole(account) });
+  const fragment = new URLSearchParams({ token });
+  res.json({ link: '/demo/reset?' + query + '#' + fragment });
+}
+demoStudents.post('/request-reset', requestDemoPasswordReset);
 
 demoStudents.post('/reset', async (req, res) => {
-  const email = emailAddress(req.body.email);
+  const account = await demoAccount(req);
+  assert(account, 401, 'Open the reset link in the browser where you created it.');
   const token = req.body.token;
   assert(typeof token === 'string' && /^[A-Za-z0-9_-]{43}$/.test(token), 400, resetLinkError);
-  await throttle('demo-reset-verify-ip:' + req.ip, 30, resetLinkAge);
-  await throttle('demo-reset-verify-email:' + email, 6, resetLinkAge);
+  await throttle('demo-reset-verify-account:' + account._id, 8, resetLinkAge);
   const accounts = db('demoStudentAccounts');
-  const eligible = { email, 'pendingDemoReset.linkHash': digest(token), 'pendingDemoReset.expiresAt': { $gt: now() } };
-  const account = await accounts.findOne(eligible, { projection: { _id: 1 } });
-  assert(account, 401, resetLinkError);
+  const eligible = {
+    _id: account._id, passwordVersion: account.passwordVersion ?? { $exists: false },
+    'pendingDemoReset.linkHash': digest(token), 'pendingDemoReset.sessionHash': digest(tokenFrom(req)),
+  };
+  const valid = () => ({ ...eligible, 'pendingDemoReset.expiresAt': { $gt: now() } });
+  assert(await accounts.findOne(valid(), { projection: { _id: 1 } }), 401, resetLinkError);
   const password = await passwordHash(req.body.password);
-  const result = await accounts.updateOne(
-    { ...eligible, _id: account._id, 'pendingDemoReset.expiresAt': { $gt: now() } },
+  const result = await accounts.updateOne(valid(),
     { $set: { password, passwordVersion: id() }, $unset: { pendingDemoReset: '' } },
   );
   assert(result.matchedCount === 1, 401, resetLinkError);

@@ -3,7 +3,7 @@ import { auth, role, userView } from './auth.js';
 import { canonicalSelectors } from './authorization/identifiers.js';
 import { legacyAuthorization } from './authorization/authorize.js';
 import { db, now, runDemoWorkspace } from './db.js';
-import { demoAccount, demoAccountRole, endDemoSession } from './demo-students.js';
+import { demoAccount, demoAccountRole, endDemoSession, requestDemoPasswordReset } from './demo-students.js';
 import { flagshipCourses } from './flagship-courses.js';
 import { foundationCourses } from './foundation-courses.js';
 import { courses } from './courses.js';
@@ -81,6 +81,7 @@ demoWorkspace.use(express.json({ limit: '128kb' }));
 demoWorkspace.use((req, res, next) => { req.body ??= {}; next(); });
 demoWorkspace.use(canonicalSelectors);
 demoWorkspace.post('/auth/logout', endDemoSession);
+demoWorkspace.post('/auth/request-reset', requestDemoPasswordReset);
 demoWorkspace.use(async (req, res, next) => {
   const account = await demoAccount(req);
   if (!account && req.path === '/auth/me' && req.method === 'GET') return res.json({ user: null, demo: true });
