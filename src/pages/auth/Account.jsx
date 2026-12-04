@@ -180,5 +180,12 @@ export function Account({ mode, onUser, demo }) {
       </>}
     </div>
     {demo && !instructor && mode === 'login' && <div className="demo-options"><strong>Local demo accounts</strong><div>{workspaces.map(([role, label]) => <button key={role} className="button subtle" type="button" onClick={() => { setWorkspace(role); setEmail(role + '@edunex.test'); setPassword('EduNexDemo2026!'); }}>{label}</button>)}</div></div>}
+    {!demo && !instructor && mode === 'login' && <nav className="demo-options" aria-label="Demo workspaces">
+      <strong>Demo workspaces</strong>
+      <div>
+        <Link className="button subtle" to={demoPath + '?workspace=student'}>Student</Link>
+        <Link className="button subtle" to="/demo/login?workspace=instructor">Instructor</Link>
+      </div>
+    </nav>}
   </section></div></div>;
 }

@@ -18,11 +18,19 @@ export function DemoAccount({ login = false }) {
   const { courseId } = useParams();
   const [params] = useSearchParams();
   const payments = params.get('next') === 'payments';
-  const [workspace, setWorkspace] = useState(login ? 'auto' : 'student');
   const studentOnly = Boolean(courseId || payments);
+  const requestedWorkspace = params.get('workspace');
+  const [workspace, setWorkspace] = useState(() => {
+    if (studentOnly) return 'student';
+    if (requestedWorkspace === 'student' || requestedWorkspace === 'instructor') return requestedWorkspace;
+    return login ? 'auto' : 'student';
+  });
   const action = useAction();
   const session = useLoad('/demo-student/me');
-  const suffix = courseId ? '/' + encodeURIComponent(courseId) : payments ? '?next=payments' : '';
+  const demoQuery = new URLSearchParams();
+  if (payments && !courseId) demoQuery.set('next', 'payments');
+  if (!studentOnly && workspace !== 'auto') demoQuery.set('workspace', workspace);
+  const suffix = (courseId ? '/' + encodeURIComponent(courseId) : '') + (demoQuery.size ? '?' + demoQuery : '');
   const liveQuery = new URLSearchParams();
   if (courseId) liveQuery.set('next', '/checkout/' + encodeURIComponent(courseId));
   if (!login && workspace === 'instructor') liveQuery.set('intent', 'instructor');
