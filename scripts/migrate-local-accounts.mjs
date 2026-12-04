@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import { createHash, randomUUID } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
+import { subscriptionDates } from '../server/demo-subscriptions.js';
 
 const testAddress = /(?:\.(?:test|invalid|example|localhost)|@example\.(?:com|org|net))$/i;
 const authHash = /^[A-Za-z0-9_-]{43}:[a-f0-9]{128}$/;
@@ -102,6 +103,57 @@ export async function migrateLocalAccounts(source, target, { apply = false } = {
   return summary;
 }
 
+export async function migrateDemoAccount(source, target, { email, workspace, apply = false, at = new Date() }) {
+  if (source === target || (source.client === target.client && source.databaseName === target.databaseName)) {
+    throw new Error('Source and destination must be different databases.');
+  }
+  const address = normalize(email);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address) || testAddress.test(address)) {
+    throw new Error('Choose a non-seeded localhost account with a real email address.');
+  }
+  if (!['student', 'instructor'].includes(workspace)) {
+    throw new Error('Choose student or instructor as the Demo workspace.');
+  }
+  const localUsers = source.collection('users');
+  const local = await localUsers.findOne({ ...eligibleIdentity, email: address }, {
+    projection: { role: 1, name: 1, password: 1, createdAt: 1 },
+  });
+  if (!local || !authHash.test(local.password ?? '')) {
+    return { mode: apply ? 'apply' : 'dry run', workspace, status: 'No verified localhost credentials found' };
+  }
+  let name = local.name;
+  if (workspace === 'student' && local.role !== 'student') {
+    return { mode: apply ? 'apply' : 'dry run', workspace, status: 'This localhost login has no student workspace' };
+  }
+  if (workspace === 'instructor' && local.role !== 'instructor') {
+    const linked = await localUsers.find({
+      role: 'instructor', status: 'active', demoSubscription: true, 'simulatedSubscription.adminTest': { $ne: true },
+      $or: [{ subscriptionLoginId: local._id }, { 'simulatedSubscription.sourceAccountId': local._id }],
+    }, { projection: { name: 1, simulatedSubscription: 1 } }).sort({ 'simulatedSubscription.createdAt': -1, _id: 1 }).toArray();
+    const instructor = linked.find(({ simulatedSubscription }) => {
+      const dates = subscriptionDates(simulatedSubscription);
+      return dates && dates.startsAt <= at && dates.expiresAt > at;
+    });
+    if (!instructor) {
+      return { mode: apply ? 'apply' : 'dry run', workspace, status: 'No active linked Demo Instructor profile' };
+    }
+    name = instructor.name;
+  }
+  const accounts = target.collection('demoStudentAccounts');
+  const summary = { mode: apply ? 'apply' : 'dry run', workspace };
+  const existing = await accounts.findOne({ email: address }, { projection: { workspace: 1, importedLocalAccountId: 1 } });
+  if (existing) return { ...summary, status: existing.importedLocalAccountId === local._id && existing.workspace === workspace
+    ? 'Already imported' : 'Hosted Demo email already registered; review existing account' };
+  if (!apply) return { ...summary, status: 'Ready to import' };
+
+  const account = {
+    _id: randomUUID(), email: address, name, workspace, password: local.password,
+    createdAt: local.createdAt ?? new Date(), importedLocalAccountId: local._id,
+  };
+  const result = await accounts.updateOne({ email: address }, { $setOnInsert: account }, { upsert: true });
+  return { ...summary, status: result.upsertedCount === 1 ? 'Imported' : 'Hosted Demo email already registered; review existing account' };
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const local = mongoose.createConnection();
   const live = mongoose.createConnection();
@@ -116,7 +168,16 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     }
     await Promise.all([local.openUri(localUrl, { serverSelectionTimeoutMS: 5000 }),
       live.openUri(liveUrl, { serverSelectionTimeoutMS: 5000, tls: true })]);
-    console.log(JSON.stringify(await migrateLocalAccounts(local.db, live.db, { apply: process.argv.includes('--apply') }), null, 2));
+    const apply = process.argv.includes('--apply');
+    const demoEmail = process.argv.find(arg => arg.startsWith('--demo-email='))?.slice('--demo-email='.length);
+    const workspace = process.argv.find(arg => arg.startsWith('--demo-workspace='))?.slice('--demo-workspace='.length);
+    if ((demoEmail === undefined) !== (workspace === undefined)) {
+      throw new Error('Provide both --demo-email and --demo-workspace for a hosted Demo import.');
+    }
+    const result = demoEmail === undefined
+      ? await migrateLocalAccounts(local.db, live.db, { apply })
+      : await migrateDemoAccount(local.db, live.db, { email: demoEmail, workspace, apply });
+    console.log(JSON.stringify(result, null, 2));
   } catch (error) {
     const safe = error.constructor === Error ? error.message : error.name;
     console.error('Migration stopped:', safe);

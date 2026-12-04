@@ -69,8 +69,9 @@ export function WorkspaceLayout() {
   const drawerToggle = useRef();
   const drawerClose = useRef();
   const { label: roleLabel, Icon, links: roleLinks } = roles[user.role];
-  const demoInstructor = inDemoWorkspace() && user.role === 'instructor';
-  const label = demoInstructor ? 'Demo Instructor Studio' : inDemoWorkspace() ? 'Demo student workspace' : roleLabel;
+  const demoWorkspace = inDemoWorkspace();
+  const demoInstructor = demoWorkspace && user.role === 'instructor';
+  const label = demoInstructor ? 'Demo Instructor Studio' : demoWorkspace ? 'Demo student workspace' : roleLabel;
   const links = demoInstructor ? roleLinks.filter(([path]) =>
     ['/studio', '/studio/courses', '/studio/course-videos', '/studio/demo-payments', '/studio/students', '/studio/assignments', '/schedule', '/messages'].includes(path)) : roleLinks;
   const all = [...links, ...account];
@@ -116,7 +117,18 @@ export function WorkspaceLayout() {
       <Link className="vd-sidebar-profile" to="/profile" title={user.name}><span className="vd-profile-monogram" aria-hidden="true">{user.name.split(/\s+/).slice(0,2).map(part => part[0]).join('').toUpperCase()}</span><span className="vd-sidebar-profile-copy"><strong>{user.name}</strong><small>{label}</small></span></Link>
       <div className={'sidebar-bottom' + (user.role === 'student' ? ' collapse-only' : '')}>{user.role !== 'student' && <Link to="/explore" aria-label="Explore courses" title="Explore courses"><Compass size={19}/><span>Explore courses</span></Link>}<button className="icon-button collapse-sidebar" onClick={collapse} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} aria-expanded={!collapsed}>{collapsed ? <PanelLeftOpen size={19}/> : <PanelLeftClose size={19}/>}</button></div>
     </aside>
-    <div className="workspace-body"><header className="workspace-header"><div className="workspace-crumb"><button className="icon-button open-drawer" ref={drawerToggle} aria-label="Open workspace navigation" aria-expanded={drawer} aria-controls="workspace-sidebar" onClick={() => setDrawer(!drawer)}><Menu size={22}/></button><span>{label}</span><span className="crumb-divider">/</span><strong>{breadcrumb}</strong></div><div className="header-controls">{inDemoWorkspace() && <a className="text-link" href="/login">Live account</a>}<AnimatedButton type="button" className="button subtle product-guide-trigger" ref={guideTrigger} onClick={()=>setGuide(true)}>Workspace guide</AnimatedButton><DiscoveryPalette/><ThemeButton/><AccountControls/></div></header>
+    <div className="workspace-body">
+      <header className={'workspace-header' + (demoWorkspace ? ' demo-workspace-header' : '')}>
+        <div className="workspace-crumb">
+          <button className="icon-button open-drawer" ref={drawerToggle} aria-label="Open workspace navigation" aria-expanded={drawer} aria-controls="workspace-sidebar" onClick={() => setDrawer(!drawer)}><Menu size={22}/></button>
+          <span>{label}</span><span className="crumb-divider">/</span><strong>{breadcrumb}</strong>
+        </div>
+        {demoWorkspace && <a className="text-link workspace-account-link" href="/login">Live account</a>}
+        <div className="header-controls">
+          <AnimatedButton type="button" className="button subtle product-guide-trigger" ref={guideTrigger} onClick={() => setGuide(true)}>Workspace guide</AnimatedButton>
+          <DiscoveryPalette/><ThemeButton/><AccountControls/>
+        </div>
+      </header>
       <PageTransition revision={location.pathname} enabled={!isPlayer} className={'workspace-main main' + (isPlayer ? ' player-main' : '')} id="main-content">{isPlayer && <Link to="/learning" className="text-link back-to-learning"><ChevronLeft size={18}/> My Learning</Link>}<Outlet/></PageTransition>
     </div>
     {guide && <WorkspaceGuide role={user.role} onClose={closeGuide}/>}

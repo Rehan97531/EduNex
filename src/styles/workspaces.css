@@ -19,6 +19,15 @@
 .workspace-crumb{display:flex;gap:9px;align-items:center;font-size:.9rem;color:var(--muted);min-width:0;white-space:nowrap}
 .workspace-crumb strong{color:var(--base);min-width:0;overflow:hidden;text-overflow:ellipsis}
 .workspace-crumb .crumb-divider{color:var(--muted);opacity:.7}
+.workspace-account-link{display:inline-flex;align-items:center;flex:none;min-height:44px;white-space:nowrap}
+.demo-workspace-header .workspace-crumb{margin-inline-end:auto}
+.demo-workspace-header .workspace-crumb>span:first-of-type{min-width:0;overflow:hidden;text-overflow:ellipsis}
+
+@media(max-width:500px){
+  .visual-shell .workspace-header.demo-workspace-header{height:auto;min-height:68px;flex-wrap:wrap;row-gap:4px;padding-block:6px}
+  .demo-workspace-header>.workspace-crumb{flex:1 1 0}
+  .demo-workspace-header>.header-controls{flex:0 0 100%;flex-wrap:wrap;justify-content:flex-end}
+}
 .workspace-main{padding:27px clamp(17px,3vw,35px) 50px;margin:0 auto;max-width:1520px}
 .workspace-main .page-title{min-height:71px}
 .workspace-main .page-title .eyebrow{display:none}

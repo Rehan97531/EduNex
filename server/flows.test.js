@@ -1922,3 +1922,33 @@ test('demo instructor signup uses Instructor Studio without granting Live or adm
     method: 'POST', body: { email, password, workspace: 'auto' },
   })).data.account.role, 'instructor');
 });
+
+test('imports a verified localhost login into hosted Demo Instructor Studio without changing existing credentials', async () => {
+  const { migrateDemoAccount } = await import('../scripts/migrate-local-accounts.mjs');
+  const { passwordHash } = await import('./auth.js');
+  const source = mongoose.connection.getClient().db(isolatedMongo.name + '_local_demo_import');
+  const target = mongoose.connection.db;
+  const email = 'migration-instructor@edunex.dev';
+  const password = 'LocalDemoMigrationFixture2026!';
+  const hash = await passwordHash(password);
+  const at = new Date();
+  await source.collection('users').insertMany([
+    { _id: 'local-login', email, name: 'Local Student', password: hash, role: 'student', status: 'active', verified: true },
+    { _id: 'linked-local-instructor', name: 'Local Instructor', role: 'instructor', status: 'active', demoSubscription: true,
+      subscriptionLoginId: 'local-login', simulatedSubscription: { months: 1, createdAt: at } },
+  ]);
+  const options = { email, workspace: 'instructor', at };
+  const dryRun = await migrateDemoAccount(source, target, options);
+  assert.equal(dryRun.status, 'Ready to import');
+  assert.equal(await target.collection('demoStudentAccounts').countDocuments({ email }), 0);
+  assert.equal((await migrateDemoAccount(source, target, { ...options, apply: true })).status, 'Imported');
+  await source.collection('users').updateOne({ _id: 'local-login' }, { $set: { password: await passwordHash('DifferentSourcePassword2026!') } });
+  assert.equal((await migrateDemoAccount(source, target, { ...options, apply: true })).status, 'Already imported');
+  assert.equal((await migrateDemoAccount(source, target, { ...options, workspace: 'student', apply: true })).status,
+    'Hosted Demo email already registered; review existing account');
+  const loggedIn = await client('/demo-student/login', { method: 'POST', body: { email, password, workspace: 'instructor' } });
+  assert.equal(loggedIn.status, 200, JSON.stringify(loggedIn.data));
+  assert.equal(loggedIn.data.account.role, 'instructor');
+  assert.equal((await client('/demo-student/workspace/studio', { cookie: loggedIn.cookie })).status, 200);
+  assert.equal((await client('/auth/login', { method: 'POST', body: { email, password } })).status, 401);
+});
