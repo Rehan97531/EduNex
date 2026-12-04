@@ -1952,3 +1952,48 @@ test('imports a verified localhost login into hosted Demo Instructor Studio with
   assert.equal((await client('/demo-student/workspace/studio', { cookie: loggedIn.cookie })).status, 200);
   assert.equal((await client('/auth/login', { method: 'POST', body: { email, password } })).status, 401);
 });
+
+test('verified Live sessions open only the matching imported Demo workspace', async () => {
+  const { passwordHash } = await import('./auth.js');
+  const email = 'live-demo-recovery@edunex.dev';
+  const unrelatedEmail = 'unrelated-demo-recovery@edunex.dev';
+  const livePassword = 'LiveDemoRecoveryFixture2026!';
+  const demoPassword = 'OriginalDemoRecoveryFixture2026!';
+  const users = mongoose.connection.db.collection('users');
+  const demos = mongoose.connection.db.collection('demoStudentAccounts');
+  const liveHash = await passwordHash(livePassword);
+  const demoHash = await passwordHash(demoPassword);
+  await users.insertMany([
+    { _id: 'live-demo-recovery-user', email, name: 'Live Recovery User', role: 'student',
+      status: 'active', verified: true, password: liveHash },
+    { _id: 'unrelated-demo-recovery-user', email: unrelatedEmail, name: 'Other Live User', role: 'student',
+      status: 'active', verified: true, password: liveHash },
+  ]);
+  await demos.insertMany([
+    { _id: 'live-demo-recovery-workspace', email, name: 'Imported Recovery Workspace', workspace: 'instructor',
+      importedLocalAccountId: 'recovery-local-user', password: demoHash },
+    { _id: 'unrelated-demo-recovery-workspace', email: unrelatedEmail, name: 'Ordinary Demo Workspace',
+      workspace: 'instructor', password: demoHash },
+  ]);
+
+  const openDemo = (cookie, workspace = 'instructor') => client('/demo-student/login/live', {
+    method: 'POST', cookie, body: { workspace, email },
+  });
+  const signIn = address => client('/auth/login', {
+    method: 'POST', body: { email: address, password: livePassword, workspace: 'student' },
+  });
+  assert.equal((await openDemo()).status, 401);
+  const unrelated = await signIn(unrelatedEmail);
+  assert.equal(unrelated.status, 200);
+  assert.equal((await openDemo(unrelated.cookie)).status, 404);
+  const live = await signIn(email);
+  assert.equal(live.status, 200);
+  assert.equal((await openDemo(live.cookie, 'student')).status, 403);
+  const demo = await openDemo(live.cookie);
+  assert.equal(demo.status, 200, JSON.stringify(demo.data));
+  assert.equal(demo.data.account.role, 'instructor');
+  assert.equal((await client('/demo-student/workspace/studio', { cookie: demo.cookie })).status, 200);
+  assert.equal((await client('/studio', { cookie: demo.cookie })).status, 401);
+  assert.equal((await demos.findOne({ email })).password, demoHash);
+  assert.equal((await users.findOne({ email })).password, liveHash);
+});
