@@ -2,10 +2,10 @@ import { Router } from 'express';
 import {createHash} from 'node:crypto';
 import {channelNameKey,videoSearchQueries,hasSearchRelevance} from '../shared/video-search.js';
 import { role } from './auth.js';
-import { assert, audit, day, db, http, now, optional, string, throttle } from './db.js';
+import { inDemoWorkspace, assert, audit, day, db, http, now, optional, string, throttle } from './db.js';
 import { canonicalVideoChannel, catalogVideo, searchVideoCatalog } from './youtube-catalog.js';
 
-const apiKey = () => process.env.YOUTUBE_DATA_API_KEY?.trim() || process.env.YOUTUBE_API_KEY?.trim();
+const apiKey = () => inDemoWorkspace() ? undefined : process.env.YOUTUBE_DATA_API_KEY?.trim() || process.env.YOUTUBE_API_KEY?.trim();
 const channelIdPattern = /^UC[A-Za-z0-9_-]{22}$/;
 const pageTokenPattern = /^[A-Za-z0-9_=-]{1,160}$/;
 const videoIdPattern = /^[A-Za-z0-9_-]{11}$/;

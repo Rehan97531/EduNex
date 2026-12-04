@@ -1,6 +1,8 @@
+import { inDemoWorkspace } from '../utils/routes.js';
+export const apiUrl = path => (inDemoWorkspace() ? '/api/demo-student/workspace' : '/api') + path;
 import {courseWritePath,notifyCourseChange} from './courseUpdates.js';
 export async function api(path, method = 'GET', body, signal) {
-  const response = await fetch('/api' + path, {
+  const response = await fetch(apiUrl(path), {
     method, signal,
     ...(method === 'GET' && {cache:'no-store'}),
     ...(method !== 'GET' && { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body ?? {}) }),

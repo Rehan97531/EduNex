@@ -1,7 +1,7 @@
 import openAI from './openai-tutor.cjs';
 import providerErrors from './ai-provider-errors.cjs';
 const { providerError, quotaSnapshot } = providerErrors;
-import { assert, db, day, http, throttle } from './db.js';
+import { assert, db, day, http, inDemoWorkspace, throttle } from './db.js';
 
 const claudeKey = () => process.env.ANTHROPIC_API_KEY?.trim();
 const groqKey = () => process.env.GROQ_API_KEY?.trim();
@@ -9,6 +9,7 @@ const groqModel = 'openai/gpt-oss-20b';
 const claudeModel = () => process.env.ANTHROPIC_MODEL?.trim() || 'claude-sonnet-4-6';
 
 export function tutorProviders() {
+  if (inDemoWorkspace()) return [];
   return [
     { id: 'openai', label: 'GPT', configured: openAI.isOpenAIConfigured() },
     { id: 'anthropic', label: 'Claude', configured: Boolean(claudeKey()) },
@@ -136,7 +137,7 @@ function providerResult(custom, structured, materials, provider, model, tokens, 
 }
 
 export async function discoveryAI(question) {
-  if (process.env.VIDEO_AI_MATCHING === 'false') return null;
+  if (inDemoWorkspace() || process.env.VIDEO_AI_MATCHING === 'false') return null;
   const available=tutorProviders().filter(item=>item.configured);
   const provider=(available.find(item=>item.id==='groq')||available[0])?.id;
   if (!provider) return null;

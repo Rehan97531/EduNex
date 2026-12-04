@@ -1,3 +1,4 @@
+import { apiUrl } from '../../services/api';
 import {useEffect,useState} from 'react';
 import {Link,useLocation,useNavigate,useParams,useSearchParams} from 'react-router-dom';
 import {Bookmark,Film,PlayCircle} from 'lucide-react';
@@ -60,7 +61,7 @@ function Watch({videoId}) {
         <section className="surface panel stack"><h2>Saved videos</h2>{saved.data?.saved.filter(item=>item.video.id!==videoId).length>0?<VideoOptions items={saved.data.saved.map(item=>item.video).filter(item=>item.id!==videoId).slice(0,4)} onSelect={select}/>:<p>Bookmark a video to build your library.</p>}</section>
         {courseId&&<section className="surface panel stack"><h2>Course resources</h2>
           {lessonId&&<Link className="text-link" to={'/learn/'+courseId+'/'+lessonId}>Return to the lesson</Link>}
-          {(course.data?.items||[]).filter(item=>!lessonId||item.lessonId===lessonId).slice(0,4).map(item=><a className="text-link" key={item.id} href={'/api/courses/'+encodeURIComponent(courseId)+'/downloads/'+encodeURIComponent(item.id)}>{item.name}</a>)}
+          {(course.data?.items||[]).filter(item=>!lessonId||item.lessonId===lessonId).slice(0,4).map(item=><a className="text-link" key={item.id} href={apiUrl('/courses/'+encodeURIComponent(courseId)+'/downloads/'+encodeURIComponent(item.id))}>{item.name}</a>)}
           <Link className="text-link" to={'/learn/'+courseId}>Open course</Link>
         </section>}
         <section className="surface panel stack"><h2>Related learning topics</h2><Link className="text-link" to={'/explore?'+new URLSearchParams({q:topic||video.title})}>Find related courses</Link><Link className="text-link" to={'/videos?'+new URLSearchParams({q:topic||video.title})}>Search this topic</Link></section>

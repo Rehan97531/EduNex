@@ -1,3 +1,4 @@
+import { apiUrl } from '../../services/api';
 import {useState} from 'react';
 import { Link } from 'react-router-dom';
 import { Bookmark, BookOpen, Clock3 } from 'lucide-react';
@@ -9,7 +10,7 @@ import {CourseRating,CourseReviewForm} from './CourseReviewForm';
 const tracks = { react: 'React', node: 'Node.js', express: 'Express', mongo: 'MongoDB', html: 'HTML', css: 'CSS', javascript: 'JavaScript' };
 export function CourseArt({ course }) {
   const [failedImage, setFailedImage] = useState(null);
-  const imageSource = course.thumbnail ? '/api/catalog/' + course._id + '/thumbnail' : null;
+  const imageSource = course.thumbnail ? apiUrl('/catalog/' + course._id + '/thumbnail') : null;
   if (imageSource && failedImage !== imageSource) return <div className={'course-art ' + (course.theme || 'course')}><img alt="" src={imageSource} loading="lazy" decoding="async" onError={() => setFailedImage(imageSource)}/></div>;
   return <div className={'course-art course-cover ' + (course.theme || 'course')} aria-hidden="true">
     <div className="cover-topline"><span>{course.category || 'Learning'}</span><span className="cover-dot"/></div>

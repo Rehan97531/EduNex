@@ -4,7 +4,7 @@ import { ClipboardCheck, CreditCard } from 'lucide-react';
 import { Empty, ErrorLine, Loading, money, PageTitle } from '../../common';
 import { CourseArt } from '../../components/courses/CourseCard';
 import { api } from '../../services/api';
-import { demoCheckoutPath } from '../../utils/routes';
+import { demoCheckoutPath, inDemoWorkspace } from '../../utils/routes';
 import { useAction, useLoad } from '../../hooks/useRequest';
 
 export function CourseCheckout() {
@@ -21,6 +21,9 @@ function Checkout({ courseId }) {
   const [submitted, setSubmitted] = useState('');
   const action = useAction();
   const data = course.data;
+  if (!data && course.error === 'Course not found.' && inDemoWorkspace()) {
+    return <Empty>Choose a course from the demo catalog. <Link className="text-link" to="/explore">Explore demo courses</Link></Empty>;
+  }
   if (!data) return <Loading error={course.error}/>;
   if (!paidCourse) return <Empty>This course is free. <Link className="text-link" to={'/courses/' + encodedId}>Go to the course</Link></Empty>;
 

@@ -1,7 +1,9 @@
+import { inDemoWorkspace } from '../utils/routes.js';
 const subscribers = new Set();
 let events;
 
 export function watchClassroomUpdates(callback) {
+  if (inDemoWorkspace()) return () => {};
   if (typeof EventSource === 'undefined') return () => {};
   subscribers.add(callback);
   if (!events) {

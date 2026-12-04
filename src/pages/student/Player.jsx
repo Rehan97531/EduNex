@@ -1,3 +1,4 @@
+import { apiUrl } from '../../services/api';
 import { matchesText } from '../../utils/listFilters';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
@@ -56,7 +57,7 @@ function OfficialVideos({ base, lesson }) {
       : <LibraryVideoPlayer video={original} onUnavailable={() => setFailed(true)}/>)}
     {original && !failed && <LibraryButton video={original}/>}
     {uploaded &&
-      <video controls playsInline preload="metadata" src={'/api' + base + '/file'} aria-label={lesson.title}/>}
+      <video controls playsInline preload="metadata" src={apiUrl(base + '/file')} aria-label={lesson.title}/>}
     {extra.length > 0 && <VideoOptions items={extra} title="Official course videos" onSelect={select} cards/>}
     {selected && <Dialog title="Official course video" onClose={() => select(null)}>
       <VideoWatch video={selected} related={official} onSelect={select} onBack={() => select(null)} backLabel="Back to lesson"/>
@@ -90,7 +91,7 @@ function LessonContent({ courseId, lessonId, courseTitle, section, preview = fal
   if (!lesson) return <Loading error={error}/>;
   const tabs = [['official', 'Official Lesson'],
     ...(lesson.type !== 'quiz' ? [['recommended', 'Recommended Videos']] : [])];
-  const resource = lesson.hasFile && lesson.type !== 'video' ? '/api' + base + '/file' : null;
+  const resource = lesson.hasFile && lesson.type !== 'video' ? apiUrl(base + '/file') : null;
   const practicePath = '/practice?' + new URLSearchParams({course:courseId,lesson:lessonId});
   function watchSearch(video,related,topic) {
     navigate('/videos/watch/'+video.id+'?'+new URLSearchParams({course:courseId,lesson:lessonId}),{

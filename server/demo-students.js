@@ -24,7 +24,7 @@ async function startSession(req, res, account, status) {
   res.cookie(cookieName, token, { ...cookie(), maxAge: sessionAge }).status(status).json({ account: accountView(account) });
 }
 
-async function demoAccount(req) {
+export async function demoAccount(req) {
   const token = tokenFrom(req);
   if (!token) return null;
   const session = await db('demoStudentSessions').findOne({ _id: digest(token), expiresAt: { $gt: now() } });
@@ -63,11 +63,12 @@ demoStudents.get('/me', async (req, res) => {
   res.json({ account: account ? accountView(account) : null });
 });
 
-demoStudents.post('/logout', async (req, res) => {
+export async function endDemoSession(req, res) {
   const token = tokenFrom(req);
   if (token) await db('demoStudentSessions').deleteOne({ _id: digest(token) });
   res.clearCookie(cookieName, cookie()).json({ ok: true });
-});
+}
+demoStudents.post('/logout', endDemoSession);
 
 demoStudents.use('/receipts', async (req, res, next) => {
   req.demoStudent = await demoAccount(req);

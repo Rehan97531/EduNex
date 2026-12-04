@@ -1854,6 +1854,41 @@ test('demo students can sign up, sign back in and save practice payments without
     const signedIn = await demoRequest('/login', { method: 'POST', body: { email, password } });
     assert.equal(signedIn.status, 200);
     assert.deepEqual((await demoRequest('/receipts', { cookie: signedIn.cookie })).data.items.map(item => item._id), [first.data.payment._id]);
+    const workspace = (path, options = {}) => demoRequest('/workspace' + path, { cookie: signedIn.cookie, ...options });
+    assert.equal((await workspace('/auth/me', { cookie: liveCookie })).data.user, null);
+    const identity = await workspace('/auth/me', { cookie: signedIn.cookie + '; ' + liveCookie });
+    assert.equal(identity.status, 200, JSON.stringify(identity.data));
+    assert.equal(identity.data.demo, true);
+    assert.equal(identity.data.user._id, demoStudent._id);
+    const catalog = await workspace('/catalog');
+    assert.equal(catalog.status, 200, JSON.stringify(catalog.data));
+    const sample = catalog.data.items.find(item => item._id === 'javascript');
+    assert.equal(sample.price, 6000);
+    assert.ok((await workspace('/me/learning')).data.items.some(item => item._id === course._id));
+    assert.equal((await workspace('/courses/javascript/player')).status, 403);
+    const confirmSample = () => workspace('/demo-payments', {
+      method: 'POST', body: { courseId: sample._id, amount: sample.price, currency: sample.currency },
+    });
+    const payment = await confirmSample();
+    assert.equal(payment.status, 201, JSON.stringify(payment.data));
+    assert.equal((await confirmSample()).status, 200);
+    const player = await workspace('/courses/javascript/player');
+    assert.equal(player.status, 200, JSON.stringify(player.data));
+    const nonPreview = player.data.sections.flatMap(section => section.lessons).find(item => !item.preview && item.type === 'text');
+    assert.ok(nonPreview);
+    const lesson = '/courses/javascript/lessons/' + nonPreview._id;
+    assert.equal((await workspace(lesson)).data.enrolled, true);
+    assert.equal((await workspace(lesson + '/complete', { method: 'POST', body: {} })).status, 200);
+    const saved = (await workspace('/me/learning')).data.items.find(item => item._id === sample._id);
+    assert.ok(saved.percent > 0);
+    assert.equal(saved.lastLessonId, nonPreview._id);
+    assert.equal((await workspace('/demo-payments')).data.items.filter(item => item.courseId === sample._id).length, 1);
+    assert.equal((await workspace('/courses/javascript/player', { cookie: other.cookie })).status, 403);
+    assert.equal(await db('enrollments').countDocuments({ userId: demoStudent._id }), 0);
+    assert.equal(await db('demoPayments').countDocuments({ userId: demoStudent._id }), 0);
+    assert.equal((await workspace('/courses/javascript/checkout', { method: 'POST', body: {} })).status, 404);
+    assert.equal((await workspace('/auth/register', { method: 'POST', body: { email, password } })).status, 404);
+    assert.equal((await workspace('/admin/demo-payments')).status, 404);
   } finally {
     process.env.DEMO_MODE = previousDemo;
     await db('sessions').deleteMany({ userId: liveUserId });

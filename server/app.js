@@ -36,6 +36,7 @@ import { admin } from './admin.js';
 import {studioRecordRoutes} from './studio-records.js';
 import { demoPayments, syncApprovedDemoPayments } from './demo-payments.js';
 import { demoStudents } from './demo-students.js';
+import { demoWorkspace } from './demo-workspace.js';
 
 import { tenantRouteGuard } from './tenancy/route-context.js';
 
@@ -77,6 +78,7 @@ app.use('/api', (req, res, next) => {
   }
   next();
 });
+app.use('/api/demo-student/workspace', demoWorkspace);
 app.use('/api', identity,legacyAuthorization());
 app.post('/api/studio/assets', role('admin','instructor'), express.json({ limit: '11mb' }));
 app.use('/api', express.json({ limit: '1mb' }));

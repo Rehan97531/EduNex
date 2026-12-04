@@ -1,9 +1,10 @@
+import { inDemoWorkspace } from '../utils/routes';
 import { createContext, useContext, useEffect, useState } from 'react';
 import { api } from '../services/api';
 import {accountKey,registerOffline} from '../services/courseDownloads';
 import { initialWorkspace } from '../data/workspace';
 const AppContext = createContext(null);
-const workspaceKey = 'edunex-workspace-v2';
+const workspaceKey = inDemoWorkspace() ? 'edunex-demo-workspace-v2' : 'edunex-workspace-v2';
 // Start the Light + Navy release with a fresh preference, then honor explicit theme choices.
 const themeKey = 'edunex-theme-v2';
 function preferredTheme() {
@@ -68,7 +69,7 @@ export function AppProvider({ children }) {
   async function signOut(destination = '/') {
     await api('/auth/logout', 'POST');
     try {localStorage.removeItem(accountKey);} catch { /* optional storage */ }
-    window.location.replace(destination);
+    window.location.replace(inDemoWorkspace() ? '/demo/login' : destination);
   }
   const preferences = user ? workspace.preferences[user._id] || {} : {};
   return <AppContext.Provider value={{ user, setUser, loaded, demo, error, theme, setTheme, signOut, workspace, updateWorkspace, storageError, preferences }}>{children}</AppContext.Provider>;

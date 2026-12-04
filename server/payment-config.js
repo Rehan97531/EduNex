@@ -1,6 +1,7 @@
-import { demo } from './db.js';
+import { demo, inDemoWorkspace } from './db.js';
 
 export function stripeCheckoutMode() {
+  if (inDemoWorkspace()) return null;
   const key = process.env.STRIPE_SECRET_KEY?.trim() || '';
   const signingSecret = process.env.STRIPE_WEBHOOK_SECRET?.trim() || '';
   const exampleValue = /your_(?:sandbox_|test_|live_)?key|from_the_(?:stripe_)?listener|placeholder|replace_me/i;

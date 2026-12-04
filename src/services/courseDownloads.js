@@ -1,3 +1,4 @@
+import { apiUrl } from './api.js';
 export const accountKey='edunex-offline-account';
 export const courseDownloadsPath=courseId=>'/courses/'+encodeURIComponent(courseId)+'/downloads';
 export const resourcePath=(courseId,id)=>courseDownloadsPath(courseId)+'/'+encodeURIComponent(id);
@@ -15,7 +16,7 @@ export function fileSize(value) {
   return new Intl.NumberFormat(undefined,{maximumFractionDigits:1}).format(value/({MB:1048576,KB:1024,B:1}[unit]))+' '+unit;
 }
 export async function transfer(path,{kind,onProgress,signal}={}) {
-  const response=await fetch('/api'+path,{signal,...(kind&&{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind})})});
+  const response=await fetch(apiUrl(path),{signal,...(kind&&{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind})})});
   if(!response.ok){const error=await response.json().catch(()=>null);throw new Error(error?.error||'This file could not be downloaded.');}
   const total=Number(response.headers.get('content-length'));
   if(!response.body)return response.blob();

@@ -5,7 +5,7 @@ import { useApp } from '../context/AppContext';
 import { PublicLayout } from '../layouts/PublicLayout';
 import { SaasMarketingLayout } from '../layouts/SaasMarketingLayout';
 import { Account } from '../pages/auth/Account';
-import { dashboardFor } from '../utils/routes';
+import { dashboardFor, inDemoWorkspace } from '../utils/routes';
 
 const lazyPage = (load, name) => lazy(async () => ({ default: (await load())[name] }));
 const WorkspaceLayout = lazyPage(() => import('../layouts/WorkspaceLayout'), 'WorkspaceLayout');
@@ -75,11 +75,21 @@ const Payments = lazyPage(() => import('../pages/admin/Payments'), 'Payments');
 const CertificatesAdmin = lazyPage(() => import('../pages/admin/CertificatesAdmin'), 'CertificatesAdmin');
 const PlatformSettings = lazyPage(() => import('../pages/admin/PlatformSettings'), 'PlatformSettings');
 
+function DemoSignInRedirect() {
+  const { pathname, search } = useLocation();
+  const requested = new URLSearchParams(search).get('next') || pathname;
+  const course = /^\/checkout\/([A-Za-z0-9_-]{1,60})$/.exec(requested)?.[1];
+  const destination = '/demo/login' + (course ? '/' + course : '');
+  useEffect(() => { window.location.replace(destination); }, [destination]);
+  return <Loading/>;
+}
+
 function Require({ roles }) {
   const { user, loaded, error } = useApp();
   const location = useLocation();
   if (!loaded) return <div className="shell main"><Loading/></div>;
   if (error && !user) return <div className="shell main"><ErrorLine>{error}</ErrorLine><Link to="/" className="text-link">Back to EduNex</Link></div>;
+  if (!user && inDemoWorkspace()) return <DemoSignInRedirect/>;
   if (!user) return <Navigate to={'/login?next=' + encodeURIComponent(location.pathname + location.search)} replace/>;
   if (roles && !roles.includes(user.role)) return <Empty>This page is available to another role. <Link className="text-link" to={dashboardFor(user.role)}>Go to your workspace</Link></Empty>;
   return <Outlet/>;
@@ -87,6 +97,7 @@ function Require({ roles }) {
 function AuthRoute({ mode }) {
   const { user, setUser, demo } = useApp();
   const location = useLocation();
+  if (inDemoWorkspace()) return user ? <Navigate to="/dashboard" replace/> : <DemoSignInRedirect/>;
   if (user && ['login', 'register'].includes(mode)) {
     const next = new URLSearchParams(location.search).get('next');
     const safe = next && /^\/(?![\/\\\s])[^\\\r\n]*$/.test(next) && !/^\/(login|register)\/?([?#]|$)/i.test(next);
@@ -109,7 +120,7 @@ export function AppRoutes() {
     {storageError && <div className="global-alert"><ErrorLine>{storageError}</ErrorLine></div>}
     <Suspense fallback={<div className="shell main"><Loading/></div>}><Routes>
       <Route element={<SaasMarketingLayout/>}>
-        <Route index element={<SaasLanding/>}/>
+        <Route index element={inDemoWorkspace() ? <Navigate to="/dashboard" replace/> : <SaasLanding/>}/>
         <Route path="features" element={<Features/>}/>
         <Route path="solutions" element={<Solutions/>}/>
         <Route path="pricing" element={<Pricing/>}/>

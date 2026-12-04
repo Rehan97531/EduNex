@@ -1,12 +1,23 @@
 import mongoose from 'mongoose';
 import { randomUUID } from 'node:crypto';
+import { AsyncLocalStorage } from 'node:async_hooks';
+
+const workspaceScope = new AsyncLocalStorage();
+export const inDemoWorkspace = () => Boolean(workspaceScope.getStore());
+export function runDemoWorkspace(callback) {
+  const { db, name, getClient } = mongoose.connection;
+  if (workspaceScope.getStore()) throw new Error('Demo workspace scope is already active.');
+  const workspaceDb = getClient.call(mongoose.connection).db(db.databaseName + '_demo');
+  if (workspaceDb.databaseName === name) throw new Error('Demo and Live databases must differ.');
+  return workspaceScope.run(workspaceDb, callback);
+}
 export const id = () => randomUUID();
 export const now = () => new Date();
 export const day = () => new Date().toISOString().slice(0, 10);
-export const demo = () => process.env.NODE_ENV !== 'production' && process.env.DEMO_MODE === 'true';
+export const demo = () => inDemoWorkspace() || (process.env.NODE_ENV !== 'production' && process.env.DEMO_MODE === 'true');
 export const activeEnrollment = () => ({ status: 'active', ...(!demo() && { source: { $ne: 'demo' } }) });
 export const origin = () => (process.env.APP_URL || 'http://localhost:5173').replace(/\/$/, '');
-export const db = name => mongoose.connection.db.collection(name);
+export const db = name => (workspaceScope.getStore() || mongoose.connection.db).collection(name);
 export async function connect() {
   await mongoose.connect(process.env.MONGO_URL || 'mongodb://127.0.0.1:27017/edunex', { serverSelectionTimeoutMS: 5000 });
   await Promise.all([

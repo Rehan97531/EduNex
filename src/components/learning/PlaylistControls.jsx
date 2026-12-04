@@ -1,3 +1,4 @@
+import { apiUrl } from '../../services/api';
 import {useEffect,useState} from 'react';
 import {ListPlus,Plus} from 'lucide-react';
 import {Dialog} from '../common/Dialog';
@@ -44,7 +45,7 @@ export function PlaylistEditor({item,defaults={},onSaved,onCancel}) {
     <label>Related course<select name="courseId" defaultValue={item?.courseId||defaults.courseId||''}><option value="">Independent learning</option>{item?.courseId&&!courses.data?.some(course=>course._id===item.courseId)&&<option value={item.courseId}>Current course association</option>}{courses.data?.filter(course=>course.enrolled).map(course=><option key={course._id} value={course._id}>{course.title}</option>)}</select></label>
     <label>Learning topic<input name="topic" defaultValue={item?.topic||defaults.topic||''} maxLength={200}/></label>
     <label>Playlist cover (PNG or JPEG, up to 512 KB)<input type="file" accept="image/png,image/jpeg" onChange={event=>{setFile(event.target.files[0]||null);setRemove(false);}}/></label>
-    {(preview||item?.cover)&&!remove&&<img className="playlist-cover-preview" src={preview||'/api'+item.cover} alt="Playlist cover preview"/>}
+    {(preview||item?.cover)&&!remove&&<img className="playlist-cover-preview" src={preview||apiUrl(item.cover)} alt="Playlist cover preview"/>}
     {(preview||item?.cover)&&<button type="button" className="text-button fit" onClick={()=>{setFile(null);setRemove(true);}}>Use first video thumbnail</button>}
     <div className="row-actions"><button className="button primary" disabled={action.pending}>{action.pending?'Saving playlist…':item?'Save playlist':'Create playlist'}</button><button type="button" className="button subtle" disabled={action.pending} onClick={onCancel}>Cancel</button></div>
     <ErrorLine>{action.error}</ErrorLine>
