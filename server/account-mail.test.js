@@ -307,6 +307,7 @@ test('signup throttling shows when to retry and leaves verification resend avail
   assert.ok(Number(response.headers.get('retry-after')) > 0);
   const resend = await post('/auth/request-verify', { email: 'signup-limit-test@example.com' });
   assert.equal(resend.status, 200);
+  await limits.deleteOne({ _id: 'register:127.0.0.1:' + bucket });
 });
 
 test('Gmail switches to the alternate TLS port only before submitting a message', async t => {
@@ -417,4 +418,65 @@ test('a Demo dashboard link changes only the Demo password in the requesting ses
   assert.equal(signedIn.status, 200);
   assert.equal(signedIn.body.account.role, 'instructor');
   assert.equal((await database.collection('users').findOne({ email })).password, liveHash);
+});
+
+test('Live verification finishes in the signup browser and email reset returns each role to sign-in', async () => {
+  const previous = process.env.DEMO_MODE;
+  process.env.DEMO_MODE = 'false';
+  try {
+    const { passwordHash } = await import('./auth.js');
+    const password = 'OriginalLivePassword2026!';
+    const updated = 'UpdatedLivePassword2026!';
+    const limits = mongoose.connection.db.collection('limits');
+    await limits.deleteOne({ _id: 'token:127.0.0.1:' + Math.floor(Date.now() / 900000) });
+    const student = 'one-click-live-student@example.com';
+    const signup = await post('/auth/register', { name: 'Live Student', email: student, password });
+    assert.equal(signup.status, 201);
+    assert.equal(signup.body.activationEmailSent, true);
+    assert.match(signup.cookie, /^edunex_onboarding=/);
+    assert.equal((await post('/auth/login', { email: student, password })).status, 403);
+
+    const token = inbox(student, 'verify').searchParams.get('token');
+    assert.match(messages.at(-1).text, />Verify email<\/a>/);
+    const otherBrowser = await post('/auth/verification-account', { token });
+    assert.equal(otherBrowser.body.activateOnOpen, undefined);
+    assert.equal(otherBrowser.body.passwordRequired, true);
+    assert.equal((await post('/auth/verify', { token })).status, 400);
+    const sameBrowser = await post('/auth/verification-account', { token }, signup.cookie);
+    assert.equal(sameBrowser.body.activateOnOpen, true);
+    const activated = await post('/auth/verify', { token }, signup.cookie);
+    assert.equal(activated.status, 200);
+    assert.equal(activated.body.user.role, 'student');
+    assert.equal(activated.body.user.verified, true);
+    assert.match(activated.cookie, /^edunex=/);
+    assert.equal((await post('/auth/verify', { token }, signup.cookie)).status, 400);
+    const count = messages.length;
+    const duplicate = await post('/auth/register', { name: 'Live Student', email: student, password: updated });
+    assert.equal(duplicate.body.recoveryAvailable, true);
+    assert.equal(messages.length, count);
+
+    const hash = await passwordHash(password);
+    const roles = { student, instructor: 'one-click-live-teacher@example.com', admin: 'one-click-live-admin@example.com' };
+    await mongoose.connection.db.collection('users').insertMany(['instructor', 'admin'].map(role => ({
+      _id: 'live-reset-' + role, name: 'Live ' + role, email: roles[role], role,
+      password: hash, status: 'active', verified: true, createdAt: new Date(),
+    })));
+    for (const [role, email] of Object.entries(roles)) {
+      const requested = await post('/auth/request-reset', { email });
+      assert.equal(requested.status, 200);
+      assert.equal(requested.body.codeAvailable, true);
+      const mail = messages.at(-1);
+      assert.ok(mail.recipient.includes('<' + email + '>'));
+      const code = /Password reset code:\s*(\d{6})/.exec(mail.text)?.[1];
+      assert.ok(code);
+      assert.equal((await post('/auth/reset', { email, code, password: updated })).status, 200);
+      assert.equal((await post('/auth/reset', { email, code, password: updated })).status, 400);
+      assert.equal((await post('/auth/login', { email, password })).status, 401);
+      const login = await post('/auth/login', { email, password: updated });
+      assert.equal(login.status, 200);
+      assert.equal(login.body.user.role, role);
+    }
+  } finally {
+    process.env.DEMO_MODE = previous;
+  }
 });
