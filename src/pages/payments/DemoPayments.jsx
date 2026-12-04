@@ -4,8 +4,9 @@ import { date, Empty, ErrorLine, Loading, money, PageTitle } from '../../common'
 import { api } from '../../services/api';
 import { useAction, useLoad } from '../../hooks/useRequest';
 import { useApp } from '../../context/AppContext';
+import { inDemoWorkspace } from '../../utils/routes';
 
-export function DemoPayments({ instructor = false, embedded = false }) {
+export function DemoPayments({ instructor = false, embedded = false, previous = false }) {
   const [params, setParams] = useSearchParams();
   const { demo } = useApp();
   const filters = new URLSearchParams();
@@ -31,9 +32,14 @@ export function DemoPayments({ instructor = false, embedded = false }) {
   });
 
   return <>
-    {!embedded && <PageTitle title="Demo Payments" text={instructor ? 'View completed demo payments and review earlier pending requests.' : 'View your simulated course payments.'}>
-      {!instructor && <Link className="button subtle" to={demo ? '/explore' : '/learning?view=demo'}>{demo ? 'Browse courses' : 'Open demo courses'}</Link>}
+    {!embedded && <PageTitle title={previous ? 'Previous practice payments' : 'Demo Payments'} text={instructor ? 'View completed demo payments and review earlier pending requests.' : 'View your simulated course payments.'}>
+      {!instructor && (previous
+        ? <Link className="button subtle" to="/demo-payments">Open demo account</Link>
+        : <Link className="button subtle" to={demo ? '/explore' : '/learning?view=demo'}>{demo ? 'Browse courses' : 'Open demo courses'}</Link>)}
     </PageTitle>}
+    {!instructor && inDemoWorkspace() && <div className="row-actions">
+      <a className="text-link" href="/demo-payments/history">Previous practice payments from Live</a>
+    </div>}
     <section className="surface panel stack">
       <div className="section-heading">
         <h2>{instructor ? 'Submitted demo payments' : 'Your demo payments'}</h2>

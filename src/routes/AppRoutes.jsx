@@ -75,11 +75,16 @@ const Payments = lazyPage(() => import('../pages/admin/Payments'), 'Payments');
 const CertificatesAdmin = lazyPage(() => import('../pages/admin/CertificatesAdmin'), 'CertificatesAdmin');
 const PlatformSettings = lazyPage(() => import('../pages/admin/PlatformSettings'), 'PlatformSettings');
 
+function StudentDemoPayments() {
+  const { demo } = useApp();
+  return demo ? <DemoPayments/> : <DemoWorkspace payments/>;
+}
+
 function DemoSignInRedirect() {
   const { pathname, search } = useLocation();
   const requested = new URLSearchParams(search).get('next') || pathname;
   const course = /^\/checkout\/([A-Za-z0-9_-]{1,60})$/.exec(requested)?.[1];
-  const destination = '/demo/login' + (course ? '/' + course : '');
+  const destination = '/demo/login' + (course ? '/' + course : requested === '/demo-payments' ? '?next=payments' : '');
   useEffect(() => { window.location.replace(destination); }, [destination]);
   return <Loading/>;
 }
@@ -182,7 +187,8 @@ export function AppRoutes() {
             <Route path="tutor/:courseId?" element={<Tutor/>}/>
             <Route path="orders" element={<Orders/>}/>
             <Route path="checkout/:courseId" element={<CourseCheckout/>}/>
-            <Route path="demo-payments" element={<DemoPayments/>}/>
+            <Route path="demo-payments" element={<StudentDemoPayments/>}/>
+            {!inDemoWorkspace() && <Route path="demo-payments/history" element={<DemoPayments previous/>}/>}
           </Route>
           <Route element={<Require roles={['instructor']}/>}>
             <Route path="studio" element={<InstructorOverview/>}/>
