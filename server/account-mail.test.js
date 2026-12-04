@@ -369,10 +369,27 @@ test('a Demo email link changes only the Demo password and can be used once', as
     _id: 'demo-reset-live-fixture', name: 'Live Student', email,
     role: 'student', status: 'active', verified: true, password: liveHash,
   });
-  const registered = await post('/demo-student/register', {
-    email, password: oldPassword, name: 'Demo Instructor', workspace: 'instructor',
+  const requestedSignup = await post('/demo-student/register', {
+    email, name: 'Demo Instructor', workspace: 'instructor',
   });
+  assert.equal(requestedSignup.status, 202);
+  assert.equal(requestedSignup.cookie, undefined);
+  assert.equal(requestedSignup.body.previewLink, undefined);
+  assert.equal((await post('/demo-student/login', { email, password: oldPassword })).status, 401);
+  const verification = messages.at(-1);
+  assert.match(verification.text, />Verify Demo account<\/a>/);
+  assert.doesNotMatch(verification.text, /verification code/i);
+  const verificationLink = new URL(verification.text.match(/http:\/\/[^\s]+/)[0]);
+  assert.equal(verificationLink.origin, base);
+  assert.equal(verificationLink.pathname, '/demo/activate');
+  assert.equal(verificationLink.searchParams.get('workspace'), 'instructor');
+  const verificationToken = new URLSearchParams(verificationLink.hash.slice(1)).get('token');
+  const activation = { email, token: verificationToken, password: oldPassword };
+  const registered = await post('/demo-student/activate', activation);
   assert.equal(registered.status, 201);
+  assert.equal(registered.body.account.role, 'instructor');
+  assert.equal((await post('/demo-student/activate', activation)).status, 401);
+  assert.equal((await post('/demo-student/register', { email, name: 'Other', workspace: 'student' })).status, 409);
   assert.match(registered.cookie, /^edunex_demo_student=/);
   const messageCount = messages.length;
   const missing = await post('/demo-student/request-reset', { email: 'missing-demo-reset@example.com' });

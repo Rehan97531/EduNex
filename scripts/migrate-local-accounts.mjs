@@ -115,17 +115,24 @@ export async function migrateDemoAccount(source, target, { email, workspace, app
     throw new Error('Choose student or instructor as the Demo workspace.');
   }
   const localUsers = source.collection('users');
-  const local = await localUsers.findOne({ ...eligibleIdentity, email: address }, {
+  const localDemo = await source.collection('demoStudentAccounts').findOne(
+    { email: address, password: { $type: 'string' } },
+    { projection: { workspace: 1, name: 1, password: 1, createdAt: 1 } },
+  );
+  const local = localDemo || await localUsers.findOne({ ...eligibleIdentity, email: address }, {
     projection: { role: 1, name: 1, password: 1, createdAt: 1 },
   });
   if (!local || !authHash.test(local.password ?? '')) {
     return { mode: apply ? 'apply' : 'dry run', workspace, status: 'No verified localhost credentials found' };
   }
   let name = local.name;
-  if (workspace === 'student' && local.role !== 'student') {
+  if (localDemo && (localDemo.workspace ?? 'student') !== workspace) {
+    return { mode: apply ? 'apply' : 'dry run', workspace, status: 'Choose the workspace assigned to this localhost Demo account' };
+  }
+  if (!localDemo && workspace === 'student' && local.role !== 'student') {
     return { mode: apply ? 'apply' : 'dry run', workspace, status: 'This localhost login has no student workspace' };
   }
-  if (workspace === 'instructor' && local.role !== 'instructor') {
+  if (!localDemo && workspace === 'instructor' && local.role !== 'instructor') {
     const linked = await localUsers.find({
       role: 'instructor', status: 'active', demoSubscription: true, 'simulatedSubscription.adminTest': { $ne: true },
       $or: [{ subscriptionLoginId: local._id }, { 'simulatedSubscription.sourceAccountId': local._id }],
@@ -141,9 +148,12 @@ export async function migrateDemoAccount(source, target, { email, workspace, app
   }
   const accounts = target.collection('demoStudentAccounts');
   const summary = { mode: apply ? 'apply' : 'dry run', workspace };
-  const existing = await accounts.findOne({ email: address }, { projection: { workspace: 1, importedLocalAccountId: 1 } });
-  if (existing) return { ...summary, status: existing.importedLocalAccountId === local._id && existing.workspace === workspace
-    ? 'Already imported' : 'Hosted Demo email already registered; review existing account' };
+  const existing = await accounts.findOne({ email: address }, { projection: { workspace: 1, importedLocalAccountId: 1, password: 1 } });
+  if (existing) {
+    const alreadyImported = existing.importedLocalAccountId === local._id && existing.workspace === workspace;
+    return { ...summary, status: alreadyImported ? 'Already imported' : 'Hosted Demo email already registered; review existing account',
+      localPasswordMatchesHosted: existing.password === local.password };
+  }
   if (!apply) return { ...summary, status: 'Ready to import' };
 
   const account = {

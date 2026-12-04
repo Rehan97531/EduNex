@@ -26,6 +26,8 @@ export function DemoAccount({ login = false }) {
     return login ? 'auto' : 'student';
   });
   const action = useAction();
+  const [signup, setSignup] = useState(null);
+  const [loginEmail, setLoginEmail] = useState('');
   const session = useLoad('/demo-student/me');
   const demoQuery = new URLSearchParams();
   if (payments && !courseId) demoQuery.set('next', 'payments');
@@ -42,7 +44,7 @@ export function DemoAccount({ login = false }) {
   </div></aside><div className="auth-wrap"><section className="surface auth-card">
     <div className="mini-icon"><GraduationCap size={24} aria-hidden="true"/></div>
     <h1>{login ? 'Sign in to your demo account' : 'Create a demo account'}</h1>
-    <p className="auth-lead">{login ? (payments ? 'Sign in to view your demo payment history.' : 'Continue to your demo workspace.') : 'Use a demo email and a password you only use for this demo. Email verification is skipped.'}</p>
+    <p className="auth-lead">{login ? (payments ? 'Sign in to view your demo payment history.' : 'Continue to your demo workspace.') : 'Verify your Demo email, then choose a password for your Demo workspace.'}</p>
     <nav className="auth-links" aria-label="Account type">
       <strong>Demo account</strong>
       <Link to={livePath}>Live account</Link>
@@ -51,8 +53,11 @@ export function DemoAccount({ login = false }) {
       event.preventDefault();
       const fields = Object.fromEntries(new FormData(event.currentTarget));
       action.run(async () => {
-        await api('/demo-student/' + (login ? 'login' : 'register'), 'POST', { ...fields, workspace: studentOnly ? 'student' : workspace });
-        session.reload();
+        const result = await api('/demo-student/' + (login ? 'login' : 'register'), 'POST', {
+          ...fields, workspace: studentOnly ? 'student' : workspace, ...(!login && { courseId, next: payments ? 'payments' : undefined }),
+        });
+        if (login) session.reload();
+        else setSignup(result);
       });
     }}>
       {!studentOnly && <label>Workspace<select name="workspace" value={workspace} onChange={event => setWorkspace(event.target.value)}>
@@ -61,38 +66,47 @@ export function DemoAccount({ login = false }) {
         <option value="instructor">Instructor Studio</option>
       </select></label>}
       {!login && <label>Full name<input name="name" autoComplete="name" required maxLength={80}/></label>}
-      <label>Demo email address<input name="email" type="email" autoComplete="username" required maxLength={254}/></label>
-      <label>Password<input name="password" type="password" autoComplete={login ? 'current-password' : 'new-password'}
-        minLength={login ? undefined : 12} maxLength={128} required/></label>
+      <label>Demo email address<input name="email" type="email" autoComplete="username" required maxLength={254}
+        onChange={login ? event => setLoginEmail(event.target.value) : undefined}/></label>
+      {login && <label>Demo password<input name="password" type="password" autoComplete="current-password" maxLength={128} required/></label>}
       <button className="button primary full" disabled={action.pending || session.pending}>
-        {action.pending ? 'Please wait…' : login ? 'Sign in to demo' : workspace === 'instructor' ? 'Create demo instructor account' : 'Create demo student account'}
+        {action.pending ? 'Please wait…' : login ? 'Sign in to demo' : signup ? 'Send a new verification link' : 'Send Demo verification link'}
       </button>
     </form>
     <ErrorLine>{action.error || session.error}</ErrorLine>
+    {!action.error && signup?.message && <p className="notice" role="status">{signup.message}</p>}
+    {!action.error && signup?.previewLink && <a href={signup.previewLink}>Open local Demo verification link</a>}
     <div className="auth-links">
-      {login && <Link to={'/demo/reset' + suffix}>Forgot Demo password?</Link>}
+      {login && <Link to={'/demo/reset' + suffix} state={{ email: loginEmail }}>Forgot Demo password?</Link>}
       <Link to={'/demo/' + (login ? 'register' : 'login') + suffix}>{login ? 'Create a demo account' : 'Already have a demo account? Sign in'}</Link>
     </div>
   </section></div></div>;
 }
 
-export function DemoPasswordReset() {
+export function DemoPasswordReset({ activate = false }) {
   const { courseId } = useParams();
   const [params] = useSearchParams();
-  const { pathname, hash, search } = useLocation();
+  const { pathname, hash, search, state } = useLocation();
   const action = useAction();
   const [complete, setComplete] = useState(false);
+  const [account, setAccount] = useState(null);
   const [notice, setNotice] = useState('');
   const resetLink = new URLSearchParams(hash.slice(1));
   const token = resetLink.get('token');
   const email = resetLink.get('email');
   const openedLink = Boolean(token && email);
+  const register = '/demo/register' + (courseId ? '/' + encodeURIComponent(courseId) : '') + search;
   const signIn = '/demo/login' + (courseId ? '/' + encodeURIComponent(courseId) : '') + (params.size ? '?' + params : '');
 
   const submit = event => {
     event.preventDefault();
     const fields = Object.fromEntries(new FormData(event.currentTarget));
     action.run(async () => {
+      if (activate) {
+        const response = await api('/demo-student/activate', 'POST', { email, token, password: fields.password });
+        setAccount(response.account);
+        return;
+      }
       const response = openedLink
         ? await api('/demo-student/reset', 'POST', { email, token, password: fields.password })
         : await api('/demo-student/request-reset', 'POST', { email: fields.email, courseId, next: params.get('next') });
@@ -101,25 +115,28 @@ export function DemoPasswordReset() {
     });
   };
 
+  if (account) return <OpenDemoWorkspace courseId={courseId} payments={params.get('next') === 'payments'} role={account.role}/>;
   return <div className="auth-layout">
     <aside className="auth-art"><div className="auth-art-inner">
       <div className="auth-study-mark"><GraduationCap size={54} aria-hidden="true"/></div>
       <h2>Your practice workspace</h2>
     </div></aside>
     <div className="auth-wrap"><section className="surface auth-card">
-      <h1>Reset your Demo password</h1>
-      {!complete && <form className="stack" onSubmit={submit}>
+      <h1>{activate ? 'Set your Demo password' : 'Reset your Demo password'}</h1>
+      {activate && !openedLink && <p>Open your Demo verification email or request a new link.</p>}
+      {!complete && (!activate || openedLink) && <form className="stack" onSubmit={submit}>
         {openedLink
           ? <label>New Demo password<input name="password" type="password" autoComplete="new-password" minLength={12} maxLength={128} required/></label>
-          : <label>Demo email address<input name="email" type="email" autoComplete="email" maxLength={254} required/></label>}
+          : <label>Demo email address<input name="email" type="email" autoComplete="email" defaultValue={state?.email ?? ''} maxLength={254} required/></label>}
         <button className="button primary full" disabled={action.pending}>
-          {action.pending ? 'Please wait…' : openedLink ? 'Update Demo password' : 'Send reset link'}
+          {action.pending ? 'Please wait…' : activate ? 'Verify and open Demo workspace' : openedLink ? 'Update Demo password' : 'Send reset link'}
         </button>
       </form>}
       <ErrorLine>{action.error}</ErrorLine>
       {notice && !action.error && <p className="notice" role="status">{notice}</p>}
       <div className="auth-links">
-        {openedLink && !complete && <a href={pathname + search}>Request a new link</a>}
+        {activate ? <Link to={register}>Request a new Demo verification link</Link>
+          : openedLink && !complete && <a href={pathname + search}>Request a new link</a>}
         <Link to={signIn}>Back to Demo sign in</Link>
       </div>
     </section></div>

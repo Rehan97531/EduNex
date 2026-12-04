@@ -1900,10 +1900,14 @@ test('demo instructor signup uses Instructor Studio without granting Live or adm
   const email = 'instructor-workspace@example.test';
   const password = 'DemoInstructorFixture2026!';
   const register = (workspace) => client('/demo-student/register', {
-    method: 'POST', body: { name: 'Practice Instructor', email, password, workspace },
+    method: 'POST', body: { name: 'Practice Instructor', email, workspace },
   });
   assert.equal((await register('admin')).status, 400);
-  const created = await register('instructor');
+  const pending = await register('instructor');
+  assert.equal(pending.status, 202);
+  const link = new URL(pending.data.previewLink);
+  const token = new URLSearchParams(link.hash.slice(1)).get('token');
+  const created = await client('/demo-student/activate', { method: 'POST', body: { email, token, password } });
   assert.equal(created.status, 201, JSON.stringify(created.data));
   assert.equal(created.data.account.role, 'instructor');
   const cookie = created.cookie;
@@ -1937,6 +1941,12 @@ test('imports a verified localhost login into hosted Demo Instructor Studio with
     { _id: 'linked-local-instructor', name: 'Local Instructor', role: 'instructor', status: 'active', demoSubscription: true,
       subscriptionLoginId: 'local-login', simulatedSubscription: { months: 1, createdAt: at } },
   ]);
+  const studentEmail = 'migration-demo-student@edunex.dev';
+  await source.collection('demoStudentAccounts').insertOne({ _id: 'local-demo-student', email: studentEmail, name: 'Local Demo Student', password: hash });
+  const studentImport = { email: studentEmail, workspace: 'student', at, apply: true };
+  assert.equal((await migrateDemoAccount(source, target, studentImport)).status, 'Imported');
+  assert.equal((await migrateDemoAccount(source, target, studentImport)).localPasswordMatchesHosted, true);
+  assert.equal((await client('/demo-student/login', { method: 'POST', body: { email: studentEmail, password, workspace: 'student' } })).status, 200);
   const options = { email, workspace: 'instructor', at };
   const dryRun = await migrateDemoAccount(source, target, options);
   assert.equal(dryRun.status, 'Ready to import');

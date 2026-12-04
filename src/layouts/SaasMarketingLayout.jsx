@@ -6,7 +6,7 @@ import { SaasFooter } from '../components/saas/SaasFooter';
 export function SaasMarketingLayout() {
   const { pathname } = useLocation();
   const landing = pathname === '/';
-  const account = ['/login', '/register', '/account/verify', '/account/reset'].includes(pathname.replace(/\/+$/, '') || '/') || /^\/demo\/(register|login|reset)(?:\/|$)/.test(pathname);
+  const account = ['/login', '/register', '/account/verify', '/account/reset'].includes(pathname.replace(/\/+$/, '') || '/') || /^\/demo\/(register|login|reset|activate)(?:\/|$)/.test(pathname);
 
   const main = useRef(null);
   useEffect(() => {

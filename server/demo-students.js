@@ -42,19 +42,76 @@ export async function demoAccount(req) {
   return account?.passwordVersion === session.passwordVersion ? account : null;
 }
 
+function demoEmailLink(req, page, { email, workspace, token }) {
+  const courseId = typeof req.body.courseId === 'string' && /^[A-Za-z0-9_-]{1,60}$/.test(req.body.courseId)
+    ? req.body.courseId : null;
+  const path = '/demo/' + page + (workspace === 'student' && courseId ? '/' + courseId : '');
+  const link = new URL(path, req.appOrigin || origin());
+  link.searchParams.set('workspace', workspace);
+  if (workspace === 'student' && req.body.next === 'payments') link.searchParams.set('next', 'payments');
+  link.hash = new URLSearchParams({ email, token }).toString();
+  return link.href;
+}
+
+async function sendDemoLink({ email, action, subject, link }) {
+  const href = link.replaceAll('&', '&amp;').replaceAll('"', '&quot;');
+  const expiry = 'This link expires in 15 minutes and can be used once. If you did not request it, ignore this email.';
+  await sendAccountEmail({
+    to: email, subject,
+    text: action + ':\n' + link + '\n\n' + expiry,
+    html: '<p><a href="' + href + '" style="display:inline-block;padding:12px 24px;background:#194397;color:#fff;border-radius:8px;text-decoration:none">' + action + '</a></p><p>' + expiry + '</p>',
+  });
+}
+
 demoStudents.post('/register', async (req, res) => {
   const email = emailAddress(req.body.email);
   const name = string(req.body.name, 80);
   const workspace = req.body.workspace ?? 'student';
   assert(workspace === 'student' || workspace === 'instructor', 400, 'Choose a student or instructor demo workspace.');
-  await throttle('demo-student-register:' + req.ip, 15, 900000);
-  const account = { _id: id(), name, email, workspace, password: await passwordHash(req.body.password), createdAt: now() };
+  await throttle('demo-student-register:' + req.ip, 15, resetLinkAge);
+  await throttle('demo-signup-email:' + email, 3, resetLinkAge);
+  const mode = accountEmailMode(email);
+  assert(mode, 503, 'Demo verification email is unavailable for this address.');
+  const token = randomBytes(32).toString('base64url');
+  const pending = { linkHash: digest(token), expiresAt: new Date(Date.now() + resetLinkAge) };
+  const accounts = db('demoStudentAccounts');
   try {
-    await db('demoStudentAccounts').insertOne(account);
+    await accounts.updateOne(
+      { email, password: { $exists: false } },
+      { $setOnInsert: { _id: id() }, $set: { name, workspace, pendingDemoSignup: pending } },
+      { upsert: true },
+    );
   } catch (error) {
     if (!duplicate(error)) throw error;
-    assert(false, 409, 'This demo email is already registered. Sign in or use another demo email.');
+    assert(false, 409, 'This Demo email is already in use. Sign in or reset your Demo password.');
   }
+  const link = demoEmailLink(req, 'activate', { email, workspace, token });
+  if (mode === 'demo') return res.status(202).json({ previewLink: link });
+  try {
+    await sendDemoLink({ email, action: 'Verify Demo account', subject: 'Verify your EduNex Demo account', link });
+  } catch (error) {
+    await accounts.deleteOne({ email, password: { $exists: false }, 'pendingDemoSignup.linkHash': pending.linkHash });
+    throw error;
+  }
+  res.status(202).json({ message: 'Check your email for the Demo verification link. Open it to set your Demo password.' });
+});
+
+demoStudents.post('/activate', async (req, res) => {
+  const email = emailAddress(req.body.email);
+  const token = req.body.token;
+  const error = 'This Demo verification link is invalid, expired, or already used. Request a new link.';
+  assert(typeof token === 'string' && /^[A-Za-z0-9_-]{43}$/.test(token), 400, error);
+  await throttle('demo-activation-ip:' + req.ip, 30, resetLinkAge);
+  const accounts = db('demoStudentAccounts');
+  const eligible = { email, password: { $exists: false }, 'pendingDemoSignup.linkHash': digest(token) };
+  const valid = () => ({ ...eligible, 'pendingDemoSignup.expiresAt': { $gt: now() } });
+  assert(await accounts.findOne(valid(), { projection: { _id: 1 } }), 401, error);
+  const password = await passwordHash(req.body.password);
+  const account = await accounts.findOneAndUpdate(valid(),
+    { $set: { password, createdAt: now() }, $unset: { pendingDemoSignup: '' } },
+    { returnDocument: 'after', projection: { name: 1, email: 1, workspace: 1 } },
+  );
+  assert(account, 401, error);
   await startSession(req, res, account, 201);
 });
 
@@ -81,25 +138,11 @@ demoStudents.post('/request-reset', async (req, res) => {
   const accounts = db('demoStudentAccounts');
   const token = randomBytes(32).toString('base64url');
   const pending = { linkHash: digest(token), expiresAt: new Date(Date.now() + resetLinkAge) };
-  const account = await accounts.findOneAndUpdate({ email }, { $set: { pendingDemoReset: pending } }, { projection: { workspace: 1 } });
+  const account = await accounts.findOneAndUpdate({ email, password: { $type: 'string' } }, { $set: { pendingDemoReset: pending } }, { projection: { workspace: 1 } });
   if (account) {
-    const workspace = demoAccountRole(account);
-    const courseId = typeof req.body.courseId === 'string' && /^[A-Za-z0-9_-]{1,60}$/.test(req.body.courseId)
-      ? req.body.courseId : null;
-    const path = '/demo/reset' + (workspace === 'student' && courseId ? '/' + courseId : '');
-    const link = new URL(path, req.appOrigin || origin());
-    link.searchParams.set('workspace', workspace);
-    if (workspace === 'student' && req.body.next === 'payments') link.searchParams.set('next', 'payments');
-    link.hash = new URLSearchParams({ email, token }).toString();
-    const href = link.href.replaceAll('&', '&amp;').replaceAll('"', '&quot;');
-    const expiry = 'This link expires in 15 minutes and can be used once. If you did not request it, ignore this email.';
+    const link = demoEmailLink(req, 'reset', { email, workspace: demoAccountRole(account), token });
     try {
-      await sendAccountEmail({
-        to: email,
-        subject: 'Reset your EduNex Demo password',
-        text: 'Reset Demo password:\n' + link.href + '\n\n' + expiry,
-        html: '<p><a href="' + href + '" style="display:inline-block;padding:12px 24px;background:#194397;color:#fff;border-radius:8px;text-decoration:none">Reset Demo password</a></p><p>' + expiry + '</p>',
-      });
+      await sendDemoLink({ email, action: 'Reset Demo password', subject: 'Reset your EduNex Demo password', link });
     } catch (error) {
       await accounts.updateOne({ email, 'pendingDemoReset.linkHash': pending.linkHash }, { $unset: { pendingDemoReset: '' } });
       if (error.status !== 503) throw error;

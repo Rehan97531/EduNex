@@ -142,7 +142,8 @@ export function AppRoutes() {
         <Route path="login" element={<AuthRoute mode="login"/>}/>
         <Route path="demo/register/:courseId?" element={<DemoAccount key="register"/>}/>
         <Route path="demo/login/:courseId?" element={<DemoAccount key="login" login/>}/>
-        <Route path="demo/reset/:courseId?" element={<DemoPasswordReset/>}/>
+        <Route path="demo/reset/:courseId?" element={<DemoPasswordReset key="demo-reset"/>}/>
+        <Route path="demo/activate/:courseId?" element={<DemoPasswordReset key="demo-activate" activate/>}/>
         <Route path="register" element={<AuthRoute mode="register"/>}/>
         <Route path="account/verify" element={<AuthRoute mode="verify"/>}/>
         <Route path="account/reset" element={<AuthRoute mode="reset"/>}/>
