@@ -1797,3 +1797,66 @@ test('instructor onboarding continues after verification only in the original si
   assert.equal(activation.data.subscription.months, 3);
 });
 
+
+test('demo students can sign up, sign back in and save practice payments without live access', async () => {
+  const previousDemo = process.env.DEMO_MODE;
+  const email = 'practice-modes@example.test';
+  const liveUserId = 'practice-modes-live-student';
+  const password = 'SeparateDemoPassword2026!';
+  const demoRequest = (path, options) => client('/demo-student' + path, options);
+  process.env.DEMO_MODE = 'false';
+  try {
+    const { passwordHash } = await import('./auth.js');
+    const livePassword = 'SeparateLivePassword2026!';
+    await db('users').insertOne({
+      _id: liveUserId, email, name: 'Live Student', password: await passwordHash(livePassword),
+      role: 'student', verified: true, status: 'active',
+    });
+    const live = await client('/auth/login', { method: 'POST', body: { email, password: livePassword } });
+    assert.equal(live.status, 200);
+    const liveCookie = live.cookie;
+    const registration = await demoRequest('/register', {
+      method: 'POST', body: { email, password, name: 'Practice Student', role: 'admin' },
+    });
+    assert.equal(registration.status, 201, JSON.stringify(registration.data));
+    assert.deepEqual(registration.data.account, { email, name: 'Practice Student' });
+    const cookie = registration.cookie;
+    assert.match(cookie, /^edunex_demo_student=/);
+    assert.deepEqual((await client('/auth/me', { cookie })).data, { user: null, demo: false });
+    assert.equal((await client('/auth/me', { cookie: liveCookie + '; ' + cookie })).data.user.role, 'student');
+    assert.equal((await client('/me/learning', { cookie })).status, 401);
+    assert.equal((await demoRequest('/receipts', { cookie: liveCookie })).status, 401);
+    assert.equal((await demoRequest('/login', { method: 'POST', body: { email, password: 'Incorrect demo password' } })).status, 401);
+    assert.equal((await demoRequest('/register', { method: 'POST', body: { email, password, name: 'Duplicate' } })).status, 409);
+
+    const course = await db('courses').findOne({ status: 'published', price: { $gt: 0 } });
+    const body = { courseId: course._id, amount: course.price, currency: course.currency };
+    assert.equal((await demoRequest('/receipts', { method: 'POST', cookie, body: { ...body, amount: 1 } })).status, 409);
+    const confirm = () => demoRequest('/receipts', { method: 'POST', cookie, body });
+    const [first, second] = await Promise.all([confirm(), confirm()]);
+    assert.equal(first.status, 200, JSON.stringify(first.data));
+    assert.equal(second.status, 200, JSON.stringify(second.data));
+    assert.equal(first.data.payment._id, second.data.payment._id);
+    assert.equal(first.data.payment.accountId, undefined);
+    const demoStudent = await db('demoStudentAccounts').findOne({ email });
+    assert.equal(await db('enrollments').countDocuments({ userId: demoStudent._id }), 0);
+    assert.equal(await db('orders').countDocuments({ userId: demoStudent._id }), 0);
+    assert.equal((await client('/auth/login', { method: 'POST', body: { email, password } })).status, 401);
+
+    const other = await demoRequest('/register', {
+      method: 'POST', body: { email: 'other-practice@example.test', password, name: 'Another student' },
+    });
+    assert.equal(other.status, 201);
+    assert.deepEqual((await demoRequest('/receipts', { cookie: other.cookie })).data.items, []);
+    assert.equal((await demoRequest('/receipts/' + course._id, { cookie: other.cookie })).data.payment, null);
+    await demoRequest('/logout', { method: 'POST', cookie, body: {} });
+    assert.equal((await demoRequest('/receipts', { cookie })).status, 401);
+    const signedIn = await demoRequest('/login', { method: 'POST', body: { email, password } });
+    assert.equal(signedIn.status, 200);
+    assert.deepEqual((await demoRequest('/receipts', { cookie: signedIn.cookie })).data.items.map(item => item._id), [first.data.payment._id]);
+  } finally {
+    process.env.DEMO_MODE = previousDemo;
+    await db('sessions').deleteMany({ userId: liveUserId });
+    await db('users').deleteOne({ _id: liveUserId });
+  }
+});

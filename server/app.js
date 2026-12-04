@@ -35,6 +35,7 @@ import { primePublishedVideoDiscovery, runVideoDiscoveryBatch } from './video-re
 import { admin } from './admin.js';
 import {studioRecordRoutes} from './studio-records.js';
 import { demoPayments, syncApprovedDemoPayments } from './demo-payments.js';
+import { demoStudents } from './demo-students.js';
 
 import { tenantRouteGuard } from './tenancy/route-context.js';
 
@@ -88,6 +89,7 @@ app.get('/api/health', async (req, res) => {
 });
 app.get('/api/announcements', role(), async (req, res) => res.json(await db('announcements').find({}).sort({ createdAt: -1 }).limit(5).toArray()));
 app.use('/api/auth', auth);
+app.use('/api/demo-student', demoStudents);
 app.use('/api', aiCourseCreator, studioRecordRoutes, categoryCards, billing, demoPayments, instructorDirectory, courseEvents, liveClassroom, courseMessages, courses, learning, insights, discovery, skillActivity, practice, tutor, youtube, videoTutor, courseVideos, videoLibrary, playlistRoutes, courseDownloads, additionalLearning);
 app.use('/api/admin', admin);
 app.use('/api', (req, res) => res.status(404).json({ error: 'This endpoint does not exist.' }));

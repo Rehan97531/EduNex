@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { GraduationCap } from 'lucide-react';
 import { CourseArt } from '../../components/courses/CourseCard';
 import { Empty, ErrorLine, Loading, money, PageTitle } from '../../common';
 import { useAction, useLoad } from '../../hooks/useRequest';
@@ -18,73 +19,104 @@ function readDemoAccount() {
   }
 }
 
-function saveDemoAccount(account) {
-  try {
-    window.sessionStorage.setItem(storageKey, JSON.stringify(account));
-  } catch {
-    throw new Error('Enable browser session storage to use the demo account.');
-  }
-}
-
-export function DemoAccount() {
+export function DemoAccount({ login = false }) {
   const { courseId } = useParams();
   const navigate = useNavigate();
   const action = useAction();
+  const session = useLoad('/demo-student/me');
   const next = courseId ? demoCheckoutPath(courseId) : '/demo';
-  if (readDemoAccount()) return <Navigate to={next} replace/>;
-  return <>
-    <PageTitle title="Create demo account" text="Practice checkout with a demo account in this browser tab. Only a display name is needed."/>
-    <form className="surface panel stack" onSubmit={event => {
+  const suffix = courseId ? '/' + encodeURIComponent(courseId) : '';
+  const livePath = (login ? '/login' : '/register') +
+    (courseId ? '?' + new URLSearchParams({ next: '/checkout/' + encodeURIComponent(courseId) }) : '');
+  if (session.data?.account) return <Navigate to={next} replace/>;
+  return <div className="auth-layout"><aside className="auth-art"><div className="auth-art-inner">
+    <div className="auth-study-mark"><GraduationCap size={54} strokeWidth={1.4}/></div>
+    <h2>Your practice workspace</h2><p>Explore courses and try a simulated checkout.</p>
+  </div></aside><div className="auth-wrap"><section className="surface auth-card">
+    <div className="mini-icon"><GraduationCap size={24} aria-hidden="true"/></div>
+    <h1>{login ? 'Sign in to your demo account' : 'Create a demo student account'}</h1>
+    <p className="auth-lead">{login ? 'Continue in your demo student dashboard.' : 'Use a demo email and a password you only use for this demo. Email verification is skipped.'}</p>
+    <nav className="auth-links" aria-label="Account type">
+      <strong>Demo account</strong>
+      <Link to={livePath}>Live account</Link>
+    </nav>
+    <form className="stack" onSubmit={event => {
       event.preventDefault();
-      const name = String(new FormData(event.currentTarget).get('name') ?? '').trim();
-      action.run(() => {
-        if (!name) throw new Error('Enter a demo display name.');
-        saveDemoAccount({ name, payments: [] });
+      const fields = Object.fromEntries(new FormData(event.currentTarget));
+      action.run(async () => {
+        await api('/demo-student/' + (login ? 'login' : 'register'), 'POST', fields);
         navigate(next, { replace: true });
       });
     }}>
-      <label>Display name<input name="name" autoComplete="nickname" required maxLength={60}/></label>
-      <ErrorLine>{action.error}</ErrorLine>
-      <div className="row-actions">
-        <button className="button primary" disabled={action.pending}>Create demo account</button>
-        <Link className="button subtle" to="/register">Create live account</Link>
-      </div>
+      {!login && <label>Full name<input name="name" autoComplete="name" required maxLength={80}/></label>}
+      <label>Demo email address<input name="email" type="email" autoComplete="username" required maxLength={254}/></label>
+      <label>Password<input name="password" type="password" autoComplete={login ? 'current-password' : 'new-password'}
+        minLength={login ? undefined : 12} maxLength={128} required/></label>
+      <button className="button primary full" disabled={action.pending || session.pending}>
+        {action.pending ? 'Please wait…' : login ? 'Sign in to demo' : 'Create demo student account'}
+      </button>
     </form>
-  </>;
+    <ErrorLine>{action.error || session.error}</ErrorLine>
+    <div className="auth-links">
+      <Link to={'/demo/' + (login ? 'register' : 'login') + suffix}>{login ? 'Create a demo account' : 'Already have a demo account? Sign in'}</Link>
+    </div>
+  </section></div></div>;
+}
+
+function DemoRecords({ history }) {
+  const [page, setPage] = useState(1);
+  const receipts = useLoad('/demo-student/receipts?page=' + page);
+  return <section className="surface panel stack">
+    <h2>{history ? 'Demo Payments' : 'My Learning'}</h2>
+    {!receipts.data ? <Loading error={receipts.error}/> : receipts.data.items.length ? <>
+      {receipts.data.items.map(payment => <div className="data-row" key={payment._id}>
+        <div><strong>{payment.courseTitle}</strong>{history && <small>{money(payment.amount, payment.currency)} · Simulated</small>}</div>
+        {!history && <Link className="button subtle" to={payment.previewLessonId
+          ? '/preview/' + encodeURIComponent(payment.courseId) + '/' + encodeURIComponent(payment.previewLessonId)
+          : demoCheckoutPath(payment.courseId)}>Open demo course</Link>}
+      </div>)}
+      {receipts.data.pages > 1 && <nav className="pager" aria-label="Demo records pages">
+        <button className="button subtle" onClick={() => setPage(page - 1)} disabled={page === 1}>Previous</button>
+        <button className="button subtle" onClick={() => setPage(page + 1)} disabled={page === receipts.data.pages}>Next</button>
+      </nav>}
+    </> : <p>{history ? 'No demo payments yet.' : 'Complete a demo payment to add a course here.'}</p>}
+  </section>;
 }
 
 export function DemoWorkspace() {
   const [page, setPage] = useState(1);
+  const [params] = useSearchParams();
+  const navigate = useNavigate();
+  const action = useAction();
   const { user, loaded, demo } = useApp();
-  const signedInStudent = !demo && user?.role === 'student';
-  const catalog = useLoad('/catalog?price=paid&page=' + page);
-  const account = readDemoAccount();
+  const session = useLoad('/demo-student/me');
+  const account = session.data?.account;
+  const signedInStudent = !account && !demo && user?.role === 'student';
+  const requestedView = params.get('view');
+  const view = account && ['learning', 'payments'].includes(requestedView) ? requestedView : null;
+  const catalog = useLoad(!view ? '/catalog?price=paid&page=' + page : null);
   const hasNextPage = page * 12 < (catalog.data?.total ?? 0);
-  if (!loaded) return <Loading/>;
+  if (!loaded || !session.data) return <Loading error={session.error}/>;
   if (!account && !signedInStudent) return <Navigate to="/demo/register" replace/>;
   return <>
-    <PageTitle title="Demo workspace" text={signedInStudent ? 'Practice checkout and save demo payments to your student dashboard.' : 'Welcome, ' + account.name + '. Demo payments are simulated and stay in this tab.'}>
+    <PageTitle title={account ? 'Demo Student Dashboard' : 'Demo workspace'} text={account
+      ? 'Welcome, ' + account.name + '. Explore courses and practice checkout.'
+      : 'Practice checkout and save demo payments to your student dashboard.'}>
+      {account ? <button type="button" className="button subtle" disabled={action.pending} onClick={() => action.run(async () => {
+        await api('/demo-student/logout', 'POST');
+        navigate('/demo/login', { replace: true });
+      })}>Sign out of demo</button> : <Link className="button subtle" to="/demo/register">Create demo account</Link>}
       <Link className="button subtle" to="/explore">Live course catalog</Link>
     </PageTitle>
-    {signedInStudent ? <nav className="row-actions" aria-label="Demo dashboard">
-      <Link className="button subtle" to="/learning?view=demo">My Learning</Link>
-      <Link className="button subtle" to="/demo-payments">Demo Payments</Link>
-    </nav> : <>
-    <section className="surface panel stack">
-      <h2>My Learning</h2>
-      {account.payments.length ? account.payments.map(payment => <div className="data-row" key={payment.id}>
-        <strong>{payment.title}</strong>
-        <Link className="button subtle" to={demoCheckoutPath(payment.id)}>Open demo course</Link>
-      </div>) : <p>Complete a demo payment to add a course here.</p>}
-    </section>
-    <section className="surface panel stack">
-      <h2>Demo payment history</h2>
-      {account.payments.length ? account.payments.map(payment => <div className="data-row" key={payment.id}>
-        <Link className="text-link" to={demoCheckoutPath(payment.id)}>{payment.title}</Link>
-        <span>{money(payment.price, payment.currency)} · Simulated</span>
-      </div>) : <p role="status">No demo payments yet.</p>}
-    </section>
-    </>}
+    <ErrorLine>{action.error}</ErrorLine>
+    <nav className="row-actions" aria-label="Demo dashboard">
+      {account && <Link className="button subtle" to="/demo" aria-current={!view ? 'page' : undefined}>Explore courses</Link>}
+      <Link className="button subtle" to={account ? '/demo?view=learning' : '/learning?view=demo'}
+        aria-current={view === 'learning' ? 'page' : undefined}>My Learning</Link>
+      <Link className="button subtle" to={account ? '/demo?view=payments' : '/demo-payments'}
+        aria-current={view === 'payments' ? 'page' : undefined}>Demo Payments</Link>
+    </nav>
+    {view === 'learning' || view === 'payments' ? <DemoRecords key={view} history={view === 'payments'}/> :
     <section className="surface panel stack">
       <h2>Choose a course to try</h2>
       {!catalog.data ? <Loading error={catalog.error}/> : catalog.data.items.length ? <>
@@ -97,7 +129,7 @@ export function DemoWorkspace() {
           <button className="button subtle" onClick={() => setPage(page + 1)} disabled={!hasNextPage}>Next</button>
         </nav>}
       </> : <Empty>No paid courses are available for demo checkout.</Empty>}
-    </section>
+    </section>}
   </>;
 }
 
@@ -117,7 +149,7 @@ export function DemoLearning({ compact = false }) {
         <strong>{receipt.courseTitle}</strong>
         <Link className="button subtle" to={receipt.previewLessonId
           ? '/preview/' + encodeURIComponent(receipt.courseId) + '/' + encodeURIComponent(receipt.previewLessonId)
-          : demoCheckoutPath(receipt.courseId)}>Open demo course</Link>
+          : demoCheckoutPath(receipt.courseId) + '?mode=live'}>Open demo course</Link>
       </div>)}
       {!compact && history.data.pages > 1 && <nav className="pager" aria-label="Demo courses pages">
         <button type="button" className="button subtle" disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</button>
@@ -129,7 +161,7 @@ export function DemoLearning({ compact = false }) {
       <h3>Demo payments from this tab</h3>
       {browserReceipts.map(payment => <div className="data-row" key={payment.id}>
         <strong>{payment.title}</strong>
-        <Link className="button subtle" to={demoCheckoutPath(payment.id)}>Save to demo history</Link>
+        <Link className="button subtle" to={demoCheckoutPath(payment.id) + '?mode=live'}>Save to demo history</Link>
       </div>)}
     </div>}
     <div className="row-actions">
@@ -145,21 +177,26 @@ export function DemoCheckout() {
 }
 
 function DemoCoursePayment({ courseId }) {
-  const [account, setAccount] = useState(readDemoAccount);
   const [savedReceipt, setSavedReceipt] = useState(null);
   const { user, loaded, demo } = useApp();
-  const saveToStudent = user?.role === 'student' && !demo;
+  const [params] = useSearchParams();
+  const session = useLoad('/demo-student/me');
+  const account = params.get('mode') !== 'live' && session.data?.account;
+  const saveToStudent = !account && user?.role === 'student' && !demo;
   const encodedId = encodeURIComponent(courseId);
-  const course = useLoad(loaded && (account || saveToStudent) ? '/catalog/' + encodedId : null);
-  const history = useLoad(saveToStudent ? '/demo-payments/course/' + encodedId : null);
+  const course = useLoad(loaded && session.data && (account || saveToStudent) ? '/catalog/' + encodedId : null);
+  const receiptsPath = account ? '/demo-student/receipts' : '/demo-payments';
+  const history = useLoad(account || saveToStudent ? receiptsPath + (account ? '/' : '/course/') + encodedId : null);
   const action = useAction();
-  if (!loaded) return <Loading/>;
+  if (!loaded || !session.data) return <Loading error={session.error}/>;
   if (!account && !saveToStudent) return <Navigate to={'/demo/register/' + encodedId} replace/>;
   const data = course.data;
-  if (!data || (saveToStudent && !history.data)) return <Loading error={course.error || history.error}/>;
+  if (!data || !history.data) return <Loading error={course.error || history.error}/>;
   if (!(data.price > 0)) return <Empty>This is a free course. <Link className="text-link" to="/demo">Choose a paid course to try</Link></Empty>;
-  const savedOnline = savedReceipt || history.data?.payment;
-  const paid = saveToStudent ? savedOnline?.practiceOnly === true : account.payments.some(payment => payment.id === data._id);
+  const receipt = savedReceipt || history.data.payment;
+  const paid = account ? Boolean(receipt) : receipt?.practiceOnly === true;
+  const learningPath = account ? '/demo?view=learning' : '/learning?view=demo';
+  const paymentsPath = account ? '/demo?view=payments' : '/demo-payments';
   const amount = money(data.price, data.currency);
   const preview = data.previewLessonId ? '/preview/' + encodedId + '/' + encodeURIComponent(data.previewLessonId) : null;
 
@@ -170,34 +207,22 @@ function DemoCoursePayment({ courseId }) {
     <div className="detail-layout">
       <section className="surface panel stack">
         {paid ? <>
-          <p className="notice success" role="status">{saveToStudent ? 'Demo payment completed. Your course and receipt are saved.' : 'Demo payment completed. Your practice receipt is in the demo workspace.'}</p>
+          <p className="notice success" role="status">Demo payment completed. Your course and receipt are saved.</p>
           <div className="row-actions">
-            {saveToStudent ? <>
-              <Link className="button primary" to="/learning?view=demo">Open My Learning</Link>
-              <Link className="button subtle" to="/demo-payments">View Demo Payments</Link>
-            </> : <Link className="button primary" to="/demo">Open demo workspace</Link>}
+            <Link className="button primary" to={learningPath}>Open My Learning</Link>
+            <Link className="button subtle" to={paymentsPath}>View Demo Payments</Link>
             {preview && <Link className="button subtle" to={preview}>Preview lesson</Link>}
           </div>
         </> : <form className="stack" onSubmit={event => {
           event.preventDefault();
           action.run(async () => {
-            if (saveToStudent) {
-              const response = await api('/demo-payments/practice', 'POST', { courseId: data._id, amount: data.price, currency: data.currency });
-              setSavedReceipt(response.payment);
-              return;
-            }
-            const current = readDemoAccount();
-            if (!current) throw new Error('Create a demo account before simulating checkout.');
-            if (current.payments.some(payment => payment.id === data._id)) {
-              setAccount(current);
-              return;
-            }
-            const next = { ...current, payments: [...current.payments, { id: data._id, title: data.title, price: data.price, currency: data.currency }] };
-            saveDemoAccount(next);
-            setAccount(next);
+            const response = await api(receiptsPath + (account ? '' : '/practice'), 'POST', {
+              courseId: data._id, amount: data.price, currency: data.currency,
+            });
+            setSavedReceipt(response.payment);
           });
         }}>
-          <p>{saveToStudent ? 'This practice payment will appear in My Learning and Demo Payments.' : 'This practice payment stays in this tab. Sign in as a student to save demo payments to your dashboard.'}</p>
+          <p>This practice payment will appear in My Learning and Demo Payments.</p>
           <label className="choice"><input type="checkbox" required/> Confirm simulated payment of {amount}</label>
           <button className="button primary fit" disabled={action.pending}>Confirm demo payment</button>
           <ErrorLine>{action.error}</ErrorLine>

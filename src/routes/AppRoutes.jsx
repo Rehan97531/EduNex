@@ -116,6 +116,8 @@ export function AppRoutes() {
         <Route path="about" element={<About/>}/>
         <Route path="contact" element={<Contact/>}/>
         <Route path="login" element={<AuthRoute mode="login"/>}/>
+        <Route path="demo/register/:courseId?" element={<DemoAccount key="register"/>}/>
+        <Route path="demo/login/:courseId?" element={<DemoAccount key="login" login/>}/>
         <Route path="register" element={<AuthRoute mode="register"/>}/>
         <Route path="account/verify" element={<AuthRoute mode="verify"/>}/>
         <Route path="account/reset" element={<AuthRoute mode="reset"/>}/>
@@ -123,7 +125,6 @@ export function AppRoutes() {
       <Route element={<PublicLayout/>}>
         <Route path="learning-hub" element={<Landing/>}/>
         <Route path="demo" element={<DemoWorkspace/>}/>
-        <Route path="demo/register/:courseId?" element={<DemoAccount/>}/>
         <Route path="demo/checkout/:courseId" element={<DemoCheckout/>}/>
         <Route path="instructors" element={<InstructorMarketplace/>}/>
         <Route path="instructors/:instructorId/courses/:courseId" element={<CourseDetails/>}/>

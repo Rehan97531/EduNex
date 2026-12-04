@@ -20,7 +20,9 @@ export function Account({ mode, onUser, demo }) {
   const [params] = useSearchParams();
   const action = useAction();
   const nextPath = params.get('next') || '';
-  const demoPath = /^\/checkout\/[^/?#]+$/.test(nextPath) ? '/demo' + nextPath : '/demo/register';
+  const demoAccountPath = '/demo/' + (mode === 'login' ? 'login' : 'register');
+  const checkoutCourseId = /^\/checkout\/([^/?#]+)$/.exec(nextPath)?.[1];
+  const demoPath = demoAccountPath + (checkoutCourseId ? '/' + checkoutCourseId : '');
   const token = params.get('token');
   const activationToken = mode === 'register' && typeof state?.activationToken === 'string' ? state.activationToken : null;
   const activationRole = state?.activationRole === 'instructor' ? 'instructor' : 'student';
@@ -127,7 +129,7 @@ export function Account({ mode, onUser, demo }) {
   return <div className="auth-layout"><aside className="auth-art"><div className="auth-art-inner"><div className="auth-study-mark"><GraduationCap size={54} strokeWidth={1.4}/></div><h2>Make time for what you want to learn.</h2><p>Practical courses, clear milestones, and help when you need it.</p></div></aside><div className="auth-wrap"><section className="surface auth-card"><div className="mini-icon"><GraduationCap size={24}/></div><h1>{labels[mode]}</h1><p className="auth-lead">{activationToken ? (activationPassword ? (choosePassword ? 'Email verified. Choose a password to finish creating your account.' : 'Email verified. Enter your account password to finish.') : 'Email verified. Select Create ' + activationRole + ' account to finish.') : signupCode ? <>Enter the code sent to <strong style={{ overflowWrap: 'anywhere' }}>{email}</strong>.</> : mode === 'login' ? (instructor ? 'Use the email and password you registered with to continue instructor setup.' : 'Sign in to continue to your workspace.') : mode === 'register' ? instructor ? 'Verify your email, then confirm your demo plan to activate Instructor Studio.' : 'Create your student account and activate it from your email.' : 'Manage access to your EduNex account.'}</p>
     {!activationToken && !signupCode && ['register','login'].includes(mode) && <nav className="auth-links" aria-label="Account type">
       <strong>Live account</strong>
-      <Link className="text-link" to={demoPath}>Create demo account</Link>
+      <Link className="text-link" to={demoPath}>Demo account</Link>
     </nav>}
     <form className="stack" onSubmit={submit} onChange={() => {
       if (info?.alreadyVerified || info?.recoveryAvailable || needsEmailVerification) setInfo(null);

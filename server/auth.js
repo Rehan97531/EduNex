@@ -31,7 +31,7 @@ export async function passwordHash(value) {
   const key = await derive(value, salt, 64, { N: 32768, r: 8, p: 3, maxmem: 64 * 1024 * 1024 });
   return salt + ':' + key.toString('hex');
 }
-async function matches(value, stored) {
+export async function matches(value, stored) {
   const [salt, expected] = stored.split(':');
   const key = await derive(value, salt, 64, { N: 32768, r: 8, p: 3, maxmem: 64 * 1024 * 1024 });
   return timingSafeEqual(key, Buffer.from(expected, 'hex'));
