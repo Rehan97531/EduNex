@@ -324,15 +324,18 @@ test('verification resends and password resets have separate per-address limits'
 test('Gmail switches to the alternate TLS port only before submitting a message', async t => {
   const { default: nodemailer } = await import('nodemailer');
   const { sendAccountEmail } = await import('./account-mail.js');
-  const previous = process.env.SMTP_URL;
-  process.env.SMTP_URL = 'smtp://fixture:abc%20def@smtp.gmail.com:587';
-  t.after(() => { process.env.SMTP_URL = previous; });
+  const { SMTP_URL, MAIL_FROM } = process.env;
+  process.env.SMTP_URL = 'smtp://sender%40gmail.com:abc%20def@smtp.gmail.com:587';
+  process.env.MAIL_FROM = 'smtps <sender@gmail.com>';
+  t.after(() => Object.assign(process.env, { SMTP_URL, MAIL_FROM }));
   const configs = [];
+  const submitted = [];
   let stage = 'CONN';
   t.mock.method(nodemailer, 'createTransport', config => {
     configs.push(config);
-    return { close(){}, sendMail() {
+    return { close(){}, sendMail(mail) {
       if (config.port === 587) throw Object.assign(new Error('Fixture socket failure'), { code: 'ETIMEDOUT', command: stage });
+      submitted.push(mail);
       return { accepted: ['fixture@example.test'] };
     } };
   });
@@ -341,6 +344,10 @@ test('Gmail switches to the alternate TLS port only before submitting a message'
   assert.deepEqual(configs.map(config => config.port), [587, 465]);
   assert.equal(configs[1].secure, true);
   assert.equal(configs[0].auth.pass, 'abcdef');
+  assert.deepEqual(submitted[0].from, { name: 'EduNex', address: 'sender@gmail.com' });
+  process.env.MAIL_FROM = 'EduNex Support <authorized-alias@example.com>';
+  await sendAccountEmail(message);
+  assert.equal(submitted[1].from, process.env.MAIL_FROM);
   configs.length = 0;
   stage = 'DATA';
   await assert.rejects(sendAccountEmail(message), { status: 503 });

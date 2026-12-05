@@ -1,4 +1,5 @@
 import nodemailer from 'nodemailer';
+import parseAddresses from 'nodemailer/lib/addressparser/index.js';
 import { assert, demo, http } from './db.js';
 
 function smtpOptions() {
@@ -68,8 +69,14 @@ export function emailTestRecipient() {
 export async function sendAccountEmail({ to, subject, text, html }) {
   const options = smtpOptions();
   assert(options, 503, 'Real email is unavailable. Ask an administrator to configure SMTP.');
+  const configuredSender = process.env.MAIL_FROM;
+  const [sender] = parseAddresses(configuredSender);
+  const gmailLogin = options.host === 'smtp.gmail.com' && options.auth?.user;
+  const from = gmailLogin && sender?.address?.toLowerCase() === gmailLogin.toLowerCase()
+    ? { name: 'EduNex', address: gmailLogin }
+    : configuredSender;
   try {
-    const result = await withSmtp(options, transport => transport.sendMail({ from: process.env.MAIL_FROM, to: { address: to }, subject, text, html }),
+    const result = await withSmtp(options, transport => transport.sendMail({ from, to: { address: to }, subject, text, html }),
       error => connectionErrors.has(error.code) && beforeEnvelope.has(error.command));
     if (!result.accepted.length) throw new Error('No recipient accepted');
   } catch (error) {
