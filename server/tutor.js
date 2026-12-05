@@ -109,7 +109,9 @@ tutor.get(route + '/conversations', role('student'), async (req, res) => {
   const items = await conversations.find({ userId: req.user._id, courseId: course._id, defaultChat: { $ne: true } }, { projection: { title: 1 } })
     .sort({ updatedAt: -1, _id: -1 }).limit(50).toArray();
   const settings = await db('settings').findOne({ _id: 'platform' }, { projection: { aiProvider: 1 } });
-  res.json({ conversations: [{ _id: 'default', title: 'Main chat' }, ...items], defaultProvider: selectTutorProvider(undefined, settings?.aiProvider), gptConfigured: tutorProviders()[0].configured, providers: tutorProviders() });
+  const providers = tutorProviders();
+  res.json({ conversations: [{ _id: 'default', title: 'Main chat' }, ...items], defaultProvider: selectTutorProvider(undefined, settings?.aiProvider),
+    gptConfigured: providers.some(provider => provider.id === 'openai' && provider.configured), providers });
 });
 
 tutor.post(route + '/conversations', role('student'), async (req, res) => {

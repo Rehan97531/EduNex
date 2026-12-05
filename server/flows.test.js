@@ -1815,9 +1815,12 @@ test('demo students can sign up, sign back in and save practice payments without
     const live = await client('/auth/login', { method: 'POST', body: { email, password: livePassword } });
     assert.equal(live.status, 200);
     const liveCookie = live.cookie;
-    const registration = await demoRequest('/register', {
-      method: 'POST', body: { email, password, name: 'Practice Student', role: 'admin' },
-    });
+    const registerDemoStudent = async (details) => {
+      const signup = await demoRequest('/register', { method: 'POST', body: details });
+      assert.equal(signup.status, 202, JSON.stringify(signup.data));
+      return demoRequest('/activate', { method: 'POST', cookie: signup.cookie, body: { password } });
+    };
+    const registration = await registerDemoStudent({ email, name: 'Practice Student', role: 'admin' });
     assert.equal(registration.status, 201, JSON.stringify(registration.data));
     assert.deepEqual(registration.data.account, { email, name: 'Practice Student' });
     const cookie = registration.cookie;
@@ -1843,9 +1846,7 @@ test('demo students can sign up, sign back in and save practice payments without
     assert.equal(await db('orders').countDocuments({ userId: demoStudent._id }), 0);
     assert.equal((await client('/auth/login', { method: 'POST', body: { email, password } })).status, 401);
 
-    const other = await demoRequest('/register', {
-      method: 'POST', body: { email: 'other-practice@example.test', password, name: 'Another student' },
-    });
+    const other = await registerDemoStudent({ email: 'other-practice@example.test', name: 'Another student' });
     assert.equal(other.status, 201);
     assert.deepEqual((await demoRequest('/receipts', { cookie: other.cookie })).data.items, []);
     assert.equal((await demoRequest('/receipts/' + course._id, { cookie: other.cookie })).data.payment, null);
@@ -1876,6 +1877,18 @@ test('demo students can sign up, sign back in and save practice payments without
     assert.equal(player.status, 200, JSON.stringify(player.data));
     const nonPreview = player.data.sections.flatMap(section => section.lessons).find(item => !item.preview && item.type === 'text');
     assert.ok(nonPreview);
+    const tutor = '/courses/javascript/tutor';
+    const chats = await workspace(tutor + '/conversations');
+    assert.equal(chats.status, 200, JSON.stringify(chats.data));
+    assert.deepEqual(chats.data.providers, []);
+    assert.equal(chats.data.defaultProvider, 'reference');
+    assert.equal(chats.data.gptConfigured, false);
+    const answer = await workspace(tutor, { method: 'POST', body: {
+      lessonId: nonPreview._id, question: 'Summarize this lesson', mode: 'summary', provider: 'reference', quickAction: true,
+    } });
+    assert.equal(answer.status, 201, JSON.stringify(answer.data));
+    assert.equal(answer.data.provider, 'course-search');
+    assert.ok(answer.data.citations.some(citation => citation.lessonId === nonPreview._id));
     const lesson = '/courses/javascript/lessons/' + nonPreview._id;
     assert.equal((await workspace(lesson)).data.enrolled, true);
     assert.equal((await workspace(lesson + '/complete', { method: 'POST', body: {} })).status, 200);
