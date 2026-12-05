@@ -1832,7 +1832,7 @@ test('demo students can sign up, sign back in and save practice payments without
     assert.equal((await demoRequest('/login', { method: 'POST', body: { email, password: 'Incorrect demo password' } })).status, 401);
     assert.equal((await demoRequest('/register', { method: 'POST', body: { email, password, name: 'Duplicate' } })).status, 409);
 
-    const course = await db('courses').findOne({ status: 'published', price: { $gt: 0 } });
+    const course = await db('courses').findOne({ _id: 'node', status: 'published', price: { $gt: 0 } });
     const body = { courseId: course._id, amount: course.price, currency: course.currency };
     assert.equal((await demoRequest('/receipts', { method: 'POST', cookie, body: { ...body, amount: 1 } })).status, 409);
     const confirm = () => demoRequest('/receipts', { method: 'POST', cookie, body });
