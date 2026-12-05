@@ -16,6 +16,7 @@ import { insights } from './insights.js';
 import { practice } from './practice.js';
 import { skillActivity } from './skill-activity.js';
 import { tutor } from './tutor.js';
+import { createAICourseRouter } from './ai-course-creator.js';
 import { youtube } from './youtube.js';
 import { videoLibrary } from './video-library.js';
 import { playlistRoutes } from './playlists.js';
@@ -26,6 +27,7 @@ import { courseMessages } from './course-messages.js';
 import { courseEvents } from './course-events.js';
 
 export const demoWorkspace = Router();
+const demoCourseCreator = createAICourseRouter();
 const facultyId = 'catalog-edunex-faculty';
 let ready;
 
@@ -37,6 +39,7 @@ function prepareWorkspace() {
       db('demoPayments').createIndex({ userId: 1, courseId: 1 }, { unique: true }),
       db('reviews').createIndex({ courseId: 1, userId: 1 }, { unique: true }),
       db('limits').createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
+      db('demoRosterHistory').createIndex({ courseId: 1, instructorId: 1, createdAt: -1, _id: 1 }),
       db('downloadHistory').createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
     ]);
     await db('users').updateOne({ _id: facultyId }, { $setOnInsert: {
@@ -92,7 +95,8 @@ demoWorkspace.use(async (req, res, next) => {
   await runDemoWorkspace(async () => {
     await prepareWorkspace();
     if (!account) return next();
-    req.user = await db('users').findOneAndUpdate({ _id: account._id }, { $setOnInsert: {
+    const courseCreatorEnabled = demoAccountRole(account) === 'instructor' && Boolean(account.importedLocalAccountId);
+    req.user = await db('users').findOneAndUpdate({ _id: account._id }, { $set: { demoCourseCreator: courseCreatorEnabled }, $setOnInsert: {
       name: account.name, email: account.email, role: demoAccountRole(account), status: 'active', verified: true, demoAccount: true,
     } }, { upsert: true, returnDocument: 'after' });
     await restorePracticeReceipts(account._id, receipts);
@@ -101,7 +105,7 @@ demoWorkspace.use(async (req, res, next) => {
 });
 
 demoWorkspace.use(legacyAuthorization());
-demoWorkspace.get('/auth/me', (req, res) => res.json({ user: userView(req.user), demo: true }));
+demoWorkspace.get('/auth/me', (req, res) => res.json({ user: { ...userView(req.user), demoCourseCreator: req.user.demoCourseCreator === true }, demo: true }));
 demoWorkspace.get('/announcements', role('student', 'instructor'), (req, res) => res.json([]));
 demoWorkspace.get('/live-classes', role('student', 'instructor'), (req, res) => res.json({ classes: [], serverTime: Date.now() }));
 demoWorkspace.get('/me/orders', role('student'), (req, res) => res.json([]));
@@ -115,6 +119,7 @@ demoWorkspace.use((req, res, next) => {
   next();
 });
 demoWorkspace.use('/auth', auth);
+demoWorkspace.use(demoCourseCreator);
 demoWorkspace.use(categoryCards, courses, discovery, instructorDirectory, learning, demoPayments, insights, practice,
   skillActivity, tutor, youtube, videoLibrary, playlistRoutes, additionalLearning, courseDownloads, courseVideos, courseMessages, courseEvents);
 demoWorkspace.use((req, res) => res.status(404).json({ error: 'This feature is available in the live workspace.' }));

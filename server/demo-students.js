@@ -39,7 +39,7 @@ export async function demoAccount(req) {
   const session = await db('demoStudentSessions').findOne({ _id: digest(token), expiresAt: { $gt: now() } });
   if (!session) return null;
   const account = await db('demoStudentAccounts').findOne({ _id: session.accountId }, {
-    projection: { name: 1, email: 1, workspace: 1, passwordVersion: 1 },
+    projection: { name: 1, email: 1, workspace: 1, passwordVersion: 1, importedLocalAccountId: 1 },
   });
   return account?.passwordVersion === session.passwordVersion ? account : null;
 }

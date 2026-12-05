@@ -1939,6 +1939,7 @@ test('demo instructor signup uses Instructor Studio without granting Live or adm
   assert.equal((await request('/admin/users')).status, 404);
   assert.equal((await request('/me/learning')).status, 403);
   assert.equal((await client('/studio', { cookie })).status, 401);
+  assert.equal((await request('/instructor/ai-course/providers')).status, 403);
   assert.equal((await client('/demo-student/login', {
     method: 'POST', body: { email, password, workspace: 'student' },
   })).status, 403);
@@ -1979,6 +1980,24 @@ test('imports a verified localhost login into hosted Demo Instructor Studio with
   const loggedIn = await client('/demo-student/login', { method: 'POST', body: { email, password, workspace: 'instructor' } });
   assert.equal(loggedIn.status, 200, JSON.stringify(loggedIn.data));
   assert.equal(loggedIn.data.account.role, 'instructor');
-  assert.equal((await client('/demo-student/workspace/studio', { cookie: loggedIn.cookie })).status, 200);
+  const workspace = path => client('/demo-student/workspace' + path, { cookie: loggedIn.cookie });
+  assert.equal((await workspace('/studio')).status, 200);
+  const identity = await workspace('/auth/me');
+  assert.equal(identity.data.user.demoCourseCreator, true);
+  const providers = await workspace('/instructor/ai-course/providers');
+  assert.equal(providers.status, 200);
+  assert.ok(providers.data.some(provider => provider.id === 'openai'));
+  const isolatedDemo = mongoose.connection.getClient().db(target.databaseName + '_demo');
+  const seed = await isolatedDemo.collection('courses').findOne({ _id: 'javascript' });
+  const course = { ...seed, _id: 'migrated-roster-check', ownerId: identity.data.user._id, instructorId: identity.data.user._id, demoOnly: true };
+  await isolatedDemo.collection('courses').insertOne(course);
+  await isolatedDemo.collection('demoRosterHistory').insertMany([
+    { _id: 'historical-student', courseId: course._id, instructorId: course.instructorId, name: 'Recorded Student', completed: [], attempts: [] },
+    { _id: 'other-student', courseId: course._id, instructorId: 'other-instructor', name: 'Restricted Student', completed: [], attempts: [] },
+  ]);
+  const roster = await workspace('/studio/' + course._id + '/roster');
+  assert.equal(roster.status, 200, JSON.stringify(roster.data));
+  assert.deepEqual(roster.data.map(row => [row.name, row.historical]), [['Recorded Student', true]]);
+  assert.equal(await isolatedDemo.collection('enrollments').countDocuments({ courseId: course._id }), 0);
   assert.equal((await client('/auth/login', { method: 'POST', body: { email, password } })).status, 401);
 });

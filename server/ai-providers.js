@@ -9,7 +9,10 @@ const groqModel = 'openai/gpt-oss-20b';
 const claudeModel = () => process.env.ANTHROPIC_MODEL?.trim() || 'claude-sonnet-4-6';
 
 export function tutorProviders() {
-  if (inDemoWorkspace()) return [];
+  return inDemoWorkspace() ? [] : courseAIProviders();
+}
+
+export function courseAIProviders() {
   return [
     { id: 'openai', label: 'GPT', configured: openAI.isOpenAIConfigured() },
     { id: 'anthropic', label: 'Claude', configured: Boolean(claudeKey()) },

@@ -2,7 +2,7 @@ import {authorizationFor,requirePermission,hasPermission,requireCourseRead,stude
 import {NAME_PROJECTION} from './authorization/projections.js';
 import { Router } from 'express';
 import {curriculumTemplate} from './curriculum-templates.js';
-import { activeEnrollment, assert, audit, demo, id, now, optional, string, throttle } from './db.js';
+import { activeEnrollment, assert, audit, demo, id, inDemoWorkspace, now, optional, string, throttle } from './db.js';
 import { legacyDb as db } from './tenancy/legacy-boundary.js';
 import { role } from './auth.js';
 import { instructorCourses, staffCourses } from './instructor-courses.js';
@@ -280,7 +280,14 @@ courses.get('/studio/:courseId/roster', role(), async (req, res) => {
   const records=await db('enrollments').find({courseId:course._id,status:'active',...(req.user.role==='instructor'&&{tenantId:{$exists:false}})},{projection:enrollmentProjection(context)}).sort({createdAt:-1}).limit(100).toArray();
   const roster=await db('users').find({_id:{$in:records.map(r=>r.userId)}},{projection:NAME_PROJECTION}).toArray();
   const names=new Map(roster.map(u=>[u._id,u.name]));
-  res.json(records.filter(r=>names.has(r.userId)).map(r=>studentView(context,r,names.get(r.userId),lessons(course))));
+  const curriculum = lessons(course);
+  const rows = records.filter(record => names.has(record.userId)).map(record => studentView(context, record, names.get(record.userId), curriculum));
+  if (inDemoWorkspace() && req.user.demoCourseCreator === true && rows.length < 100) {
+    const history = await db('demoRosterHistory').find({ courseId: course._id, instructorId: req.user._id },
+      { projection: { ...enrollmentProjection(context), name: 1 } }).sort({ createdAt: -1, _id: 1 }).limit(100 - rows.length).toArray();
+    rows.push(...history.map(record => ({ ...studentView(context, record, record.name, curriculum), historical: true })));
+  }
+  res.json(rows);
 });
 courses.patch('/studio/:courseId/catalog', role('admin','instructor'), async (req, res) => {
   const category = string(req.body.category, 65);

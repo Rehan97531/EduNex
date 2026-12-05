@@ -5,6 +5,7 @@ import {Sparkles,Play,RefreshCw} from 'lucide-react';
 import {api,ErrorLine,Loading,PageTitle,Empty} from '../../common';
 import {useLoad,useAction} from '../../hooks/useRequest';
 import {useApp} from '../../context/AppContext';
+import {inDemoWorkspace} from '../../utils/routes';
 import {CourseEditor} from './Studio';
 import {Dialog} from '../../components/common/Dialog';
 import {YouTubeLesson} from '../../components/learning/YouTubeLesson';
@@ -13,12 +14,18 @@ const statusName = status => ({available:'Available',not_configured:'Not configu
 const providerName = id => ({groq:'Groq',openai:'GPT (OpenAI)',anthropic:'Claude'})[id] || id;
 export function AICourseCreator(){
  const {user,demo}=useApp();
+ const hostedDemo=inDemoWorkspace();
+ if(hostedDemo&&!user?.demoCourseCreator)return <>
+  <PageTitle title="AI Course Creator"/>
+  <p className="notice">AI drafting is available for migrated Demo instructors. You can build a practice course in Course Builder.</p>
+  <Link className="text-link" to="/studio/new">Open Course Builder</Link>
+ </>;
  if(!user?.verified && !(demo && user?.demoSubscription)) return <>
   <PageTitle title="AI Course Creator"/>
   <p className="notice">Verify your email to unlock course generation. If you’re using the demo, activate an instructor plan first.</p>
   <Link className="text-link" to="/pricing">View instructor plans</Link>
  </>;
- return <CourseCreatorWorkspace demoDraft={user.demoSubscription === true} administrator={user.role==='admin'}/>;
+ return <CourseCreatorWorkspace demoDraft={hostedDemo || user.demoSubscription === true} administrator={user.role==='admin'}/>;
 }
 
 function CourseCreatorWorkspace({demoDraft,administrator}){
