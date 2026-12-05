@@ -236,7 +236,7 @@ auth.post('/register', async (req, res) => {
       return res.json({ recoveryAvailable: true, message: 'Signup could not continue with these details. If you already registered, sign in, use Forgot password, or resend verification for a pending signup.' });
     }
     if (pending.verified) return res.json({ alreadyVerified: true, message: 'Your email is already verified. Sign in to continue.' });
-    await throttle('email-address:' + email, 4, 3600000, 'Too many email requests. If you received a verification link, use the latest one.');
+    await throttle('email-address:verify:' + email, 4, 3600000, 'Too many email requests. If you received a verification link, use the latest one.');
     status = 200;
   }
   const plan = req.body.intent === 'instructor' ? nextInstructorPlan(req.body.next) : undefined;
@@ -303,9 +303,11 @@ auth.post('/verification-account', async (req, res) => {
 for (const purpose of ['verify', 'reset']) {
   auth.post('/request-' + purpose, async (req, res) => {
     const address = emailAddress(req.body.email);
-    const message = 'Too many email requests. Use the latest link if it is still valid.';
-    await throttle('email-ip:' + req.ip, 20, 3600000, message);
-    await throttle('email-address:' + address, 4, 3600000, message);
+    await throttle('email-ip:' + req.ip, 20, 3600000, 'Too many email requests.');
+    const message = purpose === 'reset'
+      ? 'Too many password reset requests. Use your latest code if it is still valid.'
+      : 'Too many verification requests. Use your latest link if it is still valid.';
+    await throttle('email-address:' + purpose + ':' + address, 4, 3600000, message);
     const user = await db('users').findOne({ email: address, status: 'active', demoSubscription: { $ne: true }, ...(!demo() && { demoAccount: { $ne: true } }) },{projection:DELIVERY_PROJECTION});
     const mode = accountEmailMode(address);
     assert(mode, 503, demo() ? 'Real email is unavailable. Use a .test address for local demo, or ask an administrator to configure SMTP.' : 'Account email is temporarily unavailable.');

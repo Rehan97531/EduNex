@@ -310,6 +310,17 @@ test('signup throttling shows when to retry and leaves verification resend avail
   await limits.deleteOne({ _id: 'register:127.0.0.1:' + bucket });
 });
 
+test('verification resends and password resets have separate per-address limits', async () => {
+  const email = 'separate-mail-limits@example.com';
+  for (let attempt = 0; attempt < 4; attempt++) {
+    assert.equal((await post('/auth/request-verify', { email })).status, 200);
+  }
+  const blocked = await post('/auth/request-verify', { email });
+  assert.equal(blocked.status, 429);
+  assert.match(blocked.body.error, /Too many verification requests/);
+  assert.equal((await post('/auth/request-reset', { email })).status, 200);
+});
+
 test('Gmail switches to the alternate TLS port only before submitting a message', async t => {
   const { default: nodemailer } = await import('nodemailer');
   const { sendAccountEmail } = await import('./account-mail.js');
