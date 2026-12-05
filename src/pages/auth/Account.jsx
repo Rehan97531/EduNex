@@ -17,7 +17,7 @@ export function Account({ mode, onUser, demo }) {
   const navigate = useNavigate();
   const [email, setEmail] = useState(() => typeof state?.email === 'string' ? state.email : '');
   const [password, setPassword] = useState('');
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const action = useAction();
   const nextPath = params.get('next') || '';
   const demoAccountPath = '/demo/' + (mode === 'login' ? 'login' : 'register');
@@ -37,7 +37,18 @@ export function Account({ mode, onUser, demo }) {
   const verification = mode === 'verify' && Boolean(token);
   const [verificationAccount, setVerificationAccount] = useState(verification ? null : {});
   const instructor = params.get('intent') === 'instructor';
-  const [workspace, setWorkspace] = useState(() => instructor ? 'student' : 'auto');
+  const choosingAccountType = mode === 'register' && !demo && !activationToken && !signupCode;
+  const adminSignup = choosingAccountType && params.get('intent') === 'admin';
+  const [workspace, setWorkspace] = useState(() => instructor ? 'student' : params.get('workspace') === 'admin' ? 'admin' : 'auto');
+  const changeAccountType = event => {
+    const intent = event.target.value;
+    const next = new URLSearchParams(params);
+    if (intent === 'student') next.delete('intent');
+    else next.set('intent', intent);
+    setInfo(null);
+    action.clearError();
+    setParams(next, { replace: true, state });
+  };
   const requestedPlan = params.get('next');
   const destination = /^\/pricing(?:\?plan=(?:1|3|6|12))?$/.test(requestedPlan || '') ? requestedPlan : '/pricing';
   const intentQuery = instructor ? '?' + new URLSearchParams({ intent: 'instructor', next: destination }) : '';
@@ -130,11 +141,21 @@ export function Account({ mode, onUser, demo }) {
       codeInput.current?.focus();
     });
   };
-  return <div className="auth-layout"><aside className="auth-art"><div className="auth-art-inner"><div className="auth-study-mark"><GraduationCap size={54} strokeWidth={1.4}/></div><h2>Make time for what you want to learn.</h2><p>Practical courses, clear milestones, and help when you need it.</p></div></aside><div className="auth-wrap"><section className="surface auth-card"><div className="mini-icon"><GraduationCap size={24}/></div><h1>{labels[mode]}</h1><p className="auth-lead">{activationToken ? (activationPassword ? (choosePassword ? 'Email verified. Choose a password to finish creating your account.' : 'Email verified. Enter your account password to finish.') : 'Email verified. Select Create ' + activationRole + ' account to finish.') : signupCode ? <>Enter the code sent to <strong style={{ overflowWrap: 'anywhere' }}>{email}</strong>.</> : mode === 'login' ? (instructor ? 'Use the email and password you registered with to continue instructor setup.' : 'Sign in to continue to your workspace.') : mode === 'register' ? instructor ? 'Verify your email, then confirm your demo plan to activate Instructor Studio.' : 'Create your student account and activate it from your email.' : mode === 'reset' ? (verifyingCode ? 'Enter the code from your email and choose a new password.' : 'We’ll email you a password reset code.') : 'Manage access to your EduNex account.'}</p>
+  return <div className="auth-layout"><aside className="auth-art"><div className="auth-art-inner"><div className="auth-study-mark"><GraduationCap size={54} strokeWidth={1.4}/></div><h2>Make time for what you want to learn.</h2><p>Practical courses, clear milestones, and help when you need it.</p></div></aside><div className="auth-wrap"><section className="surface auth-card"><div className="mini-icon"><GraduationCap size={24}/></div><h1>{labels[mode]}</h1><p className="auth-lead">{activationToken ? (activationPassword ? (choosePassword ? 'Email verified. Choose a password to finish creating your account.' : 'Email verified. Enter your account password to finish.') : 'Email verified. Select Create ' + activationRole + ' account to finish.') : signupCode ? <>Enter the code sent to <strong style={{ overflowWrap: 'anywhere' }}>{email}</strong>.</> : mode === 'login' ? (instructor ? 'Use the email and password you registered with to continue instructor setup.' : 'Sign in to continue to your workspace.') : mode === 'register' ? instructor ? 'Verify your email to continue to instructor setup.' : adminSignup ? 'Contact your EduNex administrator to request access.' : 'Create your student account and activate it from your email.' : mode === 'reset' ? (verifyingCode ? 'Enter the code from your email and choose a new password.' : 'We’ll email you a password reset code.') : 'Manage access to your EduNex account.'}</p>
     {!activationToken && !signupCode && ['register','login'].includes(mode) && <nav className="auth-links" aria-label="Account type">
       <strong>Live account</strong>
       <Link className="text-link" to={demoPath}>Demo account</Link>
     </nav>}
+    {choosingAccountType && <div className="stack">
+      <label>Account type<select value={adminSignup ? 'admin' : instructor ? 'instructor' : 'student'} onChange={changeAccountType} disabled={action.pending}>
+        <option value="student">Student</option>
+        <option value="instructor">Instructor</option>
+        <option value="admin">Admin</option>
+      </select></label>
+    </div>}
+    {adminSignup ? <div className="auth-links">
+      <Link className="button primary full" to="/login?workspace=admin" state={accountState}>Sign in as admin</Link>
+    </div> : <>
     <form className="stack" onSubmit={submit} onChange={() => {
       if (info?.alreadyVerified || info?.recoveryAvailable || needsEmailVerification) setInfo(null);
       if (needsEmailVerification) {
@@ -179,6 +200,7 @@ export function Account({ mode, onUser, demo }) {
         {!needsEmailVerification && <Link to={"/account/verify" + intentQuery} state={accountState}>Resend verification</Link>}
       </>}
     </div>
+    </>}
     {demo && !instructor && mode === 'login' && <div className="demo-options"><strong>Local demo accounts</strong><div>{workspaces.map(([role, label]) => <button key={role} className="button subtle" type="button" onClick={() => { setWorkspace(role); setEmail(role + '@edunex.test'); setPassword('EduNexDemo2026!'); }}>{label}</button>)}</div></div>}
     {!demo && !instructor && mode === 'login' && <nav className="demo-options" aria-label="Demo workspaces">
       <strong>Demo workspaces</strong>
